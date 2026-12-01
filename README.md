@@ -59,6 +59,9 @@ Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnage
 | `Entrée` en fin de réplique ou de didascalie | Ligne vide puis réplique suivante (autocomplétion ouverte) |
 | `Entrée` sur un `**` laissé vide | Sortir des répliques, comme pour une liste |
 | `Maj+Entrée` en fin de réplique | Vers suivant, dans la même réplique |
+| `*` en début de ligne | Didascalies déjà employées dans la pièce (les plus fréquentes d'abord), puis les courantes (« Un temps. », « Il sort. »…) |
+| `*(` dans une réplique | Didascalies en ligne : « (à part) », « (bas) »… |
+| `Ctrl+clic` sur un nom | Fiche du personnage (éditeur et mode lecture) |
 | `"` | « Guillemets français » avec espaces insécables (réglage) |
 | `Ctrl+Shift+R` | Palette de personnages → insérer une réplique |
 | `Ctrl+Shift+D` | Encadrer la sélection en didascalie, ou en créer une sous la ligne |
@@ -73,6 +76,15 @@ L'éditeur souligne (infobulle au survol) :
 - un nom très proche d'un autre plus fréquent ou déclaré (`HAMLLET` → `HAMLET`), ou qui n'en diffère que par la casse ou les accents ;
 - un nom absent de la distribution, quand la pièce en déclare une ;
 - une réplique mal formée, donc ignorée des statistiques et de l'export : `**NOM** :`, `**NOM : **`, `NOM :` sans gras.
+
+### 🗂️ Fiches personnages
+
+**Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise).
+
+```
+Roméo et Juliette/Personnages/ROMÉO.md      ← pièce découpée
+Roméo et Juliette - Personnages/ROMÉO.md    ← pièce en un seul fichier
+```
 
 ### 🪪 Renommer un personnage
 
@@ -96,6 +108,16 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 - Icône 🎭 dans la barre ruban pour l'ouvrir
 - Sur `index.md` : statistiques de la **pièce entière** ; sur une scène : statistiques de cette scène uniquement
 - Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol (débit réglable)
+- **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris.
+
+### ✍️ Objectif d'écriture
+
+Les mots écrits dans vos pièces sont comptés jour par jour, en net (une suppression se décompte). Avec un **objectif quotidien** (réglage), la barre d'état affiche la progression (`320/500 mots`, ✓ une fois atteint) ; le panneau des statistiques montre la journée et les sept derniers jours.
+
+### 🕰️ Versions de la pièce
+
+- **« Enregistrer une version de la pièce… »** : fige la pièce entière (assemblée si elle est découpée) sous un nom, dans `Versions/` à côté de la pièce.
+- **« Comparer avec une version… »** : lignes ajoutées et supprimées depuis cette version, avec leur contexte.
 
 ### 📁 Découpage (facultatif)
 
@@ -109,13 +131,15 @@ Roméo et Juliette/
     Scène 2 — Le bal.md
   Acte II — La nuit/
     Scène 1 — Le balcon.md
+  Personnages/                     ← fiches des personnages
+  Versions/                        ← versions enregistrées
 ```
 
-> Le fichier original n'est pas supprimé. Une pièce sans actes donne des scènes à la racine du dossier. Les liens de `index.md` sont tenus à jour à chaque nouvelle scène et à chaque renumérotation.
+> Le fichier original n'est pas supprimé. Les dossiers `Personnages` et `Versions` ne sont jamais lus comme des actes. Une pièce sans actes donne des scènes à la racine du dossier. Les liens de `index.md` sont tenus à jour à chaque nouvelle scène et à chaque renumérotation.
 
-### 📄 Export ODT
+### 📄 Export ODT et PDF
 
-Commande **« Exporter en ODT… »** : génère `NomDeLaPiece.odt` ouvrable avec **LibreOffice Writer**.
+Commandes **« Exporter en ODT… »**, pour **LibreOffice Writer**, et **« Exporter en PDF… »**, prêt à imprimer ou à envoyer : même mise en page, A4, numéros de page en pied pour le PDF. Les deux s'appuient sur la même mise en forme de la pièce.
 
 **Styles inclus :**
 - Titre de la pièce (centré, majuscules)
@@ -146,9 +170,13 @@ Commande **« Exporter en ODT… »** : génère `NomDeLaPiece.odt` ouvrable ave
 | Aller à la scène… | Choisir une scène de la pièce |
 | Relire la pièce entière | Vue continue de toutes les scènes |
 | Renommer un personnage… | Dans toute la pièce |
-| Afficher les statistiques | Ouvrir le panneau latéral des répliques |
+| Fiche du personnage… | Celui de la réplique sous le curseur, sinon au choix |
+| Tableau de présence | Scènes × personnages |
+| Enregistrer une version de la pièce… | Figer la pièce sous un nom |
+| Comparer avec une version… | Différences depuis une version |
+| Afficher les statistiques | Ouvrir le panneau latéral des répliques et de l'objectif d'écriture |
 | Découper en actes/scènes | Éclater la pièce en dossiers et fichiers |
-| Exporter en ODT… | Générer un fichier `.odt` |
+| Exporter en ODT… / en PDF… | Générer un fichier `.odt` ou `.pdf` |
 | **Afficher les raccourcis** | Récapitulatif de tous les raccourcis du plugin |
 
 ---
@@ -272,5 +300,6 @@ Les releases sont produites par GitHub Actions (`.github/workflows/release.yml`)
 | Personnages fixes | Liste proposée dans toutes les pièces (préférer `personnages:` pour une seule pièce) |
 | Barre d'état | Scène en cours, répliques, durée estimée |
 | Débit de parole | Mots par minute pour estimer les durées |
+| Objectif quotidien | Mots à écrire par jour (0 : pas d'objectif) |
 | Auteur | Nom inséré dans les métadonnées ODT |
 | Typographie française par défaut | État initial de l'option d'export |

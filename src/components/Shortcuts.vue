@@ -15,6 +15,7 @@ const sections = computed<ShortcutSection[]>(() => [
     entries: [
       { keys: [props.mod, 'Shift', 'R'], label: 'Insérer une réplique (palette de personnages)' },
       { keys: [props.mod, 'Shift', 'D'], label: 'Insérer / encadrer une didascalie' },
+      { keys: [props.mod, 'clic'],       label: 'Sur un nom de personnage → sa fiche (édition et lecture)' },
     ],
   },
   {
@@ -40,9 +41,12 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: ['aller à la scène'],  label: 'Choisir une scène de la pièce' },
       { keys: ['relire'],            label: 'Relire la pièce entière d’un seul tenant' },
       { keys: ['renommer'],          label: 'Renommer un personnage dans toute la pièce' },
-      { keys: ['statistiques'],      label: 'Ouvrir le panneau des répliques par personnage' },
+      { keys: ['fiche'],             label: 'Ouvrir la fiche d’un personnage' },
+      { keys: ['présence'],          label: 'Tableau de présence : scènes × personnages' },
+      { keys: ['version'],           label: 'Enregistrer une version, ou comparer avec une version' },
+      { keys: ['statistiques'],      label: 'Répliques par personnage et objectif d’écriture' },
       { keys: ['découper'],          label: 'Découper la pièce en dossiers / fichiers' },
-      { keys: ['exporter odt'],      label: 'Exporter la pièce en fichier .odt' },
+      { keys: ['exporter'],          label: 'Exporter la pièce en .odt ou en .pdf' },
       { keys: ['raccourcis'],        label: 'Afficher cette fenêtre' },
     ],
   },

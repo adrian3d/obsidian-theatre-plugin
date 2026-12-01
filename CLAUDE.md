@@ -21,18 +21,18 @@ Plugin Obsidian pour l'écriture de pièces de théâtre en Markdown étendu.
 
 ### Pattern d'intégration Vue
 
-Les modales (`Modal`) et les vues (`ItemView` : stats, relecture) restent des **coquilles natives
+Les modales (`Modal`) et les vues (`ItemView` : stats, relecture, présence, comparaison de versions) restent des **coquilles natives
 Obsidian** qui montent un mini-app Vue dans leur cycle de vie :
 - `onOpen()` : `this.vueApp = createApp(Composant, props); this.vueApp.mount(this.contentEl)`
 - `onClose()` : `this.vueApp?.unmount()` **obligatoire** (sinon fuite mémoire), puis `contentEl.empty()`
 - Les props passent des données + callbacks (`onConfirm`, `onCancel`, `onSelect`, `load`, `render`).
   **Toute la logique vault/éditeur reste dans la coquille** (`.ts`), pas dans le composant `.vue` :
-  `StatsPanel.vue` reçoit `load()` (calcul dans `stats-view.ts`), `PlayReader.vue` reçoit `render(el)`
-  (rendu Markdown dans `reader-view.ts`).
+  `StatsPanel.vue`, `PresenceTable.vue` et `VersionDiff.vue` reçoivent `load()` (calcul dans la coquille),
+  `PlayReader.vue` reçoit `render(el)` (rendu Markdown dans `reader-view.ts`).
 - Les modales qui écrivent dans le vault confirment via `closeAfter()` : la modale se ferme
   et l'erreur s'affiche en `Notice`, au lieu de rester ouverte et bloquée.
-- `StatsPanel.vue` et `PlayReader.vue` exposent `refresh()` via `defineExpose` ; la coquille garde
-  la référence `vm` du `mount()`.
+- `StatsPanel.vue`, `PlayReader.vue` et `PresenceTable.vue` exposent `refresh()` via `defineExpose` ;
+  la coquille garde la référence `vm` du `mount()`.
 - Shim TS pour les imports `.vue` : `src/shims-vue.d.ts`.
 - Les composants réutilisent les classes CSS `theatre-*` de `styles.css` (pas de `<style>` SFC).
 - Exception : les listes de suggestion (`EditorSuggest`, `FuzzySuggestModal`) et l'onglet de
@@ -82,24 +82,36 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/rename.ts` | *Pur.* Renommage d'un personnage dans un texte et dans la distribution |
 | `src/lint.ts` | *Pur.* Répliques mal formées, messages des vérifications |
 | `src/typography.ts` | *Pur.* Typographie française (export) |
-| `src/assembler.ts` | `resolvePlay` (situer un fichier dans sa pièce), scènes dans l'ordre, assemblage par scan physique |
+| `src/script.ts` | *Pur.* La pièce mise en page (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions` |
+| `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
+| `src/stages.ts` | *Pur.* Didascalies employées dans la pièce et courantes, classement pour l'autocomplétion |
+| `src/writing-log.ts` | *Pur.* Mots écrits par jour (`WritingTracker`), historique |
+| `src/diff.ts` | *Pur.* Différence ligne à ligne (Myers) et regroupement avec contexte |
+| `src/assembler.ts` | `resolvePlay` (situer un fichier dans sa pièce), scènes dans l'ordre, assemblage par scan physique, dossiers annexes, `editorContent` |
 | `src/characters.ts` | `CharacterIndex` : personnages de toute la pièce, cache par fichier (mtime), contenu de l'éditeur en direct |
 | `src/play-ops.ts` | Opérations sur le vault : `syncPlayIndex`, renumérotation des fichiers, `makeRoomAfter`, renommage |
 | `src/editor/` | Extensions CodeMirror : décorations + vérifications, touche Entrée, guillemets, contexte « document de théâtre » |
 | `src/editor-commands.ts` | Commandes d'édition : didascalie, scène numérotée, renumérotation, `replaceDocument` |
 | `src/navigation.ts` | Scène suivante/précédente, « Aller à la scène » (`FuzzySuggestModal`) |
-| `src/status-bar.ts` | Barre d'état (scène, répliques, durée) |
+| `src/status-bar.ts` | Barre d'état (scène, répliques, durée, objectif d'écriture) ; alimente `WritingTracker` |
+| `src/character-sheets.ts` | Fiches personnages : ouverture, création depuis un modèle, choix du personnage |
+| `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
+| `src/presence-view.ts` | Coquille `ItemView` du tableau de présence montant `PresenceTable.vue` |
+| `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
+| `src/version-view.ts` | Coquille `ItemView` de comparaison montant `VersionDiff.vue` |
+| `src/export-context.ts` | `prepareExport()` : pièce à exporter, titre, distribution, dossier par défaut |
+| `src/pdf-exporter.ts` | Export PDF : HTML + CSS d'impression, `printToPDF` dans une fenêtre Electron cachée |
 | `src/splitter.ts` | Découpe un fichier unique en arborescence dossiers/fichiers |
 | `src/odt-exporter.ts` | Export ODT (XML + ZIP manuel) |
 | `src/zip-writer.ts` | Générateur ZIP sans dépendance externe |
-| `src/modals.ts` | Coquilles `Modal` (InsertCharacter, ExportOdt, NewPlay, NewScene, RenameCharacter, Shortcuts) montant les composants Vue ; conserve la logique vault/éditeur |
-| `src/components/*.vue` | UI Vue : `ExportOdt`, `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `Shortcuts`, `StatsPanel`, `PlayReader` |
+| `src/modals.ts` | Coquilles `Modal` (InsertCharacter, Export ODT/PDF, NewPlay, NewScene, RenameCharacter, SaveVersion, Shortcuts) montant les composants Vue ; conserve la logique vault/éditeur |
+| `src/components/*.vue` | UI Vue : `ExportDialog`, `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `VersionDiff` |
 | `src/stats-view.ts` | Coquille `ItemView` montant `StatsPanel.vue` |
 | `src/reader-view.ts` | Coquille `ItemView` « Relire la pièce entière » montant `PlayReader.vue` |
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
 | `src/character-suggest.ts` | Autocomplétion des noms de personnages dans l'éditeur |
 | `src/main.ts` | Point d'entrée du plugin : commandes, menus, post-processeur Markdown, réglages |
-| `styles.css` | Styles des répliques, didascalies, éditeur, vérifications, modales, stats, relecture |
+| `styles.css` | Styles des répliques, didascalies, éditeur, vérifications, modales, stats, relecture, présence, versions |
 
 ## Structure vault générée par le splitter
 
@@ -111,9 +123,13 @@ Titre de la pièce/
     Scène 2 - Nom.md
   Acte II - Titre/
     Scène 1 - Nom.md
+  Personnages/          ← fiches (character-sheets.ts)
+  Versions/             ← versions enregistrées (versions.ts)
 ```
 
-Une pièce sans actes donne ses scènes directement à la racine du dossier.
+Une pièce sans actes donne ses scènes directement à la racine du dossier. Pour une pièce en un seul
+fichier `Pièce.md`, les dossiers annexes sont `Pièce - Personnages/` et `Pièce - Versions/` à côté
+(`sideFolderPath`). `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
 
 **Règle d'or** : l'assemblage (export ODT, stats, relecture, personnages…) se fait **toujours par scan physique** des dossiers, jamais en suivant les liens de `index.md`. Ajouter une scène = créer le fichier dans le bon dossier, c'est tout ; les liens de l'index ne servent qu'à la navigation et sont régénérés depuis le scan.
 
@@ -157,6 +173,11 @@ Appelé après un découpage, une nouvelle scène et une renumérotation. Dans c
 par la liste à jour, à la place de l'ancienne liste ; le reste de l'index est conservé. Section
 absente → ajoutée en fin d'index. Liens au format choisi par l'utilisateur (`fileToLinktext`).
 
+### Texte en cours d'édition
+`editorContent(app, file)` lit l'éditeur ouvert (onglet actif d'abord, mode édition seulement : un
+onglet en mode lecture peut garder un texte périmé), sinon on lit le disque. `CharacterIndex`,
+la barre d'état et l'autocomplétion reçoivent directement le texte de l'éditeur actif.
+
 ### Renommage de fichiers de scène
 `applySceneMoves` vérifie les collisions avant toute écriture, puis renomme en deux temps
 (noms temporaires `~renumerotation-…`). `fileManager.renameFile` n'est utilisé que si
@@ -177,16 +198,21 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `go-to-scene` | — | Aller à la scène… |
 | `read-play` | — | Relire la pièce entière (`reader-view.ts`) |
 | `rename-character` | — | Renommer un personnage dans toute la pièce (aussi au clic droit sur une réplique) |
+| `character-sheet` | — | Fiche du personnage (aussi Ctrl/⌘+clic sur un nom et clic droit) |
+| `presence-table` | — | Tableau de présence (`presence-view.ts`) |
+| `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
 | `show-stats` | — | Afficher le panneau statistiques |
 | `split-into-files` | — | Découper la pièce en dossiers/fichiers |
-| `export-odt` | — | Exporter en ODT |
+| `export-odt` / `export-pdf` | — | Exporter en ODT / en PDF |
 | `show-shortcuts` | — | Afficher les raccourcis |
 
-## ODT Export
+## Export ODT et PDF
 
-- `prepareExport()` s'appuie sur `resolvePlay()` : pièce découpée assemblée par `assemblePlay()`, sinon le fichier seul ; la distribution vient du `castFile`
+- `prepareExport()` (`export-context.ts`) s'appuie sur `resolvePlay()` : pièce découpée assemblée par `assemblePlay()`, sinon le fichier seul ; la distribution vient du `castFile`
+- `buildScript()` (`script.ts`) produit la pièce mise en page ; l'ODT la traduit en XML, le PDF en HTML
+- PDF : HTML écrit dans un fichier temporaire (une URL `data:` serait trop longue), chargé dans une `BrowserWindow` cachée (`@electron/remote`), puis `printToPDF` (CSS `@page`, numéros de page en pied)
 - Styles ODT : `TheatreTitle`, `TheatreAct` (saut de page avant), `TheatreScene`, `TheatreCharacter`, `TheatreDialogue`, `TheatreStage`, `TheatreText`, et les styles de texte `TheatreEmphasis` / `TheatreStrong`
 - Les répliques sont divisées en deux paragraphes : `TheatreCharacter` (nom) + `TheatreDialogue` (texte) ; les suites (vers) sont jointes par `<text:line-break/>`
 - Typographie française optionnelle (`frenchTypography`), appliquée avant l'échappement XML
-- Export via `fs.writeFileSync` (chemin absolu système, pas chemin vault)
+- Écriture via `fs.writeFileSync` (chemin absolu système, pas chemin vault)
 - Dialog natif Electron (`showSaveDialog`) avec fallback vers le sélecteur de dossier vault
