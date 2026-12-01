@@ -5,8 +5,10 @@ import { keymap } from '@codemirror/view';
 import { Prec, type Extension } from '@codemirror/state';
 
 import { TheatreSettings, DEFAULT_SETTINGS } from './types';
-import { NAME_LABEL_RE, extractCharacters } from './parser';
+import { NAME_LABEL_RE } from './parser';
 import { hueFor } from './cast';
+import { CharacterIndex } from './characters';
+import { sortedMdFiles } from './assembler';
 import { TheatreStatsView, STATS_VIEW_TYPE } from './stats-view';
 import { CharacterSuggest } from './character-suggest';
 import {
@@ -21,13 +23,14 @@ const CHARACTER_LINE_RE = /^\*\*[^*:]+?\s*:\*\*\s*/;
 
 export default class TheatreWriterPlugin extends Plugin {
   settings: TheatreSettings = { ...DEFAULT_SETTINGS };
-  private characterCache = new Map<string, string[]>();
+  characters!: CharacterIndex;
   private editorExtensions: Extension[] = [];
 
   // ---- Lifecycle -------------------------------------------------------
 
   async onload() {
     await this.loadSettings();
+    this.characters = new CharacterIndex(this.app, () => this.settings);
 
     this.registerView(STATS_VIEW_TYPE, leaf => new TheatreStatsView(leaf, this));
 
@@ -66,6 +69,8 @@ export default class TheatreWriterPlugin extends Plugin {
     this.registerMenus();
 
     this.registerEvent(this.app.workspace.on('active-leaf-change', () => void this.refreshStatsViews()));
+    this.registerEvent(this.app.vault.on('delete', f => this.characters.forget(f.path)));
+    this.registerEvent(this.app.vault.on('rename', (_f, oldPath) => this.characters.forget(oldPath)));
 
     this.addSettingTab(new TheatreSettingTab(this.app, this));
   }
@@ -89,7 +94,7 @@ export default class TheatreWriterPlugin extends Plugin {
       checkCallback: (checking: boolean) => {
         const folder = this.app.workspace.getActiveFile()?.parent;
         if (!folder || folder.isRoot()) return false;
-        if (!checking) new NewSceneModal(this.app, this, folder).open();
+        if (!checking) void this.openNewScene(folder);
         return true;
       },
     });
@@ -98,7 +103,7 @@ export default class TheatreWriterPlugin extends Plugin {
       id: 'insert-character-line',
       name: 'Insérer une réplique',
       hotkeys: [{ modifiers: ['Ctrl', 'Shift'], key: 'r' }],
-      editorCallback: (editor: Editor, view) => new InsertCharacterModal(this.app, this, editor, view.file ?? null).open(),
+      editorCallback: (editor: Editor, view) => void this.openInsertCharacter(editor, view.file),
     });
 
     this.addCommand({
@@ -179,25 +184,25 @@ export default class TheatreWriterPlugin extends Plugin {
             item
               .setTitle('Nouvelle scène…')
               .setIcon('file-plus')
-              .onClick(() => new NewSceneModal(this.app, this, file).open())
+              .onClick(() => void this.openNewScene(file))
           );
         }
       }),
     );
   }
 
-  // ---- Characters cache ------------------------------------------------
+  // ---- Actions ------------------------------------------------------------
 
-  getAllCharacters(file: TFile | null): string[] {
-    const chars = new Set<string>(this.settings.characters);
-    if (file && this.settings.autoDetectCharacters) {
-      (this.characterCache.get(file.path) ?? []).forEach(c => chars.add(c));
-      // Refresh en arrière-plan
-      this.app.vault.read(file).then(content => {
-        this.characterCache.set(file.path, extractCharacters(content));
-      });
-    }
-    return [...chars].sort();
+  private async openInsertCharacter(editor: Editor, file: TFile | null): Promise<void> {
+    const choices = file ? await this.characters.choices(file, editor.getValue(), editor.getCursor().line) : [];
+    new InsertCharacterModal(this.app, editor, choices).open();
+  }
+
+  async openNewScene(folder: TFolder): Promise<void> {
+    const active = this.app.workspace.getActiveFile();
+    const anchor = active?.parent === folder ? active : sortedMdFiles(folder)[0] ?? active;
+    const names  = anchor ? (await this.characters.playCast(anchor)).names : [];
+    new NewSceneModal(this.app, folder, names).open();
   }
 
   // ---- Markdown post-processor -----------------------------------------
@@ -312,14 +317,15 @@ class TheatreSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName('Personnages').setHeading();
     new Setting(containerEl)
       .setName('Détection automatique des personnages')
-      .setDesc('Ajoute automatiquement les personnages détectés dans le fichier actif à la liste de l\'autocomplétion.')
+      .setDesc('Propose à la saisie les personnages trouvés dans toutes les scènes de la pièce.')
       .addToggle(t => t
         .setValue(this.plugin.settings.autoDetectCharacters)
         .onChange(async v => { this.plugin.settings.autoDetectCharacters = v; await this.plugin.saveSettings(); }));
 
     new Setting(containerEl)
       .setName('Personnages fixes')
-      .setDesc('Personnages toujours disponibles dans l\'autocomplétion (un par ligne). Inutile si la détection automatique est activée.')
+      .setDesc('Proposés dans toutes les pièces (un par ligne). Pour une seule pièce, déclarez plutôt '
+        + 'personnages: dans son en-tête (index.md ou fichier de la pièce).')
       .addTextArea(t => {
         t.setPlaceholder('HAMLET\nOPHÉLIE\nGERTRUDE')
           .setValue(this.plugin.settings.characters.join('\n'))

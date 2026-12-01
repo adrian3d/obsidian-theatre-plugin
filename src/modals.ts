@@ -2,6 +2,7 @@ import { App, Editor, FuzzySuggestModal, Modal, Platform, TFile, TFolder } from 
 import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
 import type { ExportContext, ExportOptions } from './odt-exporter';
+import type { CharacterChoice } from './characters';
 import { parseCast } from './cast';
 import ExportOdt from './components/ExportOdt.vue';
 import InsertCharacter from './components/InsertCharacter.vue';
@@ -93,31 +94,31 @@ class VaultFolderModal extends FuzzySuggestModal<TFolder> {
 // =========================================================================
 
 export class InsertCharacterModal extends Modal {
-  private plugin: TheatreWriterPlugin;
-  private editor: Editor;
-  private file: TFile | null;
   private vueApp: VueApp | null = null;
 
-  constructor(app: App, plugin: TheatreWriterPlugin, editor: Editor, file: TFile | null) {
+  constructor(app: App, private editor: Editor, private characters: CharacterChoice[]) {
     super(app);
-    this.plugin = plugin;
-    this.editor = editor;
-    this.file   = file;
   }
 
   onOpen(): void {
     this.vueApp = createApp(InsertCharacter, {
-      characters: this.plugin.getAllCharacters(this.file),
+      characters: this.characters,
       onSelect: (name: string) => { this.insert(name); this.close(); },
     });
     this.vueApp.mount(this.contentEl);
   }
 
   private insert(name: string): void {
-    const { line }    = this.editor.getCursor();
-    const isEmpty     = this.editor.getLine(line).trim() === '';
-    const prefix      = isEmpty ? '' : '\n';
-    this.editor.replaceSelection(`${prefix}**${name} :** `);
+    const { line } = this.editor.getCursor();
+    const text     = this.editor.getLine(line);
+    const label    = `**${name} :** `;
+    if (text.trim() === '' || text.trim() === '**') {
+      this.editor.setLine(line, label);
+      this.editor.setCursor({ line, ch: label.length });
+    } else {
+      this.editor.replaceRange(`\n\n${label}`, { line, ch: text.length });
+      this.editor.setCursor({ line: line + 2, ch: label.length });
+    }
   }
 
   onClose(): void {
@@ -283,21 +284,17 @@ function toRoman(n: number): string {
 // =========================================================================
 
 export class NewSceneModal extends Modal {
-  private plugin:       TheatreWriterPlugin;
-  private targetFolder: TFolder;
-  private vueApp:       VueApp | null = null;
+  private vueApp: VueApp | null = null;
 
-  constructor(app: App, plugin: TheatreWriterPlugin, targetFolder: TFolder) {
+  constructor(app: App, private targetFolder: TFolder, private characters: string[]) {
     super(app);
-    this.plugin       = plugin;
-    this.targetFolder = targetFolder;
   }
 
   onOpen(): void {
     this.vueApp = createApp(NewScene, {
       folderLabel:   this.targetFolder.path || '(racine du vault)',
       suggestedName: this.suggestSceneName(),
-      characters:    this.plugin.getAllCharacters(this.app.workspace.getActiveFile()),
+      characters:    this.characters,
       onConfirm: async (name: string, stage: string, char: string) => {
         await this.create(name, stage, char);
         this.close();

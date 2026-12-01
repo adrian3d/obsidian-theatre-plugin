@@ -4,45 +4,67 @@ import {
   TFile,
 } from 'obsidian';
 import type TheatreWriterPlugin from './main';
+import { hueFor, matchCharacters, nameKey } from './cast';
 
-export class CharacterSuggest extends EditorSuggest<string> {
-  private plugin: TheatreWriterPlugin;
+interface Suggestion {
+  name: string;
+  description?: string;
+  predicted?: boolean;
+  isNew?: boolean;
+}
 
-  constructor(app: App, plugin: TheatreWriterPlugin) {
+const TRIGGER_RE = /^(\s*)\*\*([\p{L}\p{N}][\p{L}\p{N} \-'’.]*|)$/u;
+
+export class CharacterSuggest extends EditorSuggest<Suggestion> {
+  constructor(app: App, private plugin: TheatreWriterPlugin) {
     super(app);
-    this.plugin = plugin;
+    this.limit = 30;
   }
 
-  onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
-    const line   = editor.getLine(cursor.line);
-    const before = line.slice(0, cursor.ch);
-    // Trigger after opening ** at the start of a line
-    const match  = before.match(/^\*\*([A-Za-zÀ-ÿ\s\-']*)$/);
-    if (!match) return null;
-    return {
-      start: { line: cursor.line, ch: 2 },
-      end:   cursor,
-      query: match[1],
-    };
+  onTrigger(cursor: EditorPosition, editor: Editor, _file: TFile | null): EditorSuggestTriggerInfo | null {
+    const before = editor.getLine(cursor.line).slice(0, cursor.ch);
+    const m = before.match(TRIGGER_RE);
+    if (!m) return null;
+    return { start: { line: cursor.line, ch: m[1].length + 2 }, end: cursor, query: m[2] };
   }
 
-  getSuggestions(ctx: EditorSuggestContext): string[] {
-    const q    = ctx.query.toUpperCase();
-    const file = this.app.workspace.getActiveFile();
-    return this.plugin.getAllCharacters(file).filter(c => c.toUpperCase().startsWith(q));
+  async getSuggestions(ctx: EditorSuggestContext): Promise<Suggestion[]> {
+    if (!ctx.file) return [];
+    const choices = await this.plugin.characters.choices(ctx.file, ctx.editor.getValue(), ctx.start.line);
+    const query   = ctx.query.trim();
+    const byName  = new Map(choices.map(c => [c.name, c]));
+
+    const items: Suggestion[] = matchCharacters(choices.map(c => c.name), query).map(name => ({
+      name,
+      description: byName.get(name)!.description,
+      predicted:   !query && byName.get(name)!.predicted,
+    }));
+    if (query && !choices.some(c => nameKey(c.name) === nameKey(query))) {
+      items.push({ name: query.toLocaleUpperCase('fr-FR'), isNew: true });
+    }
+    return items;
   }
 
-  renderSuggestion(value: string, el: HTMLElement): void {
+  renderSuggestion(s: Suggestion, el: HTMLElement): void {
     el.addClass('theatre-suggest-item');
-    el.createEl('span', { text: value });
+    if (s.isNew) el.createSpan({ cls: 'theatre-suggest-new', text: 'Nouveau personnage : ' });
+    const name = el.createSpan({ cls: 'theatre-suggest-name', text: s.name });
+    if (!s.isNew && this.plugin.settings.characterColors) {
+      name.addClass('theatre-colored');
+      name.style.setProperty('--theatre-hue', String(hueFor(s.name)));
+    }
+    if (s.description) el.createSpan({ cls: 'theatre-suggest-desc', text: s.description });
+    if (s.predicted)   el.createSpan({ cls: 'theatre-suggest-hint', text: 'suivant probable' });
   }
 
-  selectSuggestion(value: string): void {
+  selectSuggestion(s: Suggestion): void {
     if (!this.context) return;
-    const { editor, start } = this.context;
-    const insertion = `${value} :** `;
-    editor.replaceRange(insertion, start, this.context.end);
-    // Positionne le curseur à la fin du texte inséré (après "NOM :** ")
+    const { editor, start, end } = this.context;
+    // Remplace aussi la fin d'une étiquette existante (« **HAM|LET :** ») ou les ** ajoutés par l'appariement automatique.
+    const rest = editor.getLine(end.line).slice(end.ch);
+    const tail = rest.match(/^[^*:]*?\s*:\*\*[ \t]?/) ?? rest.match(/^\*\*[ \t]?/);
+    const insertion = `${s.name} :** `;
+    editor.replaceRange(insertion, start, { line: end.line, ch: end.ch + (tail?.[0].length ?? 0) });
     editor.setCursor({ line: start.line, ch: start.ch + insertion.length });
   }
 }

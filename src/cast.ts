@@ -1,3 +1,5 @@
+import { CHARACTER_RE, frontmatterLineCount } from './parser';
+
 export interface CastMember {
   name: string;
   description: string;
@@ -40,6 +42,53 @@ export function parseCast(value: unknown): CastMember[] {
     seen.add(k);
     return true;
   });
+}
+
+export function speakerHistory(lines: string[], uptoLine: number): string[] {
+  const speakers: string[] = [];
+  for (let i = frontmatterLineCount(lines); i < Math.min(uptoLine, lines.length); i++) {
+    const m = lines[i].trim().match(CHARACTER_RE);
+    if (m) speakers.push(m[1].trim());
+  }
+  return speakers;
+}
+
+/**
+ * Ordre de proposition : celui qui a parlé avant le dernier interlocuteur (alternance
+ * d'un dialogue), puis les autres du plus récent au plus ancien, puis le reste
+ * alphabétiquement ; le dernier interlocuteur passe en fin de liste.
+ */
+export function rankSpeakers(names: string[], history: string[]): { names: string[]; predicted: string | null } {
+  const byKey = new Map(names.map(n => [nameKey(n), n]));
+  const recent: string[] = [];
+  for (let i = history.length - 1; i >= 0; i--) {
+    const k = nameKey(history[i]);
+    if (byKey.has(k) && !recent.includes(k)) recent.push(k);
+  }
+  const rest = [...byKey.keys()]
+    .filter(k => !recent.includes(k))
+    .sort((a, b) => byKey.get(a)!.localeCompare(byKey.get(b)!, 'fr'));
+  const ordered = [...recent.slice(1), ...rest, ...recent.slice(0, 1)];
+  return {
+    names:     ordered.map(k => byKey.get(k)!),
+    predicted: recent.length > 1 ? byKey.get(recent[1])! : null,
+  };
+}
+
+export function matchCharacters(names: string[], query: string): string[] {
+  const q = fold(query);
+  if (!q) return names;
+  const rank = (name: string): number => {
+    const f = fold(name);
+    if (f.startsWith(q)) return 0;
+    if (f.split(/[\s\-'’]+/).some(w => w.startsWith(q))) return 1;
+    return f.includes(q) ? 2 : 3;
+  };
+  return names
+    .map((name, i) => ({ name, i, r: rank(name) }))
+    .filter(x => x.r < 3)
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map(x => x.name);
 }
 
 export function hueFor(name: string): number {

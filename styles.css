@@ -28,7 +28,7 @@
   border-left: 2px solid var(--background-modifier-border);
 }
 
-/* ---- Couleur stable par personnage (éditeur, lecture) ---- */
+/* ---- Couleur stable par personnage (éditeur, lecture, suggestions) ---- */
 
 .theatre-colored,
 .theatre-colored .cm-strong {
@@ -179,6 +179,11 @@
   background: var(--color-accent) !important;
   color: var(--text-on-accent) !important;
   border-color: var(--color-accent) !important;
+}
+
+.theatre-char-predicted {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 .theatre-input-row {
@@ -422,7 +427,28 @@
 /* ---- Autocomplete suggestion ---- */
 
 .theatre-suggest-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+
+.theatre-suggest-name {
   font-weight: 700;
   letter-spacing: 0.05em;
-  text-transform: uppercase;
+}
+
+.theatre-suggest-new {
+  color: var(--text-muted);
+}
+
+.theatre-suggest-desc {
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-style: italic;
+}
+
+.theatre-suggest-hint {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: 0.75em;
 }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import type { CharacterChoice } from '../characters';
 
 const props = defineProps<{
-  characters: string[];
+  characters: CharacterChoice[];
   onSelect: (name: string) => void;
 }>();
 
@@ -10,8 +11,13 @@ const input    = ref('');
 const inputEl  = ref<HTMLInputElement | null>(null);
 
 function go(): void {
-  const name = input.value.trim().toUpperCase();
+  const name = input.value.trim().toLocaleUpperCase('fr-FR');
   if (name) props.onSelect(name);
+}
+
+function hint(c: CharacterChoice): string | undefined {
+  if (!c.predicted) return c.description;
+  return c.description ? `Suivant probable — ${c.description}` : 'Suivant probable';
 }
 
 onMounted(() => setTimeout(() => inputEl.value?.focus(), 50));
@@ -21,14 +27,16 @@ onMounted(() => setTimeout(() => inputEl.value?.focus(), 50));
   <h3>Insérer une réplique</h3>
 
   <template v-if="characters.length > 0">
-    <p class="theatre-modal-label">Personnages existants :</p>
+    <p class="theatre-modal-label">Personnages de la pièce :</p>
     <div class="theatre-character-grid">
       <button
-        v-for="char in characters"
-        :key="char"
+        v-for="c in characters"
+        :key="c.name"
         class="theatre-character-btn"
-        @click="onSelect(char)"
-      >{{ char }}</button>
+        :class="{ 'theatre-char-predicted': c.predicted }"
+        :title="hint(c)"
+        @click="onSelect(c.name)"
+      >{{ c.name }}</button>
     </div>
   </template>
 
