@@ -577,6 +577,10 @@
   color: var(--text-muted);
 }
 
+.theatre-suggest-stage {
+  font-style: italic;
+}
+
 .theatre-suggest-desc {
   color: var(--text-muted);
   font-size: 0.85em;

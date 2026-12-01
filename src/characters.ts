@@ -2,6 +2,7 @@ import type { App, TFile } from 'obsidian';
 import { resolvePlay, type PlayInfo } from './assembler';
 import { nameKey, parseCast, rankSpeakers, speakerHistory, type CastMember } from './cast';
 import { characterStats, totals } from './stats';
+import { collectStageDirections, mergeUsage, type StageUsage } from './stages';
 import type { TheatreSettings } from './types';
 
 interface FileScan {
@@ -9,6 +10,7 @@ interface FileScan {
   counts: Map<string, number>;
   replies: number;
   words: number;
+  stages: StageUsage;
 }
 
 export interface PlayCast {
@@ -21,6 +23,7 @@ export interface PlayCast {
   descriptions: Map<string, string>;
   replies: number;
   words: number;
+  stages: StageUsage;
 }
 
 export interface CharacterChoice {
@@ -32,7 +35,7 @@ export interface CharacterChoice {
 function scanContent(content: string, mtime: number): FileScan {
   const stats  = characterStats(content);
   const counts = new Map([...stats].map(([name, s]) => [name, s.replies]));
-  return { mtime, counts, ...totals(stats) };
+  return { mtime, counts, ...totals(stats), stages: collectStageDirections(content) };
 }
 
 /**
@@ -64,9 +67,11 @@ export class CharacterIndex {
     ));
 
     const counts = new Map<string, number>();
+    const stages: StageUsage = { lines: new Map(), asides: new Map() };
     let replies = 0, words = 0;
     for (const s of scans) {
       for (const [name, c] of s.counts) counts.set(name, (counts.get(name) ?? 0) + c);
+      mergeUsage(stages, s.stages);
       replies += s.replies;
       words   += s.words;
     }
@@ -94,6 +99,7 @@ export class CharacterIndex {
       descriptions: new Map(cast.filter(m => m.description).map(m => [nameKey(m.name), m.description])),
       replies,
       words,
+      stages,
     };
   }
 

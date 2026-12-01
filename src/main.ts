@@ -12,6 +12,7 @@ import { TheatreStatsView, STATS_VIEW_TYPE } from './stats-view';
 import { PlayReaderView, READER_VIEW_TYPE } from './reader-view';
 import { PresenceView, PRESENCE_VIEW_TYPE } from './presence-view';
 import { CharacterSuggest } from './character-suggest';
+import { StageSuggest } from './stage-suggest';
 import {
   InsertCharacterModal, ExportOdtModal, NewPlayModal, NewSceneModal, RenameCharacterModal, ShortcutsModal,
 } from './modals';
@@ -43,6 +44,7 @@ export default class TheatreWriterPlugin extends Plugin {
     // Mode lecture, vue de relecture et aperçus ; l'éditeur est mis en forme par les extensions CodeMirror.
     this.registerMarkdownPostProcessor((el, ctx) => this.processMarkdown(el, ctx.sourcePath));
     this.registerEditorSuggest(new CharacterSuggest(this.app, this));
+    this.registerEditorSuggest(new StageSuggest(this.app, this));
 
     this.editorExtensions.push(...buildEditorExtensions(this));
     this.registerEditorExtension(this.editorExtensions);
