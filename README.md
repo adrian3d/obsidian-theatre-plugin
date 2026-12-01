@@ -110,33 +110,106 @@ Commande **« Exporter en ODT… »** : génère `NomDeLaPiece.odt` ouvrable ave
 
 ## Installation
 
-### Pré-requis
-- [Node.js](https://nodejs.org/) ≥ 18
-- Obsidian ≥ 1.4.0 (desktop)
+Pré-requis : Obsidian ≥ 1.4.0, **version desktop** (le plugin ne fonctionne pas sur mobile).
 
-### Étapes
+### Avec BRAT (recommandé, mises à jour automatiques)
+
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) installe les plugins directement depuis GitHub et les tient à jour.
+
+1. **Paramètres** → **Plugins tiers** → **Parcourir** → installer et activer **BRAT**
+2. Palette de commandes (`Ctrl+P`) → **BRAT: Add a beta plugin for testing**
+3. Saisir `adrian3d/obsidian-theatre-plugin` → **Add Plugin**
+4. **Paramètres** → **Plugins tiers** → activer **Théâtre Writer**
+
+### Manuellement, depuis une release
+
+1. Ouvrir la [dernière release](https://github.com/adrian3d/obsidian-theatre-plugin/releases/latest)
+2. Télécharger les trois fichiers `main.js`, `manifest.json` et `styles.css`
+3. Les placer dans `<votre vault>/.obsidian/plugins/theatre-writer/` (créer le dossier ; `.obsidian` est un dossier caché)
+4. Redémarrer Obsidian, puis **Paramètres** → **Plugins tiers** → activer **Théâtre Writer**
+
+Pour mettre à jour, remplacer les trois fichiers par ceux de la nouvelle release.
+
+> Si les plugins tiers sont désactivés, il faut d'abord désactiver le **mode restreint** dans **Paramètres** → **Plugins tiers**.
+
+---
+
+## Développement
+
+### Pré-requis
+- [Docker](https://docs.docker.com/get-docker/) avec Compose, et `make` : Node et npm tournent dans un conteneur (`compose.yaml`), rien à installer sur la machine.
+- Un **vault de test** dédié : le découpage et la création de scènes écrivent dans le vault, mieux vaut ne pas développer sur ses vraies pièces.
+
+### Mise en place
 
 ```bash
-# 1. Cloner / copier le dossier
-cd ~/obsidian-theatre-plugin
-
-# 2. Installer les dépendances
-npm install
-
-# 3. Compiler (production)
-npm run build
-
-# 4. Copier dans votre vault
-cp main.js manifest.json styles.css \
-  /chemin/vers/votre-vault/.obsidian/plugins/theatre-writer/
+git clone git@github.com:adrian3d/obsidian-theatre-plugin.git
+cd obsidian-theatre-plugin
+make install
 ```
 
-> **Astuce** : pendant le développement, `npm run dev` recompile automatiquement à chaque modification.
+Relier le dépôt au vault de test par un lien symbolique (le nom du dossier doit être l'`id` du manifest, `theatre-writer`) :
 
-### Activer le plugin
-1. Obsidian → **Paramètres** → **Plugins tiers**
-2. Désactiver le mode sans risque si demandé
-3. Cliquer **Parcourir** → trouver `Théâtre Writer` → **Activer**
+```bash
+ln -s "$PWD" /chemin/vers/vault-de-test/.obsidian/plugins/theatre-writer
+```
+
+Sous Windows (invite de commandes en administrateur) :
+
+```bat
+mklink /D "C:\chemin\vers\vault-de-test\.obsidian\plugins\theatre-writer" "C:\chemin\vers\obsidian-theatre-plugin"
+```
+
+### Boucle de développement
+
+```bash
+make dev
+```
+
+`make dev` (`npm run dev` dans le conteneur) recompile `main.js` à chaque modification ; `Ctrl+C` pour l'arrêter. Pour qu'Obsidian recharge le plugin sans redémarrer, installer dans le vault de test le plugin [Hot-Reload](https://github.com/pjeby/hot-reload) : il recharge automatiquement tout plugin dont le dossier contient un `.git`, ce qui est le cas du dépôt relié par le lien symbolique.
+
+Sans Hot-Reload : désactiver puis réactiver le plugin dans les paramètres, ou `Ctrl+R` pour recharger Obsidian.
+
+### Vérifications
+
+```bash
+make typecheck
+make build
+```
+
+`make build` produit le `main.js` de production. Ce fichier n'est pas versionné : il est publié dans les releases.
+
+Toute autre commande npm passe par `make npm c="…"`, par exemple :
+
+```bash
+make npm c="install -D vue-tsc"
+```
+
+Le conteneur tourne avec l'UID/GID de l'utilisateur courant : `node_modules` et `main.js` lui appartiennent, pas à root.
+
+---
+
+## Publier une release
+
+Les releases sont produites par GitHub Actions (`.github/workflows/release.yml`) à chaque tag poussé : la CI vérifie que le tag correspond à la version de `manifest.json`, compile, puis crée une **release brouillon** contenant `main.js`, `manifest.json` et `styles.css`.
+
+1. Partir d'une branche `main` propre et à jour.
+2. Monter la version (`V=patch` par défaut, ou `V=minor`, `V=major`) :
+
+   ```bash
+   make release V=patch
+   ```
+
+   `npm version` met à jour, dans le conteneur, `package.json`, `package-lock.json`, `manifest.json` et `versions.json` ; le commit et le tag (sans préfixe `v`, comme l'exige Obsidian) sont ensuite créés par le git de la machine, avec votre identité et vos clés.
+3. Pousser le commit et le tag :
+
+   ```bash
+   git push --follow-tags
+   ```
+
+4. Sur GitHub → **Releases**, relire le brouillon créé par la CI, compléter les notes si besoin, puis **Publish release**. Tant que la release est en brouillon, BRAT et l'installation manuelle ne la voient pas.
+
+> Si une nouvelle version exige une version plus récente d'Obsidian, modifier et commiter `minAppVersion` dans `manifest.json` **avant** `make release` : `versions.json` enregistre la correspondance version du plugin → version minimale d'Obsidian.
 
 ---
 

@@ -143,3 +143,9 @@ dist
 
 # End of https://www.toptal.com/developers/gitignore/api/node
 
+
+# Généré par npm run build ; publié par la CI dans les releases
+main.js
+
+# IDE
+.idea/

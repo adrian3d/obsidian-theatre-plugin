@@ -1,0 +1,61 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+
+const props = defineProps<{
+  mod: string;
+  onClose: () => void;
+}>();
+
+interface ShortcutEntry { keys: string[]; label: string; }
+interface ShortcutSection { title: string; entries: ShortcutEntry[]; }
+
+const sections = computed<ShortcutSection[]>(() => [
+  {
+    title: 'Raccourcis clavier',
+    entries: [
+      { keys: [props.mod, 'Shift', 'R'], label: 'Insérer une réplique (palette de personnages)' },
+      { keys: [props.mod, 'Shift', 'D'], label: 'Insérer / encadrer une didascalie' },
+      { keys: ['Entrée'],                label: 'En fin de réplique → nouvelle réplique (autocomplétion)' },
+    ],
+  },
+  {
+    title: 'Saisie intelligente',
+    entries: [
+      { keys: ['**'], label: 'En début de ligne → autocomplétion des personnages' },
+    ],
+  },
+  {
+    title: `Palette de commandes (${props.mod}+P)`,
+    entries: [
+      { keys: ['nouvelle pièce'], label: 'Initialiser une nouvelle pièce' },
+      { keys: ['nouvelle scène'], label: "Ajouter une scène dans l'acte courant" },
+      { keys: ['statistiques'],   label: 'Ouvrir le panneau des répliques par personnage' },
+      { keys: ['découper'],       label: 'Découper la pièce en dossiers / fichiers' },
+      { keys: ['exporter odt'],   label: 'Exporter la pièce en fichier .odt' },
+      { keys: ['raccourcis'],     label: 'Afficher cette fenêtre' },
+    ],
+  },
+]);
+</script>
+
+<template>
+  <h3>🎭 Raccourcis Théâtre Writer</h3>
+
+  <template v-for="section in sections" :key="section.title">
+    <h4 class="theatre-shortcuts-section">{{ section.title }}</h4>
+    <table class="theatre-shortcuts-table">
+      <tbody>
+        <tr v-for="(entry, i) in section.entries" :key="i">
+          <td class="theatre-shortcuts-keys">
+            <template v-for="(k, j) in entry.keys" :key="j">
+              <span v-if="j > 0">+</span><kbd class="theatre-kbd">{{ k }}</kbd>
+            </template>
+          </td>
+          <td class="theatre-shortcuts-label">{{ entry.label }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </template>
+
+  <button class="theatre-confirm-btn" style="margin-top:1.2em;float:right" @click="onClose">Fermer</button>
+</template>

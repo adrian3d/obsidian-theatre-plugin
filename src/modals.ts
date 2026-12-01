@@ -1,6 +1,12 @@
 import { App, Editor, FuzzySuggestModal, Modal, Platform, TFile, TFolder } from 'obsidian';
+import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
 import type { ExportContext, ExportOptions } from './odt-exporter';
+import ExportOdt from './components/ExportOdt.vue';
+import InsertCharacter from './components/InsertCharacter.vue';
+import NewPlay from './components/NewPlay.vue';
+import NewScene from './components/NewScene.vue';
+import Shortcuts from './components/Shortcuts.vue';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const nodePath = require('path') as typeof import('path');
@@ -81,6 +87,7 @@ export class InsertCharacterModal extends Modal {
   private plugin: TheatreWriterPlugin;
   private editor: Editor;
   private file: TFile | null;
+  private vueApp: VueApp | null = null;
 
   constructor(app: App, plugin: TheatreWriterPlugin, editor: Editor, file: TFile | null) {
     super(app);
@@ -90,35 +97,11 @@ export class InsertCharacterModal extends Modal {
   }
 
   onOpen(): void {
-    const { contentEl } = this;
-    contentEl.createEl('h3', { text: 'Insérer une réplique' });
-
-    const chars = this.plugin.getAllCharacters(this.file);
-    if (chars.length > 0) {
-      contentEl.createEl('p', { text: 'Personnages existants :', cls: 'theatre-modal-label' });
-      const grid = contentEl.createEl('div', { cls: 'theatre-character-grid' });
-      for (const char of chars) {
-        const btn = grid.createEl('button', { text: char, cls: 'theatre-character-btn' });
-        btn.addEventListener('click', () => { this.insert(char); this.close(); });
-      }
-    }
-
-    contentEl.createEl('p', { text: 'Nouveau personnage :', cls: 'theatre-modal-label' });
-    const row   = contentEl.createEl('div', { cls: 'theatre-input-row' });
-    const input = row.createEl('input', {
-      type: 'text',
-      placeholder: 'NOM DU PERSONNAGE',
-      cls: 'theatre-character-input',
+    this.vueApp = createApp(InsertCharacter, {
+      characters: this.plugin.getAllCharacters(this.file),
+      onSelect: (name: string) => { this.insert(name); this.close(); },
     });
-    const btn = row.createEl('button', { text: 'Insérer →', cls: 'theatre-confirm-btn' });
-
-    const go = () => {
-      const name = input.value.trim().toUpperCase();
-      if (name) { this.insert(name); this.close(); }
-    };
-    btn.addEventListener('click', go);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    setTimeout(() => input.focus(), 50);
+    this.vueApp.mount(this.contentEl);
   }
 
   private insert(name: string): void {
@@ -128,7 +111,11 @@ export class InsertCharacterModal extends Modal {
     this.editor.replaceSelection(`${prefix}**${name} :** `);
   }
 
-  onClose(): void { this.contentEl.empty(); }
+  onClose(): void {
+    this.vueApp?.unmount();
+    this.vueApp = null;
+    this.contentEl.empty();
+  }
 }
 
 // =========================================================================
@@ -138,17 +125,8 @@ export class InsertCharacterModal extends Modal {
 export class ExportOdtModal extends Modal {
   private ctx:       ExportContext;
   private onConfirm: (absolutePath: string, options: ExportOptions) => void;
-
-  // État interne
-  private absDir:               string;  // dossier absolu courant
-  private filename:             string;  // sans extension
-  private includeCharacterList: boolean; // option liste des personnages
-  private includeSceneCast:     boolean; // option personnages par scène
-
-  // Éléments DOM
-  private folderEl!:   HTMLInputElement;
-  private filenameEl!: HTMLInputElement;
-  private previewEl!:  HTMLElement;
+  private absDir:    string;
+  private vueApp:    VueApp | null = null;
 
   constructor(
     app: App,
@@ -156,11 +134,8 @@ export class ExportOdtModal extends Modal {
     onConfirm: (absolutePath: string, options: ExportOptions) => void,
   ) {
     super(app);
-    this.ctx                    = ctx;
-    this.onConfirm              = onConfirm;
-    this.filename               = ctx.defaultFilename;
-    this.includeCharacterList   = false;
-    this.includeSceneCast       = false;
+    this.ctx       = ctx;
+    this.onConfirm = onConfirm;
 
     const base = vaultBasePath(app);
     this.absDir = base && ctx.outputDir
@@ -168,156 +143,41 @@ export class ExportOdtModal extends Modal {
       : base || ctx.outputDir || '';
   }
 
+  /** Dialogue natif "Enregistrer sous", sinon fallback sélecteur de dossier vault. */
+  private browse = (dir: string, name: string): Promise<{ dir: string; filename?: string } | null> => {
+    return new Promise(async (resolve) => {
+      const defaultPath = nodePath.join(dir || this.absDir, (name || this.ctx.defaultFilename) + '.odt');
+      const chosen = await showNativeSaveDialog(defaultPath);
+      if (chosen) {
+        resolve({ dir: nodePath.dirname(chosen), filename: nodePath.basename(chosen, '.odt') });
+      } else {
+        new VaultFolderModal(this.app, (folder: TFolder) => {
+          const base = vaultBasePath(this.app);
+          resolve({ dir: base ? nodePath.join(base, folder.path) : folder.path });
+        }).open();
+      }
+    });
+  };
+
   onOpen(): void {
-    const { contentEl } = this;
-    contentEl.createEl('h3', { text: 'Exporter en ODT' });
-
-    // ---- Nom du fichier --------------------------------------------------
-    contentEl.createEl('p', { text: 'Nom du fichier :', cls: 'theatre-modal-label' });
-    const nameRow = contentEl.createEl('div', { cls: 'theatre-input-row' });
-    this.filenameEl = nameRow.createEl('input', {
-      type: 'text',
-      cls: 'theatre-character-input theatre-filename-input',
+    this.vueApp = createApp(ExportOdt, {
+      initialFilename: this.ctx.defaultFilename,
+      initialDir:      this.absDir,
+      onBrowse:        this.browse,
+      onConfirm: (absolutePath: string, options: ExportOptions) => {
+        this.onConfirm(absolutePath, options);
+        this.close();
+      },
+      onCancel: () => this.close(),
     });
-    this.filenameEl.value = this.filename;
-    nameRow.createEl('span', { text: '.odt', cls: 'theatre-ext-label' });
-
-    this.filenameEl.addEventListener('input', () => {
-      this.filename = this.filenameEl.value.trim();
-      this.refreshPreview();
-    });
-
-    // ---- Emplacement -----------------------------------------------------
-    contentEl.createEl('p', { text: 'Emplacement :', cls: 'theatre-modal-label' });
-    const folderRow = contentEl.createEl('div', { cls: 'theatre-input-row' });
-
-    this.folderEl = folderRow.createEl('input', {
-      type: 'text',
-      cls: 'theatre-character-input theatre-folder-input',
-    });
-    this.folderEl.value = this.absDir;
-    this.folderEl.addEventListener('input', () => {
-      this.absDir = this.folderEl.value.trim();
-      this.refreshPreview();
-    });
-
-    const browseBtn = folderRow.createEl('button', { text: 'Parcourir…', cls: 'theatre-browse-btn' });
-    browseBtn.addEventListener('click', () => this.browse());
-
-    // ---- Aperçu chemin complet -------------------------------------------
-    this.previewEl = contentEl.createEl('p', { cls: 'theatre-path-preview' });
-    this.refreshPreview();
-
-    // ---- Options d'export -----------------------------------------------
-    contentEl.createEl('p', { text: 'Options :', cls: 'theatre-modal-label' });
-    const optionsDiv = contentEl.createEl('div', { cls: 'theatre-options-section' });
-
-    // Checkbox : liste des personnages
-    const charListLabel = optionsDiv.createEl('label', { cls: 'theatre-option-label' });
-    const charListCheckbox = charListLabel.createEl('input', { type: 'checkbox' });
-    charListCheckbox.checked = this.includeCharacterList;
-    charListLabel.appendText(' Inclure la liste des personnages après le titre');
-
-    // Sous-option : ordre de la liste (n'apparaît que si la checkbox est cochée)
-    const orderDiv = optionsDiv.createEl('div', { cls: 'theatre-option-sub' });
-    if (!this.includeCharacterList) orderDiv.style.display = 'none';
-
-    const makeRadio = (value: string, label: string, checked: boolean): HTMLInputElement => {
-      const lbl = orderDiv.createEl('label', { cls: 'theatre-option-label' });
-      const radio = lbl.createEl('input', { type: 'radio' });
-      radio.name    = 'charListOrder';
-      radio.value   = value;
-      radio.checked = checked;
-      lbl.appendText(` ${label}`);
-      return radio;
-    };
-
-    const radioAppearance = makeRadio('appearance', "Ordre d'apparition",     true);
-    const radioLines      = makeRadio('lines',      'Par nombre de répliques (décroissant)', false);
-
-    charListCheckbox.addEventListener('change', () => {
-      this.includeCharacterList = charListCheckbox.checked;
-      orderDiv.style.display = this.includeCharacterList ? '' : 'none';
-    });
-
-    radioAppearance.addEventListener('change', () => { /* valeur lue à la confirmation */ });
-    radioLines     .addEventListener('change', () => { /* valeur lue à la confirmation */ });
-
-    // Checkbox : personnages présents au début de chaque scène
-    const sceneCastLabel = optionsDiv.createEl('label', { cls: 'theatre-option-label' });
-    const sceneCastCheckbox = sceneCastLabel.createEl('input', { type: 'checkbox' });
-    sceneCastCheckbox.checked = this.includeSceneCast;
-    sceneCastLabel.appendText(' Personnages présents au début de chaque scène');
-    sceneCastCheckbox.addEventListener('change', () => {
-      this.includeSceneCast = sceneCastCheckbox.checked;
-    });
-
-    // ---- Boutons ---------------------------------------------------------
-    const btnRow    = contentEl.createEl('div', { cls: 'theatre-btn-row' });
-    const cancelBtn = btnRow.createEl('button', { text: 'Annuler',    cls: 'theatre-cancel-btn'  });
-    const exportBtn = btnRow.createEl('button', { text: 'Exporter →', cls: 'theatre-confirm-btn' });
-
-    const go = () => {
-      const name = this.filenameEl.value.trim();
-      const dir  = this.folderEl.value.trim();
-      if (!name || !dir) { this.filenameEl.focus(); return; }
-      this.onConfirm(nodePath.join(dir, name), {
-        includeCharacterList: this.includeCharacterList,
-        characterListOrder:   radioLines.checked ? 'lines' : 'appearance',
-        includeSceneCast:     this.includeSceneCast,
-      });
-      this.close();
-    };
-
-    exportBtn.addEventListener('click', go);
-    cancelBtn.addEventListener('click', () => this.close());
-    this.filenameEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter')  go();
-      if (e.key === 'Escape') this.close();
-    });
-
-    setTimeout(() => { this.filenameEl.focus(); this.filenameEl.select(); }, 50);
+    this.vueApp.mount(this.contentEl);
   }
 
-  // ---- Dialogue natif ou fallback vault ----------------------------------
-
-  private async browse(): Promise<void> {
-    const defaultPath = nodePath.join(
-      this.folderEl.value.trim() || this.absDir,
-      (this.filenameEl.value.trim() || this.filename) + '.odt',
-    );
-
-    const chosen = await showNativeSaveDialog(defaultPath);
-
-    if (chosen) {
-      // Dialogue natif : met à jour dossier ET nom
-      this.absDir   = nodePath.dirname(chosen);
-      this.filename = nodePath.basename(chosen, '.odt');
-      this.folderEl.value   = this.absDir;
-      this.filenameEl.value = this.filename;
-    } else {
-      // Fallback : sélecteur de dossier dans le vault
-      new VaultFolderModal(this.app, (folder: TFolder) => {
-        const base    = vaultBasePath(this.app);
-        this.absDir   = base ? nodePath.join(base, folder.path) : folder.path;
-        this.folderEl.value = this.absDir;
-        this.refreshPreview();
-      }).open();
-    }
-
-    this.refreshPreview();
+  onClose(): void {
+    this.vueApp?.unmount();
+    this.vueApp = null;
+    this.contentEl.empty();
   }
-
-  // ---- Aperçu ----------------------------------------------------------
-
-  private refreshPreview(): void {
-    const dir  = this.folderEl?.value.trim()   || this.absDir;
-    const name = this.filenameEl?.value.trim() || this.filename;
-    const full = name ? nodePath.join(dir, name + '.odt') : dir;
-    this.previewEl.textContent = full;
-  }
-
-  onClose(): void { this.contentEl.empty(); }
 }
 
 // =========================================================================
@@ -327,6 +187,7 @@ export class ExportOdtModal extends Modal {
 export class NewPlayModal extends Modal {
   private plugin:       TheatreWriterPlugin;
   private targetFolder: TFolder | null;
+  private vueApp:       VueApp | null = null;
 
   /** `targetFolder` : dossier où créer la pièce (depuis le menu contextuel).
    *  Si absent, on utilise le dossier du fichier actif. */
@@ -337,74 +198,15 @@ export class NewPlayModal extends Modal {
   }
 
   onOpen(): void {
-    const { contentEl } = this;
-    contentEl.createEl('h3', { text: 'Nouvelle pièce de théâtre' });
-
-    // ---- Titre ----------------------------------------------------------
-    contentEl.createEl('p', { text: 'Titre *', cls: 'theatre-modal-label' });
-    const titleInput = contentEl.createEl('input', {
-      type: 'text',
-      placeholder: 'Ex : Les silences',
-      cls: 'theatre-character-input theatre-filename-input',
-      attr: { style: 'width:100%;box-sizing:border-box' },
+    this.vueApp = createApp(NewPlay, {
+      initialAuthor: this.plugin.settings.authorName,
+      onConfirm: async (title: string, author: string, chars: string[], nbActs: number, nbScenes: number) => {
+        await this.createPlay(title, author, chars, nbActs, nbScenes);
+        this.close();
+      },
+      onCancel: () => this.close(),
     });
-
-    // ---- Auteur ---------------------------------------------------------
-    contentEl.createEl('p', { text: 'Auteur', cls: 'theatre-modal-label' });
-    const authorInput = contentEl.createEl('input', {
-      type: 'text',
-      placeholder: 'Votre nom',
-      cls: 'theatre-character-input theatre-filename-input',
-      attr: { style: 'width:100%;box-sizing:border-box' },
-    });
-    authorInput.value = this.plugin.settings.authorName;
-
-    // ---- Personnages ----------------------------------------------------
-    contentEl.createEl('p', { text: 'Personnages (un par ligne)', cls: 'theatre-modal-label' });
-    const charsInput = contentEl.createEl('textarea', {
-      placeholder: 'ALICE\nBOB\nCHARLIE',
-      cls: 'theatre-textarea',
-    });
-
-    // ---- Actes / scènes -------------------------------------------------
-    const grid = contentEl.createEl('div', { cls: 'theatre-init-grid' });
-
-    const actGroup = grid.createEl('div');
-    actGroup.createEl('p', { text: 'Actes (0 = sans acte)', cls: 'theatre-modal-label' });
-    const actInput = actGroup.createEl('input', {
-      type: 'number',
-      cls: 'theatre-number-input',
-      attr: { min: '0', max: '10', value: '1' },
-    });
-
-    const sceneGroup = grid.createEl('div');
-    sceneGroup.createEl('p', { text: 'Scènes par acte', cls: 'theatre-modal-label' });
-    const sceneInput = sceneGroup.createEl('input', {
-      type: 'number',
-      cls: 'theatre-number-input',
-      attr: { min: '1', max: '20', value: '1' },
-    });
-
-    // ---- Boutons --------------------------------------------------------
-    const btnRow = contentEl.createEl('div', { cls: 'theatre-btn-row' });
-    btnRow.createEl('button', { text: 'Annuler', cls: 'theatre-cancel-btn' })
-      .addEventListener('click', () => this.close());
-    const createBtn = btnRow.createEl('button', { text: 'Créer →', cls: 'theatre-confirm-btn' });
-
-    const go = async () => {
-      const title = titleInput.value.trim();
-      if (!title) { titleInput.focus(); titleInput.style.borderColor = 'var(--color-red)'; return; }
-      const author  = authorInput.value.trim();
-      const chars   = charsInput.value.split('\n').map(s => s.trim().toUpperCase()).filter(Boolean);
-      const nbActs  = Math.max(0, parseInt(actInput.value)   || 0);
-      const nbScene = Math.max(1, parseInt(sceneInput.value) || 1);
-      await this.createPlay(title, author, chars, nbActs, nbScene);
-      this.close();
-    };
-
-    createBtn.addEventListener('click', go);
-    titleInput.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    setTimeout(() => titleInput.focus(), 50);
+    this.vueApp.mount(this.contentEl);
   }
 
   private async createPlay(
@@ -460,7 +262,11 @@ export class NewPlayModal extends Modal {
     await app.workspace.getLeaf().openFile(newFile);
   }
 
-  onClose(): void { this.contentEl.empty(); }
+  onClose(): void {
+    this.vueApp?.unmount();
+    this.vueApp = null;
+    this.contentEl.empty();
+  }
 }
 
 function toRoman(n: number): string {
@@ -477,6 +283,7 @@ function toRoman(n: number): string {
 export class NewSceneModal extends Modal {
   private plugin:       TheatreWriterPlugin;
   private targetFolder: TFolder;
+  private vueApp:       VueApp | null = null;
 
   constructor(app: App, plugin: TheatreWriterPlugin, targetFolder: TFolder) {
     super(app);
@@ -485,99 +292,17 @@ export class NewSceneModal extends Modal {
   }
 
   onOpen(): void {
-    const { contentEl } = this;
-    contentEl.createEl('h3', { text: 'Nouvelle scène' });
-
-    // Dossier de destination
-    contentEl.createEl('p', {
-      text: `Dans : ${this.targetFolder.path || '(racine du vault)'}`,
-      cls: 'theatre-save-hint',
-    });
-
-    // ---- Nom de la scène ------------------------------------------------
-    contentEl.createEl('p', { text: 'Nom de la scène *', cls: 'theatre-modal-label' });
-    const nameInput = contentEl.createEl('input', {
-      type: 'text',
-      cls: 'theatre-character-input theatre-filename-input',
-      attr: { style: 'width:100%;box-sizing:border-box' },
-    });
-    nameInput.value = this.suggestSceneName();
-
-    // ---- Didascalie d'ouverture -----------------------------------------
-    contentEl.createEl('p', { text: "Didascalie d'ouverture", cls: 'theatre-modal-label' });
-    const stageInput = contentEl.createEl('input', {
-      type: 'text',
-      placeholder: 'Ex : Le rideau se lève. La scène est vide.',
-      cls: 'theatre-character-input theatre-filename-input',
-      attr: { style: 'width:100%;box-sizing:border-box' },
-    });
-
-    // ---- Premier personnage (depuis la liste connue) --------------------
-    const chars = this.plugin.getAllCharacters(this.app.workspace.getActiveFile());
-    if (chars.length > 0) {
-      contentEl.createEl('p', { text: 'Premier personnage', cls: 'theatre-modal-label' });
-      const charGrid = contentEl.createEl('div', { cls: 'theatre-character-grid' });
-      let selectedChar = '';
-
-      // Bouton "aucun"
-      const noneBtn = charGrid.createEl('button', {
-        text: '—',
-        cls: 'theatre-character-btn theatre-char-selected',
-        attr: { title: 'Aucun' },
-      });
-
-      const charBtns: HTMLButtonElement[] = [noneBtn];
-
-      noneBtn.addEventListener('click', () => {
-        selectedChar = '';
-        charBtns.forEach(b => b.removeClass('theatre-char-selected'));
-        noneBtn.addClass('theatre-char-selected');
-      });
-
-      for (const char of chars) {
-        const btn = charGrid.createEl('button', { text: char, cls: 'theatre-character-btn' });
-        charBtns.push(btn);
-        btn.addEventListener('click', () => {
-          selectedChar = char;
-          charBtns.forEach(b => b.removeClass('theatre-char-selected'));
-          btn.addClass('theatre-char-selected');
-        });
-      }
-
-      // ---- Boutons -------------------------------------------------------
-      const btnRow = contentEl.createEl('div', { cls: 'theatre-btn-row' });
-      btnRow.createEl('button', { text: 'Annuler', cls: 'theatre-cancel-btn' })
-        .addEventListener('click', () => this.close());
-      btnRow.createEl('button', { text: 'Créer →', cls: 'theatre-confirm-btn' })
-        .addEventListener('click', async () => {
-          await this.create(nameInput.value.trim(), stageInput.value.trim(), selectedChar);
-          this.close();
-        });
-
-      nameInput.addEventListener('keydown', async e => {
-        if (e.key !== 'Enter') return;
-        await this.create(nameInput.value.trim(), stageInput.value.trim(), selectedChar);
+    this.vueApp = createApp(NewScene, {
+      folderLabel:   this.targetFolder.path || '(racine du vault)',
+      suggestedName: this.suggestSceneName(),
+      characters:    this.plugin.getAllCharacters(this.app.workspace.getActiveFile()),
+      onConfirm: async (name: string, stage: string, char: string) => {
+        await this.create(name, stage, char);
         this.close();
-      });
-    } else {
-      // Pas de personnages connus → juste les boutons
-      const btnRow = contentEl.createEl('div', { cls: 'theatre-btn-row' });
-      btnRow.createEl('button', { text: 'Annuler', cls: 'theatre-cancel-btn' })
-        .addEventListener('click', () => this.close());
-      btnRow.createEl('button', { text: 'Créer →', cls: 'theatre-confirm-btn' })
-        .addEventListener('click', async () => {
-          await this.create(nameInput.value.trim(), stageInput.value.trim(), '');
-          this.close();
-        });
-
-      nameInput.addEventListener('keydown', async e => {
-        if (e.key !== 'Enter') return;
-        await this.create(nameInput.value.trim(), stageInput.value.trim(), '');
-        this.close();
-      });
-    }
-
-    setTimeout(() => { nameInput.focus(); nameInput.select(); }, 50);
+      },
+      onCancel: () => this.close(),
+    });
+    this.vueApp.mount(this.contentEl);
   }
 
   // ---- Nom suggéré -------------------------------------------------------
@@ -619,83 +344,31 @@ export class NewSceneModal extends Modal {
     await this.app.workspace.getLeaf().openFile(newFile);
   }
 
-  onClose(): void { this.contentEl.empty(); }
+  onClose(): void {
+    this.vueApp?.unmount();
+    this.vueApp = null;
+    this.contentEl.empty();
+  }
 }
 
 // =========================================================================
 // ShortcutsModal  — afficher les raccourcis du plugin
 // =========================================================================
 
-interface ShortcutEntry {
-  keys:  string[];   // touches à afficher sous forme de <kbd>
-  label: string;     // description
-}
-
-interface ShortcutSection {
-  title:   string;
-  entries: ShortcutEntry[];
-}
-
 export class ShortcutsModal extends Modal {
+  private vueApp: VueApp | null = null;
+
   onOpen(): void {
-    const { contentEl } = this;
-    contentEl.createEl('h3', { text: '🎭 Raccourcis Théâtre Writer' });
-
-    const mod = Platform.isMacOS ? '⌘' : 'Ctrl';
-
-    const sections: ShortcutSection[] = [
-      {
-        title: 'Raccourcis clavier',
-        entries: [
-          { keys: [mod, 'Shift', 'R'], label: 'Insérer une réplique (palette de personnages)' },
-          { keys: [mod, 'Shift', 'D'], label: 'Insérer / encadrer une didascalie' },
-          { keys: ['Entrée'],          label: 'En fin de réplique → nouvelle réplique (autocomplétion)' },
-        ],
-      },
-      {
-        title: 'Saisie intelligente',
-        entries: [
-          { keys: ['**'],  label: 'En début de ligne → autocomplétion des personnages' },
-        ],
-      },
-      {
-        title: `Palette de commandes (${mod}+P)`,
-        entries: [
-          { keys: ['nouvelle pièce'],  label: 'Initialiser une nouvelle pièce' },
-          { keys: ['nouvelle scène'],  label: 'Ajouter une scène dans l\'acte courant' },
-          { keys: ['statistiques'],    label: 'Ouvrir le panneau des répliques par personnage' },
-          { keys: ['découper'],        label: 'Découper la pièce en dossiers / fichiers' },
-          { keys: ['exporter odt'],    label: 'Exporter la pièce en fichier .odt' },
-          { keys: ['raccourcis'],      label: 'Afficher cette fenêtre' },
-        ],
-      },
-    ];
-
-    for (const section of sections) {
-      contentEl.createEl('h4', { text: section.title, cls: 'theatre-shortcuts-section' });
-      const table = contentEl.createEl('table', { cls: 'theatre-shortcuts-table' });
-      const tbody = table.createEl('tbody');
-
-      for (const entry of section.entries) {
-        const row   = tbody.createEl('tr');
-        const keyTd = row.createEl('td', { cls: 'theatre-shortcuts-keys' });
-
-        entry.keys.forEach((k, i) => {
-          if (i > 0) keyTd.appendText('+');
-          keyTd.createEl('kbd', { text: k, cls: 'theatre-kbd' });
-        });
-
-        row.createEl('td', { text: entry.label, cls: 'theatre-shortcuts-label' });
-      }
-    }
-
-    const closeBtn = contentEl.createEl('button', {
-      text: 'Fermer',
-      cls: 'theatre-confirm-btn',
-      attr: { style: 'margin-top:1.2em;float:right' },
+    this.vueApp = createApp(Shortcuts, {
+      mod: Platform.isMacOS ? '⌘' : 'Ctrl',
+      onClose: () => this.close(),
     });
-    closeBtn.addEventListener('click', () => this.close());
+    this.vueApp.mount(this.contentEl);
   }
 
-  onClose(): void { this.contentEl.empty(); }
+  onClose(): void {
+    this.vueApp?.unmount();
+    this.vueApp = null;
+    this.contentEl.empty();
+  }
 }

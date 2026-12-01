@@ -6,8 +6,28 @@ Plugin Obsidian pour l'écriture de pièces de théâtre en Markdown étendu.
 
 - TypeScript + esbuild (`esbuild.config.mjs`)
 - `isDesktopOnly: true` — utilise Node.js (`zlib`, `fs`, `path`) + Electron
-- Pas de dépendances npm tierces (ZIP/ODT écrit manuellement)
-- Build : `npm run build` (ou `npm run dev` pour le mode watch)
+- **Vue 3** (SFC `.vue`) pour l'UI — compilé par `unplugin-vue` dans esbuild. Forcé en
+  build *runtime-only* (`alias: { vue: 'vue/dist/vue.runtime.esm-bundler.js' }`) car les
+  templates sont pré-compilés ; ne PAS mettre `vue` dans `external`. ZIP/ODT toujours
+  écrits à la main (pas de dépendance tierce pour la logique).
+- npm tourne **uniquement dans Docker** (`compose.yaml`, piloté par le `Makefile`) : `make build`,
+  `make dev` (watch), `make typecheck`, `make npm c="…"`. Ne pas lancer `npm`/`npx` sur l'hôte.
+- Release : `make release V=patch|minor|major` puis `git push --follow-tags` ; la CI
+  (`.github/workflows/release.yml`) publie `main.js`, `manifest.json`, `styles.css` en brouillon.
+  `main.js` n'est pas versionné.
+
+### Pattern d'intégration Vue
+
+Les modales (`Modal`) et la vue stats (`ItemView`) restent des **coquilles natives
+Obsidian** qui montent un mini-app Vue dans leur cycle de vie :
+- `onOpen()` : `this.vueApp = createApp(Composant, props); this.vueApp.mount(this.contentEl)`
+- `onClose()` : `this.vueApp?.unmount()` **obligatoire** (sinon fuite mémoire), puis `contentEl.empty()`
+- Les props passent `app`/`plugin` + callbacks (`onConfirm`, `onCancel`, `onSelect`). **Toute
+  la logique vault/éditeur reste dans la coquille** (`.ts`), pas dans le composant `.vue`.
+- `StatsPanel.vue` expose `refresh()` via `defineExpose` ; la coquille garde la référence
+  `vm` du `mount()` pour que `main.ts` puisse rafraîchir sur `active-leaf-change`.
+- Shim TS pour les imports `.vue` : `src/shims-vue.d.ts`.
+- Les composants réutilisent les classes CSS `theatre-*` de `styles.css` (pas de `<style>` SFC).
 
 ## Format Markdown de la pièce
 
@@ -37,8 +57,10 @@ Plugin Obsidian pour l'écriture de pièces de théâtre en Markdown étendu.
 | `src/splitter.ts` | Découpe un fichier unique en arborescence dossiers/fichiers |
 | `src/odt-exporter.ts` | Export ODT (XML + ZIP manuel) |
 | `src/zip-writer.ts` | Générateur ZIP sans dépendance externe |
-| `src/modals.ts` | Toutes les modales : InsertCharacter, ExportOdt, NewPlay, NewScene |
-| `src/stats-view.ts` | Panneau latéral des statistiques par personnage |
+| `src/modals.ts` | Coquilles `Modal` (InsertCharacter, ExportOdt, NewPlay, NewScene, Shortcuts) montant les composants Vue ; conserve la logique vault/éditeur |
+| `src/components/*.vue` | UI Vue : `ExportOdt`, `InsertCharacter`, `NewPlay`, `NewScene`, `Shortcuts`, `StatsPanel` |
+| `src/stats-view.ts` | Coquille `ItemView` montant `StatsPanel.vue` |
+| `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
 | `src/character-suggest.ts` | Autocomplétion des noms de personnages dans l'éditeur |
 | `src/main.ts` | Point d'entrée du plugin : commandes, menus, post-processeur Markdown |
 | `styles.css` | Styles des répliques, didascalies, modales, stats |
