@@ -36,6 +36,7 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: ['scène suivante'],    label: 'Aller à la scène suivante (ou précédente)' },
       { keys: ['aller à la scène'],  label: 'Choisir une scène de la pièce' },
       { keys: ['relire'],            label: 'Relire la pièce entière d’un seul tenant' },
+      { keys: ['renommer'],          label: 'Renommer un personnage dans toute la pièce' },
       { keys: ['statistiques'],      label: 'Ouvrir le panneau des répliques par personnage' },
       { keys: ['découper'],          label: 'Découper la pièce en dossiers / fichiers' },
       { keys: ['exporter odt'],      label: 'Exporter la pièce en fichier .odt' },

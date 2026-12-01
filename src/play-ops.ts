@@ -1,12 +1,21 @@
 import { App, MarkdownView, TFile, TFolder, normalizePath } from 'obsidian';
-import { sortedMdFiles, sortedSubfolders } from './assembler';
+import { resolvePlay, sortedMdFiles, sortedSubfolders } from './assembler';
+import { nameKey, parseCast } from './cast';
 import { rebuildIndex, type IndexSection } from './index-content';
 import { sceneNumberOf, setFirstSceneNumber, withSceneNumber } from './numbering';
+import { renameInCastValue, renameInContent } from './rename';
+import type { TheatreSettings } from './types';
 
 interface SceneMove {
   file: TFile;
   basename: string;
   number: number;
+}
+
+export interface RenameSummary {
+  labels: number;
+  mentions: number;
+  files: number;
 }
 
 /** Enregistre les éditeurs ouverts sur ces fichiers, pour ne pas perdre la frappe des dernières secondes. */
@@ -122,4 +131,41 @@ export async function makeRoomAfter(app: App, folder: TFolder, after: TFile): Pr
   const gap    = scenes.indexOf(after) + 1;
   await applySceneMoves(app, sequentialMoves(scenes, i => (i < gap ? i + 1 : i + 2)));
   return gap + 1;
+}
+
+export async function renameCharacterInPlay(
+  app: App,
+  settings: TheatreSettings,
+  file: TFile,
+  from: string,
+  to: string,
+  alsoInText: boolean,
+): Promise<RenameSummary> {
+  const play    = resolvePlay(app, file);
+  const targets = [...new Set([...play.files, ...(play.castFile ? [play.castFile] : [])])];
+  await saveOpenViews(app, targets);
+
+  const summary: RenameSummary = { labels: 0, mentions: 0, files: 0 };
+  for (const f of targets) {
+    const preview = renameInContent(await app.vault.read(f), from, to, alsoInText);
+    if (preview.labels + preview.mentions === 0) continue;
+    await app.vault.process(f, c => renameInContent(c, from, to, alsoInText).content);
+    summary.labels   += preview.labels;
+    summary.mentions += preview.mentions;
+    summary.files++;
+  }
+
+  const castFile = play.castFile;
+  const declared = castFile && app.metadataCache.getFileCache(castFile)?.frontmatter?.personnages;
+  if (castFile && parseCast(declared).some(m => nameKey(m.name) === nameKey(from))) {
+    await app.fileManager.processFrontMatter(castFile, fm => {
+      fm.personnages = renameInCastValue(fm.personnages, from, to);
+    });
+  }
+
+  if (settings.characters.some(c => nameKey(c) === nameKey(from))) {
+    const renamed = settings.characters.map(c => (nameKey(c) === nameKey(from) ? to : c));
+    settings.characters = [...new Set(renamed)];
+  }
+  return summary;
 }

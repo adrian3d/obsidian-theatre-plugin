@@ -11,6 +11,7 @@ import ExportOdt from './components/ExportOdt.vue';
 import InsertCharacter from './components/InsertCharacter.vue';
 import NewPlay from './components/NewPlay.vue';
 import NewScene from './components/NewScene.vue';
+import RenameCharacter from './components/RenameCharacter.vue';
 import Shortcuts from './components/Shortcuts.vue';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -351,6 +352,42 @@ export class NewSceneModal extends Modal {
     const root    = resolvePlay(this.app, newFile).root;
     if (root) await syncPlayIndex(this.app, root);
     await this.app.workspace.getLeaf().openFile(newFile);
+  }
+
+  onClose(): void {
+    this.vueApp?.unmount();
+    this.vueApp = null;
+    this.contentEl.empty();
+  }
+}
+
+// =========================================================================
+// RenameCharacterModal
+// =========================================================================
+
+export class RenameCharacterModal extends Modal {
+  private vueApp: VueApp | null = null;
+
+  constructor(
+    app: App,
+    private characters: { name: string; count: number }[],
+    private from: string,
+    private to: string,
+    private onRename: (from: string, to: string, alsoInText: boolean) => Promise<void>,
+  ) {
+    super(app);
+  }
+
+  onOpen(): void {
+    this.vueApp = createApp(RenameCharacter, {
+      characters:  this.characters,
+      initialFrom: this.from,
+      initialTo:   this.to,
+      onConfirm: (from: string, to: string, alsoInText: boolean) =>
+        closeAfter(this, () => this.onRename(from, to, alsoInText)),
+      onCancel: () => this.close(),
+    });
+    this.vueApp.mount(this.contentEl);
   }
 
   onClose(): void {

@@ -234,6 +234,17 @@
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
+.theatre-input-plain {
+  text-transform: none !important;
+}
+
+.theatre-rename-warning {
+  color: var(--text-warning);
+  font-size: 0.85em;
+  margin: 0.5em 0 0;
+}
+
+.theatre-rename-option,
 .theatre-after-option {
   margin-top: 0.75em;
 }

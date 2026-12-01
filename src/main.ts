@@ -4,7 +4,7 @@ import {
 import type { Extension } from '@codemirror/state';
 
 import { TheatreSettings, DEFAULT_SETTINGS } from './types';
-import { NAME_LABEL_RE } from './parser';
+import { CHARACTER_RE, NAME_LABEL_RE } from './parser';
 import { hueFor } from './cast';
 import { CharacterIndex } from './characters';
 import { resolvePlay, sortedMdFiles } from './assembler';
@@ -12,14 +12,14 @@ import { TheatreStatsView, STATS_VIEW_TYPE } from './stats-view';
 import { PlayReaderView, READER_VIEW_TYPE } from './reader-view';
 import { CharacterSuggest } from './character-suggest';
 import {
-  InsertCharacterModal, ExportOdtModal, NewPlayModal, NewSceneModal, ShortcutsModal,
+  InsertCharacterModal, ExportOdtModal, NewPlayModal, NewSceneModal, RenameCharacterModal, ShortcutsModal,
 } from './modals';
 import { splitPlayIntoFiles } from './splitter';
 import { prepareExport, writeOdt } from './odt-exporter';
 import { buildEditorExtensions } from './editor';
 import { SceneSuggestModal, sceneTargets, stepScene } from './navigation';
 import { insertNumberedScene, insertStageDirection, renumberInEditor } from './editor-commands';
-import { renumberSplitScenes } from './play-ops';
+import { renameCharacterInPlay, renumberSplitScenes } from './play-ops';
 
 export default class TheatreWriterPlugin extends Plugin {
   settings: TheatreSettings = { ...DEFAULT_SETTINGS };
@@ -154,6 +154,17 @@ export default class TheatreWriterPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: 'rename-character',
+      name: 'Renommer un personnage…',
+      checkCallback: (checking: boolean) => {
+        const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+        if (!view?.file) return false;
+        if (!checking) void this.openRenameCharacter(view.file, view.editor.getValue(), null);
+        return true;
+      },
+    });
+
+    this.addCommand({
       id: 'show-stats',
       name: 'Afficher les statistiques',
       callback: () => this.activateStatsView(),
@@ -220,6 +231,21 @@ export default class TheatreWriterPlugin extends Plugin {
         }
       }),
     );
+
+    this.registerEvent(
+      this.app.workspace.on('editor-menu', (menu: Menu, editor: Editor, info) => {
+        const file = info.file;
+        const m    = editor.getLine(editor.getCursor().line).trim().match(CHARACTER_RE);
+        if (!file || !m) return;
+        const name = m[1].trim();
+        menu.addItem(item =>
+          item
+            .setTitle(`Renommer le personnage ${name}…`)
+            .setIcon('pencil')
+            .onClick(() => void this.openRenameCharacter(file, editor.getValue(), name))
+        );
+      }),
+    );
   }
 
   // ---- Actions ------------------------------------------------------------
@@ -234,6 +260,24 @@ export default class TheatreWriterPlugin extends Plugin {
     const anchor = active?.parent === folder ? active : sortedMdFiles(folder)[0] ?? active;
     const names  = anchor ? (await this.characters.playCast(anchor)).names : [];
     new NewSceneModal(this.app, folder, names).open();
+  }
+
+  private async openRenameCharacter(file: TFile, content: string, from: string | null): Promise<void> {
+    const cast       = await this.characters.playCast(file, content);
+    const characters = [...cast.counts].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
+    for (const m of cast.cast) {
+      if (!cast.counts.has(m.name)) characters.push({ name: m.name, count: 0 });
+    }
+    if (characters.length === 0) {
+      new Notice('Aucun personnage dans cette pièce.');
+      return;
+    }
+    new RenameCharacterModal(this.app, characters, from ?? '', '', async (oldName, newName, alsoInText) => {
+      const summary = await renameCharacterInPlay(this.app, this.settings, file, oldName, newName, alsoInText);
+      await this.saveSettings();
+      new Notice(`${oldName} → ${newName} : ${summary.labels} réplique(s) et ${summary.mentions} mention(s) `
+        + `dans ${summary.files} fichier(s).`);
+    }).open();
   }
 
   private async renumber(view: MarkdownView, root: TFolder | null): Promise<void> {
