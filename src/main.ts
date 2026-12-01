@@ -1,5 +1,5 @@
 import {
-  App, Editor, MarkdownView, Menu, Notice, Plugin, PluginSettingTab, Setting, TFile, TFolder,
+  App, Editor, MarkdownView, Menu, Notice, Plugin, PluginSettingTab, Setting, TFile, TFolder, debounce,
 } from 'obsidian';
 import type { Extension } from '@codemirror/state';
 
@@ -17,6 +17,7 @@ import {
 import { splitPlayIntoFiles } from './splitter';
 import { prepareExport, writeOdt } from './odt-exporter';
 import { buildEditorExtensions } from './editor';
+import { TheatreStatusBar } from './status-bar';
 import { SceneSuggestModal, sceneTargets, stepScene } from './navigation';
 import { insertNumberedScene, insertStageDirection, renumberInEditor } from './editor-commands';
 import { renameCharacterInPlay, renumberSplitScenes } from './play-ops';
@@ -24,6 +25,7 @@ import { renameCharacterInPlay, renumberSplitScenes } from './play-ops';
 export default class TheatreWriterPlugin extends Plugin {
   settings: TheatreSettings = { ...DEFAULT_SETTINGS };
   characters!: CharacterIndex;
+  statusBar: TheatreStatusBar | null = null;
   private editorExtensions: Extension[] = [];
 
   // ---- Lifecycle -------------------------------------------------------
@@ -42,11 +44,18 @@ export default class TheatreWriterPlugin extends Plugin {
     this.editorExtensions.push(...buildEditorExtensions(this));
     this.registerEditorExtension(this.editorExtensions);
 
+    this.statusBar = new TheatreStatusBar(this, this.addStatusBarItem());
+
     this.registerCommands();
     this.addRibbonIcon('scroll-text', 'Théâtre Writer', () => this.activateStatsView());
     this.registerMenus();
 
-    this.registerEvent(this.app.workspace.on('active-leaf-change', () => void this.refreshStatsViews()));
+    const refreshStatsSoon = debounce(() => void this.refreshStatsViews(), 800, true);
+    this.registerEvent(this.app.workspace.on('active-leaf-change', () => {
+      void this.refreshStatsViews();
+      this.statusBar?.request();
+    }));
+    this.registerEvent(this.app.workspace.on('editor-change', () => refreshStatsSoon()));
     this.registerEvent(this.app.vault.on('delete', f => this.characters.forget(f.path)));
     this.registerEvent(this.app.vault.on('rename', (_f, oldPath) => this.characters.forget(oldPath)));
 
@@ -379,7 +388,12 @@ class TheatreSettingTab extends PluginSettingTab {
   plugin: TheatreWriterPlugin;
   constructor(app: App, plugin: TheatreWriterPlugin) { super(app, plugin); this.plugin = plugin; }
 
-  private toggle(name: string, desc: string, key: 'editorFormatting' | 'characterColors'): void {
+  private toggle(
+    name: string,
+    desc: string,
+    key: 'editorFormatting' | 'characterColors' | 'statusBar',
+    after: () => void = () => this.plugin.refreshEditorExtensions(),
+  ): void {
     new Setting(this.containerEl)
       .setName(name)
       .setDesc(desc)
@@ -388,7 +402,7 @@ class TheatreSettingTab extends PluginSettingTab {
         .onChange(async v => {
           this.plugin.settings[key] = v;
           await this.plugin.saveSettings();
-          this.plugin.refreshEditorExtensions();
+          after();
         }));
   }
 
@@ -426,6 +440,25 @@ class TheatreSettingTab extends PluginSettingTab {
         t.inputEl.rows  = 8;
         t.inputEl.style.width = '100%';
       });
+
+    new Setting(containerEl).setName('Statistiques').setHeading();
+    this.toggle('Barre d’état',
+      'Affiche la scène en cours, son nombre de répliques et sa durée estimée ; la pièce entière au survol.',
+      'statusBar', () => this.plugin.statusBar?.request());
+
+    new Setting(containerEl)
+      .setName('Débit de parole')
+      .setDesc('Mots prononcés par minute, pour estimer la durée des scènes et de la pièce.')
+      .addText(t => t
+        .setPlaceholder('130')
+        .setValue(String(this.plugin.settings.wordsPerMinute))
+        .onChange(async v => {
+          const n = parseInt(v, 10);
+          if (!Number.isFinite(n) || n <= 0) return;
+          this.plugin.settings.wordsPerMinute = n;
+          await this.plugin.saveSettings();
+          this.plugin.statusBar?.request();
+        }));
 
     new Setting(containerEl).setName('Export ODT').setHeading();
     new Setting(containerEl)

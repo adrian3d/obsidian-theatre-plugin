@@ -1,8 +1,32 @@
-import { parseDocument } from './parser';
+import { ACT_RE, SCENE_RE, TITLE_RE, frontmatterLineCount, parseDocument } from './parser';
 
 export interface CharacterStats {
   replies: number;
   words: number;
+}
+
+export interface SceneSpan {
+  title: string | null;
+  from: number;
+  to: number;
+}
+
+export interface StatsRow {
+  name: string;
+  count: number;
+  pct: number;
+  width: number;
+  words: number;
+  duration: string;
+}
+
+export interface StatsData {
+  message?: string;
+  sourceLabel?: string;
+  rows: StatsRow[];
+  replies: number;
+  words: number;
+  duration: string;
 }
 
 export function countWords(text: string): number {
@@ -33,4 +57,30 @@ export function totals(stats: Map<string, CharacterStats>): CharacterStats {
   let replies = 0, words = 0;
   for (const s of stats.values()) { replies += s.replies; words += s.words; }
   return { replies, words };
+}
+
+export function formatDuration(words: number, wordsPerMinute: number): string {
+  const minutes = Math.round(words / Math.max(1, wordsPerMinute));
+  if (minutes < 1) return '< 1 min';
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
+}
+
+/** Scène contenant la ligne `line` : du titre `###` précédent jusqu'au titre suivant. */
+export function sceneAt(lines: string[], line: number): SceneSpan {
+  const start = frontmatterLineCount(lines);
+  let from = start, title: string | null = null;
+
+  for (let i = Math.min(line, lines.length - 1); i >= start; i--) {
+    const t = lines[i].trim();
+    const scene = t.match(SCENE_RE);
+    if (scene) { title = scene[1]; from = i; break; }
+    if (ACT_RE.test(t) || TITLE_RE.test(t)) { from = i + 1; break; }
+  }
+
+  let to = lines.length;
+  for (let i = Math.max(from + 1, line + 1); i < lines.length; i++) {
+    if (/^#{1,3}\s/.test(lines[i].trim())) { to = i; break; }
+  }
+  return { title, from, to };
 }
