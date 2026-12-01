@@ -23,6 +23,7 @@ export interface TheatreSettings {
   authorName: string;
   editorFormatting: boolean;
   characterColors: boolean;
+  lint: boolean;
   frenchQuotes: boolean;
   exportTypography: boolean;
   statusBar: boolean;
@@ -35,6 +36,7 @@ export const DEFAULT_SETTINGS: TheatreSettings = {
   authorName: '',
   editorFormatting: true,
   characterColors: true,
+  lint: true,
   frenchQuotes: true,
   exportTypography: true,
   statusBar: true,

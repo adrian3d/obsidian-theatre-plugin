@@ -1,9 +1,13 @@
-import type { Extension, Line, Range } from '@codemirror/state';
+import { debounce, editorInfoField } from 'obsidian';
+import { StateEffect, type Extension, type Line, type Range } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import type TheatreWriterPlugin from '../main';
 import { LABEL_RE } from '../parser';
-import { hueFor } from '../cast';
-import { lineKinds, type EditorLineKind } from './context';
+import { findSuspiciousNames, hueFor, type NameIssue } from '../cast';
+import { malformedReplique, nameIssueMessage } from '../lint';
+import { isTheatreDoc, lineKinds, type EditorLineKind } from './context';
+
+export const refreshDecorations = StateEffect.define<null>();
 
 const LINE = {
   replique:   Decoration.line({ class: 'theatre-line-replique' }),
@@ -14,13 +18,45 @@ const LINE = {
 export function theatreDecorations(plugin: TheatreWriterPlugin): Extension {
   return ViewPlugin.fromClass(class {
     decorations: DecorationSet;
+    private theatre: boolean;
+    private issues    = new Map<string, NameIssue>();
+    private issuesKey = '[]';
+    private destroyed = false;
+    private loadIssues = debounce(() => void this.refreshIssues(), 500, true);
 
     constructor(private view: EditorView) {
+      this.theatre     = isTheatreDoc(plugin.app, view.state);
       this.decorations = this.build();
+      this.loadIssues();
     }
 
     update(u: ViewUpdate): void {
-      if (u.docChanged || u.viewportChanged) this.decorations = this.build();
+      if (u.docChanged) {
+        this.theatre = isTheatreDoc(plugin.app, u.state);
+        this.loadIssues();
+      }
+      const refreshed = u.transactions.some(tr => tr.effects.some(e => e.is(refreshDecorations)));
+      if (u.docChanged || u.viewportChanged || refreshed) this.decorations = this.build();
+    }
+
+    destroy(): void {
+      this.destroyed = true;
+      this.loadIssues.cancel();
+    }
+
+    private async refreshIssues(): Promise<void> {
+      const file = this.view.state.field(editorInfoField, false)?.file;
+      let issues = new Map<string, NameIssue>();
+      if (file && plugin.settings.lint && this.theatre) {
+        const cast = await plugin.characters.playCast(file, this.view.state.doc.toString());
+        issues = findSuspiciousNames(cast.counts, cast.cast);
+      }
+      if (this.destroyed) return;
+      const key = JSON.stringify([...issues]);
+      if (key === this.issuesKey) return;
+      this.issues    = issues;
+      this.issuesKey = key;
+      this.view.dispatch({ effects: refreshDecorations.of(null) });
     }
 
     private build(): DecorationSet {
@@ -42,19 +78,43 @@ export function theatreDecorations(plugin: TheatreWriterPlugin): Extension {
     }
 
     private decorateLine(line: Line, kind: EditorLineKind, decos: Range<Decoration>[]): void {
+      const { editorFormatting: formatting, characterColors: colors } = plugin.settings;
+      const lint = plugin.settings.lint && this.theatre;
+
       if (kind === 'character') {
-        decos.push(LINE.replique.range(line.from));
+        if (formatting) decos.push(LINE.replique.range(line.from));
         const m = line.text.match(LABEL_RE);
         if (!m) return;
-        const colored = plugin.settings.characterColors;
-        decos.push(Decoration.mark({
-          class:      colored ? 'theatre-name theatre-colored' : 'theatre-name',
-          attributes: colored ? { style: `--theatre-hue: ${hueFor(m[2].trim())}` } : {},
-        }).range(line.from + m[1].length, line.from + m[0].length));
+        const name  = m[2].trim();
+        const issue = lint ? this.issues.get(name) : undefined;
+        const classes: string[] = [];
+        const attributes: Record<string, string> = {};
+        if (formatting) classes.push('theatre-name');
+        if (formatting && colors) {
+          classes.push('theatre-colored');
+          attributes.style = `--theatre-hue: ${hueFor(name)}`;
+        }
+        if (issue) {
+          classes.push('theatre-lint', `theatre-lint-${issue.kind}`);
+          attributes.title = nameIssueMessage(name, issue);
+        }
+        if (classes.length) {
+          decos.push(Decoration.mark({ class: classes.join(' '), attributes })
+            .range(line.from + m[1].length, line.from + m[0].length));
+        }
         return;
       }
-      if (kind === 'continuation') decos.push(LINE.suite.range(line.from));
-      if (kind === 'stage')        decos.push(LINE.didascalie.range(line.from));
+
+      if (formatting && kind === 'continuation') decos.push(LINE.suite.range(line.from));
+      if (formatting && kind === 'stage')        decos.push(LINE.didascalie.range(line.from));
+
+      if (lint && (kind === 'text' || kind === 'continuation')) {
+        const issue = malformedReplique(line.text);
+        if (issue) {
+          decos.push(Decoration.mark({ class: 'theatre-lint theatre-lint-malformed', attributes: { title: issue.message } })
+            .range(line.from + issue.from, line.from + issue.to));
+        }
+      }
     }
   }, { decorations: v => v.decorations });
 }

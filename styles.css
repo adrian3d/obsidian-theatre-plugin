@@ -56,6 +56,16 @@
   padding-inline-start: 2.5em;
 }
 
+.theatre-lint {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.theatre-lint-typo        { text-decoration-style: wavy;   text-decoration-color: var(--text-error); }
+.theatre-lint-not-in-cast { text-decoration-style: dotted; text-decoration-color: var(--text-warning); }
+.theatre-lint-malformed   { text-decoration-style: wavy;   text-decoration-color: var(--text-warning); }
+
 /* ---- Relecture de la pièce entière ---- */
 
 .theatre-reader {

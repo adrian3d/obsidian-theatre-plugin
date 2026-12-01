@@ -5,7 +5,7 @@ import type { Extension } from '@codemirror/state';
 
 import { TheatreSettings, DEFAULT_SETTINGS } from './types';
 import { CHARACTER_RE, NAME_LABEL_RE } from './parser';
-import { hueFor } from './cast';
+import { findSuspiciousNames, hueFor } from './cast';
 import { CharacterIndex } from './characters';
 import { resolvePlay, sortedMdFiles } from './assembler';
 import { TheatreStatsView, STATS_VIEW_TYPE } from './stats-view';
@@ -281,7 +281,9 @@ export default class TheatreWriterPlugin extends Plugin {
       new Notice('Aucun personnage dans cette pièce.');
       return;
     }
-    new RenameCharacterModal(this.app, characters, from ?? '', '', async (oldName, newName, alsoInText) => {
+    const suggestion = from ? findSuspiciousNames(cast.counts, cast.cast).get(from)?.suggestion : undefined;
+
+    new RenameCharacterModal(this.app, characters, from ?? '', suggestion ?? '', async (oldName, newName, alsoInText) => {
       const summary = await renameCharacterInPlay(this.app, this.settings, file, oldName, newName, alsoInText);
       await this.saveSettings();
       new Notice(`${oldName} → ${newName} : ${summary.labels} réplique(s) et ${summary.mentions} mention(s) `
@@ -391,7 +393,7 @@ class TheatreSettingTab extends PluginSettingTab {
   private toggle(
     name: string,
     desc: string,
-    key: 'editorFormatting' | 'characterColors' | 'frenchQuotes' | 'exportTypography' | 'statusBar',
+    key: 'editorFormatting' | 'characterColors' | 'lint' | 'frenchQuotes' | 'exportTypography' | 'statusBar',
     after: () => void = () => this.plugin.refreshEditorExtensions(),
   ): void {
     new Setting(this.containerEl)
@@ -417,6 +419,10 @@ class TheatreSettingTab extends PluginSettingTab {
     this.toggle('Une couleur par personnage',
       'Chaque nom de personnage garde la même couleur, dans l’éditeur comme en lecture.',
       'characterColors');
+    this.toggle('Vérifications',
+      'Souligne les noms proches d’un autre (faute de frappe probable), absents de la distribution, '
+      + 'et les répliques mal formées.',
+      'lint');
     this.toggle('Guillemets français à la frappe',
       'Dans une pièce, " devient « ou » selon le contexte, avec les espaces insécables.',
       'frenchQuotes');

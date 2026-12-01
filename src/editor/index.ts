@@ -16,7 +16,7 @@ function editorActivity(plugin: TheatreWriterPlugin): Extension {
 export function buildEditorExtensions(plugin: TheatreWriterPlugin): Extension[] {
   const s = plugin.settings;
   const extensions: Extension[] = [theatreKeymap(plugin), editorActivity(plugin)];
-  if (s.editorFormatting) extensions.push(theatreDecorations(plugin));
-  if (s.frenchQuotes)     extensions.push(frenchQuotes(plugin));
+  if (s.editorFormatting || s.lint) extensions.push(theatreDecorations(plugin));
+  if (s.frenchQuotes)               extensions.push(frenchQuotes(plugin));
   return extensions;
 }

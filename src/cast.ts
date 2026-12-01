@@ -5,6 +5,11 @@ export interface CastMember {
   description: string;
 }
 
+export interface NameIssue {
+  kind: 'typo' | 'not-in-cast';
+  suggestion?: string;
+}
+
 const CAST_ITEM_RE = /^([^,:—–]+?)\s*(?:[,:—–]\s*(.*))?$/;
 
 export function nameKey(name: string): string {
@@ -89,6 +94,62 @@ export function matchCharacters(names: string[], query: string): string[] {
     .filter(x => x.r < 3)
     .sort((a, b) => a.r - b.r || a.i - b.i)
     .map(x => x.name);
+}
+
+export function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
+ * Un nom est suspect s'il ressemble à un nom déclaré dans la distribution, ou à un nom
+ * plus fréquent alors qu'il apparaît lui-même au plus deux fois (faute de frappe typique).
+ * Une variante de casse ou d'accents d'un nom plus fréquent est toujours signalée.
+ */
+export function findSuspiciousNames(counts: Map<string, number>, cast: CastMember[]): Map<string, NameIssue> {
+  const declaredExact = new Set(cast.map(m => m.name));
+  const declaredKeys  = new Set(cast.map(m => nameKey(m.name)));
+  const candidates    = new Set([...counts.keys(), ...declaredExact]);
+  const issues        = new Map<string, NameIssue>();
+
+  for (const [name, count] of counts) {
+    if (declaredExact.has(name)) continue;
+    const folded = fold(name);
+    let best: { name: string; distance: number; count: number } | null = null;
+
+    for (const other of candidates) {
+      if (other === name) continue;
+      const otherCount    = counts.get(other) ?? 0;
+      const otherDeclared = declaredExact.has(other);
+      const otherFolded   = fold(other);
+      let distance: number;
+
+      if (otherFolded === folded) {
+        if (!otherDeclared && otherCount <= count) continue;
+        distance = 0;
+      } else {
+        if (!otherDeclared && !(count <= 2 && otherCount > count)) continue;
+        distance = levenshtein(folded, otherFolded);
+        const tolerance = Math.min(folded.length, otherFolded.length) >= 6 ? 2 : 1;
+        if (distance > tolerance) continue;
+      }
+      if (!best || distance < best.distance || (distance === best.distance && otherCount > best.count)) {
+        best = { name: other, distance, count: otherCount };
+      }
+    }
+
+    if (best) issues.set(name, { kind: 'typo', suggestion: best.name });
+    else if (cast.length > 0 && !declaredKeys.has(nameKey(name))) issues.set(name, { kind: 'not-in-cast' });
+  }
+  return issues;
 }
 
 export function hueFor(name: string): number {
