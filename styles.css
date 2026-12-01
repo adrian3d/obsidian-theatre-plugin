@@ -186,6 +186,10 @@
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
+.theatre-after-option {
+  margin-top: 0.75em;
+}
+
 .theatre-input-row {
   display: flex;
   gap: 8px;

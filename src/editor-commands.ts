@@ -1,4 +1,41 @@
 import type { Editor } from 'obsidian';
+import { applyLineEdits, nextSceneHeading, renumberHeadings, usesContinuousNumbering } from './numbering';
+
+/** Remplace uniquement la portion qui change : une seule étape d'annulation, curseur et défilement préservés ailleurs. */
+export function replaceDocument(editor: Editor, next: string): void {
+  const current = editor.getValue();
+  if (current === next) return;
+  const max = Math.min(current.length, next.length);
+  let start = 0;
+  while (start < max && current[start] === next[start]) start++;
+  let end = 0;
+  while (end < max - start && current[current.length - 1 - end] === next[next.length - 1 - end]) end++;
+  editor.replaceRange(
+    next.slice(start, next.length - end),
+    editor.offsetToPos(start),
+    editor.offsetToPos(current.length - end),
+  );
+}
+
+export function renumberInEditor(editor: Editor): number {
+  const lines = editor.getValue().split('\n');
+  const edits = renumberHeadings(lines);
+  if (edits.length) replaceDocument(editor, applyLineEdits(lines, edits).join('\n'));
+  return edits.length;
+}
+
+export function insertNumberedScene(editor: Editor): void {
+  const lines   = editor.getValue().split('\n');
+  const cursor  = editor.getCursor().line;
+  const at      = lines[cursor].trim() === '' ? cursor : cursor + 1;
+  const before  = at > 0 && lines[at - 1].trim() !== '' ? [''] : [];
+  const after   = at < lines.length && lines[at].trim() !== '' ? [''] : [];
+  const next    = [...lines.slice(0, at), ...before, nextSceneHeading(lines, at), '', '', ...after, ...lines.slice(at)];
+  const edits   = renumberHeadings(next, usesContinuousNumbering(lines));
+
+  replaceDocument(editor, applyLineEdits(next, edits).join('\n'));
+  editor.setCursor({ line: at + before.length + 2, ch: 0 });
+}
 
 /** Sélection → `*sélection*` ; fin de ligne → nouvelle didascalie sous la ligne ; sinon `*|*` sur place. */
 export function insertStageDirection(editor: Editor): void {

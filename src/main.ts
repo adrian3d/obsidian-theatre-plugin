@@ -1,5 +1,5 @@
 import {
-  App, Editor, Menu, Plugin, PluginSettingTab, Setting, TFile, TFolder,
+  App, Editor, MarkdownView, Menu, Notice, Plugin, PluginSettingTab, Setting, TFile, TFolder,
 } from 'obsidian';
 import type { Extension } from '@codemirror/state';
 
@@ -7,7 +7,7 @@ import { TheatreSettings, DEFAULT_SETTINGS } from './types';
 import { NAME_LABEL_RE } from './parser';
 import { hueFor } from './cast';
 import { CharacterIndex } from './characters';
-import { sortedMdFiles } from './assembler';
+import { resolvePlay, sortedMdFiles } from './assembler';
 import { TheatreStatsView, STATS_VIEW_TYPE } from './stats-view';
 import { CharacterSuggest } from './character-suggest';
 import {
@@ -16,7 +16,8 @@ import {
 import { splitPlayIntoFiles } from './splitter';
 import { prepareExport, writeOdt } from './odt-exporter';
 import { buildEditorExtensions } from './editor';
-import { insertStageDirection } from './editor-commands';
+import { insertNumberedScene, insertStageDirection, renumberInEditor } from './editor-commands';
+import { renumberSplitScenes } from './play-ops';
 
 export default class TheatreWriterPlugin extends Plugin {
   settings: TheatreSettings = { ...DEFAULT_SETTINGS };
@@ -85,6 +86,26 @@ export default class TheatreWriterPlugin extends Plugin {
       name: 'Insérer une didascalie',
       hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'd' }],
       editorCallback: (editor: Editor) => insertStageDirection(editor),
+    });
+
+    this.addCommand({
+      id: 'insert-scene',
+      name: 'Insérer une scène numérotée',
+      editorCallback: (editor: Editor) => insertNumberedScene(editor),
+    });
+
+    // Pièce découpée : renuméroter les fichiers ne demande pas d'éditeur, d'où le mode lecture accepté.
+    this.addCommand({
+      id: 'renumber',
+      name: 'Renuméroter les actes et scènes',
+      checkCallback: (checking: boolean) => {
+        const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+        if (!view?.file) return false;
+        const root = resolvePlay(this.app, view.file).root;
+        if (!root && view.getMode() !== 'source') return false;
+        if (!checking) void this.renumber(view, root);
+        return true;
+      },
     });
 
     this.addCommand({
@@ -168,6 +189,16 @@ export default class TheatreWriterPlugin extends Plugin {
     const anchor = active?.parent === folder ? active : sortedMdFiles(folder)[0] ?? active;
     const names  = anchor ? (await this.characters.playCast(anchor)).names : [];
     new NewSceneModal(this.app, folder, names).open();
+  }
+
+  private async renumber(view: MarkdownView, root: TFolder | null): Promise<void> {
+    try {
+      const changed = root ? await renumberSplitScenes(this.app, root) : renumberInEditor(view.editor);
+      new Notice(changed === 0 ? 'La numérotation est déjà à jour.'
+        : root ? `${changed} scène(s) renumérotée(s).` : `${changed} titre(s) renuméroté(s).`);
+    } catch (e) {
+      new Notice((e as Error).message);
+    }
   }
 
   // ---- Markdown post-processor -----------------------------------------

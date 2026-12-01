@@ -31,6 +31,8 @@ const sections = computed<ShortcutSection[]>(() => [
     entries: [
       { keys: ['nouvelle pièce'],    label: 'Initialiser une nouvelle pièce' },
       { keys: ['nouvelle scène'],    label: 'Ajouter une scène dans le dossier courant' },
+      { keys: ['insérer une scène'], label: 'Insérer une scène numérotée au curseur' },
+      { keys: ['renuméroter'],       label: 'Renuméroter actes et scènes' },
       { keys: ['statistiques'],      label: 'Ouvrir le panneau des répliques par personnage' },
       { keys: ['découper'],          label: 'Découper la pièce en dossiers / fichiers' },
       { keys: ['exporter odt'],      label: 'Exporter la pièce en fichier .odt' },

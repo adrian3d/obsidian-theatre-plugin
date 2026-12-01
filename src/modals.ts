@@ -1,9 +1,12 @@
-import { App, Editor, FuzzySuggestModal, Modal, Platform, TFile, TFolder } from 'obsidian';
+import { App, Editor, FuzzySuggestModal, Modal, Notice, Platform, TFile, TFolder } from 'obsidian';
 import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
 import type { ExportContext, ExportOptions } from './odt-exporter';
 import type { CharacterChoice } from './characters';
+import { sortedMdFiles } from './assembler';
 import { parseCast } from './cast';
+import { sceneNumberOf, toRoman, withSceneNumber } from './numbering';
+import { makeRoomAfter, numberedScenes } from './play-ops';
 import ExportOdt from './components/ExportOdt.vue';
 import InsertCharacter from './components/InsertCharacter.vue';
 import NewPlay from './components/NewPlay.vue';
@@ -56,6 +59,18 @@ async function showNativeSaveDialog(defaultPath: string): Promise<string | null>
 
 function safeFilename(name: string): string {
   return name.replace(/[\\/:*?"<>|#\[\]]/g, '-').trim();
+}
+
+/** Une erreur est signalée et la modale fermée, au lieu de rester bloquée ouverte. */
+async function closeAfter(modal: Modal, action: () => Promise<void>): Promise<void> {
+  try {
+    await action();
+  } catch (e) {
+    console.error('[Théâtre Writer]', e);
+    new Notice(`Théâtre Writer : ${(e as Error).message}`);
+  } finally {
+    modal.close();
+  }
 }
 
 /** Scalaire YAML : entre guillemets seulement si la syntaxe YAML l'exige. */
@@ -206,10 +221,8 @@ export class NewPlayModal extends Modal {
   onOpen(): void {
     this.vueApp = createApp(NewPlay, {
       initialAuthor: this.plugin.settings.authorName,
-      onConfirm: async (title: string, author: string, cast: string[], nbActs: number, nbScenes: number) => {
-        await this.createPlay(title, author, cast, nbActs, nbScenes);
-        this.close();
-      },
+      onConfirm: (title: string, author: string, cast: string[], nbActs: number, nbScenes: number) =>
+        closeAfter(this, () => this.createPlay(title, author, cast, nbActs, nbScenes)),
       onCancel: () => this.close(),
     });
     this.vueApp.mount(this.contentEl);
@@ -272,55 +285,57 @@ export class NewPlayModal extends Modal {
   }
 }
 
-function toRoman(n: number): string {
-  const map: [number, string][] = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
-  let r = '', rem = n;
-  for (const [v, s] of map) { while (rem >= v) { r += s; rem -= v; } }
-  return r || String(n);
-}
-
 // =========================================================================
 // NewSceneModal  — ajouter une scène dans un dossier (acte ou pièce)
 // =========================================================================
 
 export class NewSceneModal extends Modal {
   private vueApp: VueApp | null = null;
+  /** Scène active et numéro qu'aura la nouvelle scène si elle est insérée juste après. */
+  private after: { file: TFile; number: number } | null;
 
   constructor(app: App, private targetFolder: TFolder, private characters: string[]) {
     super(app);
+    this.after = this.currentSceneWithFollowers();
   }
 
   onOpen(): void {
     this.vueApp = createApp(NewScene, {
-      folderLabel:   this.targetFolder.path || '(racine du vault)',
-      suggestedName: this.suggestSceneName(),
-      characters:    this.characters,
-      onConfirm: async (name: string, stage: string, char: string) => {
-        await this.create(name, stage, char);
-        this.close();
-      },
+      folderLabel:        this.targetFolder.path || '(racine du vault)',
+      suggestedName:      this.suggestSceneName(),
+      afterLabel:         this.after?.file.basename ?? null,
+      suggestedNameAfter: this.after ? `Scène ${this.after.number}` : null,
+      characters:         this.characters,
+      onConfirm: (name: string, stage: string, char: string, insertAfter: boolean) =>
+        closeAfter(this, () => this.create(name, stage, char, insertAfter)),
       onCancel: () => this.close(),
     });
     this.vueApp.mount(this.contentEl);
   }
 
-  // ---- Nom suggéré -------------------------------------------------------
-
-  private suggestSceneName(): string {
-    // Cherche le plus grand numéro parmi les fichiers existants du dossier
-    const mdFiles = this.targetFolder.children
-      .filter((c): c is TFile => c instanceof TFile && c.extension === 'md' && c.name !== 'index.md');
-
-    const nums = mdFiles
-      .map(f => { const m = f.basename.match(/\d+/); return m ? parseInt(m[0]) : 0; })
-      .filter(n => n > 0);
-
-    const next = nums.length > 0 ? Math.max(...nums) + 1 : 1;
-    return `Scène ${next}`;
+  /** Scène active de ce dossier, si d'autres scènes la suivent (sinon « après » = « à la fin »). */
+  private currentSceneWithFollowers(): { file: TFile; number: number } | null {
+    const active = this.app.workspace.getActiveFile();
+    if (!active || active.parent !== this.targetFolder) return null;
+    const scenes = numberedScenes(this.targetFolder);
+    const i      = scenes.indexOf(active);
+    return i === -1 || i === scenes.length - 1 ? null : { file: active, number: i + 2 };
   }
 
-  private async create(name: string, stage: string, char: string): Promise<void> {
+  private suggestSceneName(): string {
+    const nums = sortedMdFiles(this.targetFolder)
+      .map(f => sceneNumberOf(f.basename) ?? 0)
+      .filter(n => n > 0);
+    return `Scène ${nums.length > 0 ? Math.max(...nums) + 1 : 1}`;
+  }
+
+  private async create(name: string, stage: string, char: string, insertAfter: boolean): Promise<void> {
     if (!name) return;
+
+    if (insertAfter && this.after) {
+      const n = await makeRoomAfter(this.app, this.targetFolder, this.after.file);
+      name = sceneNumberOf(name) === null ? `Scène ${n} - ${name}` : withSceneNumber(name, n)!;
+    }
 
     let md = `### ${name}\n\n`;
     if (stage) md += `*${stage}*\n\n`;
