@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue';
 import type { App } from 'obsidian';
 import { countCharacterLines } from '../parser';
-import { tryAssembleFullPlay } from '../assembler';
+import { assemblePlay, playTitle, resolvePlay } from '../assembler';
 
 const props = defineProps<{ app: App }>();
 
@@ -27,14 +27,11 @@ async function refresh(): Promise<void> {
     return;
   }
 
-  const isIndex   = file.name === 'index.md';
-  const assembled = isIndex ? await tryAssembleFullPlay(props.app, file) : null;
+  const root    = file.name === 'index.md' ? resolvePlay(props.app, file).root : null;
+  const content = root ? await assemblePlay(props.app, root) : await props.app.vault.read(file);
   if (myGen !== gen) return;
 
-  const content = assembled?.content ?? await props.app.vault.read(file);
-  if (myGen !== gen) return;
-
-  sourceLabel.value = assembled ? `📖 ${assembled.title}` : `📄 ${file.basename}`;
+  sourceLabel.value = root ? `📖 ${await playTitle(props.app, root)}` : `📄 ${file.basename}`;
 
   const stats = countCharacterLines(content);
   if (stats.size === 0) {

@@ -5,11 +5,6 @@
  * jamais en suivant les liens de l'index.md.
  *
  * → Ajouter une nouvelle scène = créer le fichier dans le bon dossier.
- *   Aucune mise à jour manuelle de l'index n'est nécessaire.
- *
- * L'index.md (créé par splitter.ts) sert uniquement à :
- *   - Conserver le titre exact de la pièce
- *   - Naviguer dans Obsidian via les liens wiki
  *
  * Structures supportées :
  *
@@ -17,16 +12,9 @@
  *     Scène 1.md
  *     Scène 2.md
  *
- *   PlayTitle/
- *     Acte I/
- *       Scène 1.md
- *     Acte II/
- *       Scène 1.md
- *
  *   PlayTitle/          ← créé par splitter.ts
- *     index.md          ← titre + liens wiki (ignoré pour l'assemblage)
+ *     index.md          ← titre de la pièce
  *     Acte I - Titre/
- *       index.md
  *       Scène 1.md
  *     Acte II - Titre/
  *       Scène 1.md
@@ -35,10 +23,18 @@
 import { App, TFile, TFolder, normalizePath } from 'obsidian';
 import { splitFrontmatter } from './parser';
 
-// ---- Helpers ------------------------------------------------------------
+export interface PlayInfo {
+  /** Dossier racine d'une pièce découpée ; null pour une pièce en un seul fichier. */
+  root: TFolder | null;
+  /** Vrai si la racine a été trouvée grâce à son index.md (et non par heuristique). */
+  indexed: boolean;
+  files: TFile[];
+}
 
-/** Fichiers .md du dossier (hors index.md), triés alphanumériquement. */
-function sortedMdFiles(folder: TFolder): TFile[] {
+// Au-delà, un dossier « qui ressemble à une pièce » est plus probablement un dossier de notes.
+const MAX_HEURISTIC_FILES = 300;
+
+export function sortedMdFiles(folder: TFolder): TFile[] {
   return [...folder.children]
     .filter((c): c is TFile =>
       c instanceof TFile && c.extension === 'md' && c.name !== 'index.md'
@@ -48,8 +44,7 @@ function sortedMdFiles(folder: TFolder): TFile[] {
     );
 }
 
-/** Sous-dossiers, triés alphanumériquement. */
-function sortedSubfolders(folder: TFolder): TFolder[] {
+export function sortedSubfolders(folder: TFolder): TFolder[] {
   return [...folder.children]
     .filter((c): c is TFolder => c instanceof TFolder)
     .sort((a, b) =>
@@ -57,11 +52,24 @@ function sortedSubfolders(folder: TFolder): TFolder[] {
     );
 }
 
-/** Vrai si le dossier possède un index.md. */
-function hasIndex(app: App, folder: TFolder): boolean {
-  return (
-    app.vault.getAbstractFileByPath(normalizePath(`${folder.path}/index.md`)) instanceof TFile
-  );
+export function playSceneFiles(root: TFolder): TFile[] {
+  return [...sortedSubfolders(root).flatMap(sortedMdFiles), ...sortedMdFiles(root)];
+}
+
+function indexFile(app: App, folder: TFolder): TFile | null {
+  const f = app.vault.getAbstractFileByPath(normalizePath(`${folder.path}/index.md`));
+  return f instanceof TFile ? f : null;
+}
+
+function hasTitleHeading(app: App, file: TFile): boolean {
+  return app.metadataCache.getFileCache(file)?.headings?.some(h => h.level === 1) ?? false;
+}
+
+/** Un index.md d'acte ne porte qu'un `##` : seul l'index de la pièce a un titre `#`. */
+function isPlayIndex(app: App, folder: TFolder | null | undefined): folder is TFolder {
+  if (!folder) return false;
+  const index = indexFile(app, folder);
+  return index !== null && hasTitleHeading(app, index);
 }
 
 /**
@@ -75,77 +83,54 @@ function looksLikePlayFolder(folder: TFolder): boolean {
     c => c instanceof TFile && (c as TFile).extension === 'md' && c.name !== 'index.md'
   ).length;
   const folderCount = folder.children.filter(c => c instanceof TFolder).length;
-  return mdCount >= 2 || (mdCount >= 1 && folderCount >= 1) || folderCount >= 1;
+  return mdCount >= 2 || folderCount >= 1;
 }
-
-/** Lit le titre `# ...` de l'index.md du dossier, si disponible. */
-async function titleFromIndex(app: App, folder: TFolder): Promise<string | null> {
-  const indexFile = app.vault.getAbstractFileByPath(
-    normalizePath(`${folder.path}/index.md`)
-  );
-  if (!(indexFile instanceof TFile)) return null;
-  const content = await app.vault.read(indexFile);
-  const m       = content.match(/^#\s+(.+)/m);
-  return m?.[1] ?? null;
-}
-
-// ---- Détection de la racine de la pièce ---------------------------------
 
 /**
- * Remonte l'arborescence depuis `file` pour trouver le dossier racine.
- * Cherche jusqu'à 2 niveaux au-dessus.
+ * Situe un fichier dans sa pièce. Un fichier qui porte son propre titre `#` est une pièce
+ * en un seul fichier, même s'il partage son dossier avec d'autres pièces.
  */
-export function findPlayRoot(app: App, file: TFile): TFolder | null {
+export function resolvePlay(app: App, file: TFile): PlayInfo {
+  const standalone: PlayInfo = { root: null, indexed: false, files: [file] };
+  if (file.name !== 'index.md' && hasTitleHeading(app, file)) return standalone;
+
   const parent      = file.parent;
-  const grandparent = file.parent?.parent;
+  const grandparent = parent?.parent;
+  const indexed     = isPlayIndex(app, parent) ? parent : isPlayIndex(app, grandparent) ? grandparent : null;
+  if (indexed) {
+    return { root: indexed, indexed: true, files: playSceneFiles(indexed) };
+  }
 
-  // Dossier avec index.md (structure splitter) — priorité
-  if (grandparent instanceof TFolder && hasIndex(app, grandparent)) return grandparent;
-  if (parent      instanceof TFolder && hasIndex(app, parent))      return parent;
-
-  // Dossier sans index.md mais structure de pièce
-  if (parent      instanceof TFolder && looksLikePlayFolder(parent))      return parent;
-  if (grandparent instanceof TFolder && looksLikePlayFolder(grandparent)) return grandparent;
-
-  return null;
+  for (const candidate of [parent, grandparent]) {
+    if (!(candidate instanceof TFolder) || !looksLikePlayFolder(candidate)) continue;
+    const files = playSceneFiles(candidate);
+    if (files.length > MAX_HEURISTIC_FILES) break;
+    return { root: candidate, indexed: false, files };
+  }
+  return standalone;
 }
 
-// ---- Assemblage par scan ------------------------------------------------
+export async function playTitle(app: App, root: TFolder): Promise<string> {
+  const index = indexFile(app, root);
+  if (!index) return root.name;
+  const m = (await app.vault.cachedRead(index)).match(/^#\s+(.+)/m);
+  return m?.[1].trim() ?? root.name;
+}
 
 /**
  * Assemble la pièce complète par scan physique des dossiers.
  * Toute nouvelle scène ajoutée dans le bon dossier est automatiquement incluse.
  */
 export async function assemblePlay(app: App, playRoot: TFolder): Promise<string> {
-  // Titre : index.md si présent, sinon nom du dossier
-  const title = (await titleFromIndex(app, playRoot)) ?? playRoot.name;
+  let result = `# ${await playTitle(app, playRoot)}\n\n`;
 
-  let result = `# ${title}\n\n`;
-
-  const directScenes  = sortedMdFiles(playRoot);
-  const actSubfolders = sortedSubfolders(playRoot);
-
-  if (actSubfolders.length > 0) {
-    // Structure avec sous-dossiers = actes
-    for (const actFolder of actSubfolders) {
-      // Nom de l'acte : index.md de l'acte si présent, sinon nom du dossier
-      const actTitle = (await titleFromActFolder(app, actFolder)) ?? actFolder.name;
-      result += `## ${actTitle}\n\n`;
-
-      for (const sceneFile of sortedMdFiles(actFolder)) {
-        result += await sceneBlock(app, sceneFile);
-      }
-    }
-    // Scènes directement à la racine (hors actes)
-    for (const f of directScenes) {
-      result += await sceneBlock(app, f);
-    }
-  } else {
-    // Scènes directement dans le dossier racine
-    for (const sceneFile of directScenes) {
-      result += await sceneBlock(app, sceneFile);
-    }
+  for (const actFolder of sortedSubfolders(playRoot)) {
+    const scenes = sortedMdFiles(actFolder);
+    if (scenes.length === 0) continue;
+    result += `## ${(await titleFromActFolder(app, actFolder)) ?? actFolder.name}\n\n`;
+    for (const sceneFile of scenes) result += await sceneBlock(app, sceneFile);
   }
+  for (const f of sortedMdFiles(playRoot)) result += await sceneBlock(app, f);
 
   return result.trim();
 }
@@ -154,40 +139,19 @@ export async function assemblePlay(app: App, playRoot: TFolder): Promise<string>
  * Extrait le titre d'un dossier d'acte depuis son index.md (`## ...`).
  */
 async function titleFromActFolder(app: App, folder: TFolder): Promise<string | null> {
-  const indexFile = app.vault.getAbstractFileByPath(
-    normalizePath(`${folder.path}/index.md`)
-  );
-  if (!(indexFile instanceof TFile)) return null;
-  const content = await app.vault.read(indexFile);
-  const m       = content.match(/^##\s+(.+)/m);
+  const index = indexFile(app, folder);
+  if (!index) return null;
+  const m = (await app.vault.cachedRead(index)).match(/^##\s+(.+)/m);
   return m?.[1] ?? null;
 }
 
 /**
- * Retourne le contenu d'une scène sans son frontmatter, précédé de `### NomFichier`
+ * Contenu d'une scène sans son frontmatter, précédé de `### NomFichier`
  * si le fichier ne commence pas déjà par un titre Markdown.
  */
-async function sceneBlock(app: App, file: TFile): Promise<string> {
-  const raw     = splitFrontmatter(await app.vault.read(file)).body.trim();
-  const hasHead = raw.trimStart().match(/^#{1,3}\s/);
+export async function sceneBlock(app: App, file: TFile): Promise<string> {
+  const raw     = splitFrontmatter(await app.vault.cachedRead(file)).body.trim();
+  const hasHead = /^#{1,3}\s/.test(raw);
   const header  = hasHead ? '' : `### ${file.basename}\n\n`;
   return header + raw + '\n\n';
-}
-
-// ---- API publique --------------------------------------------------------
-
-export async function tryAssembleFullPlay(
-  app: App,
-  file: TFile,
-): Promise<{ content: string; title: string; rootFolder: TFolder } | null> {
-  const root = findPlayRoot(app, file);
-  if (!root) return null;
-
-  const content = await assemblePlay(app, root);
-  if (!content.trim()) return null;
-
-  const m     = content.match(/^#\s+(.+)/m);
-  const title = m?.[1] ?? root.name;
-
-  return { content, title, rootFolder: root };
 }

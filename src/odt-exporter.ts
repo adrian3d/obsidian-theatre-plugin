@@ -14,7 +14,7 @@ import { App, Notice, TFile } from 'obsidian';
 import type { Block } from './types';
 import { parseDocument, countCharacterLines } from './parser';
 import { createZip } from './zip-writer';
-import { tryAssembleFullPlay } from './assembler';
+import { assemblePlay, playTitle, resolvePlay } from './assembler';
 
 // Retire les caractères interdits dans un nom de fichier
 function sanitizeFilename(name: string): string {
@@ -42,20 +42,20 @@ export interface ExportOptions {
  * N'écrit rien sur disque.
  */
 export async function prepareExport(app: App, file: TFile): Promise<ExportContext> {
-  const assembled = await tryAssembleFullPlay(app, file);
+  const play = resolvePlay(app, file);
 
-  if (assembled) {
+  if (play.root) {
+    const title = await playTitle(app, play.root);
     return {
-      raw:             assembled.content,
-      title:           assembled.title,
-      defaultFilename: sanitizeFilename(assembled.title || assembled.rootFolder.name),
-      outputDir:       assembled.rootFolder.path,
+      raw:             await assemblePlay(app, play.root),
+      title,
+      defaultFilename: sanitizeFilename(title || play.root.name),
+      outputDir:       play.root.path,
     };
   }
 
   const raw   = await app.vault.read(file);
-  const blks  = parseDocument(raw);
-  const title = blks.find(b => b.type === 'title')?.text ?? file.basename;
+  const title = parseDocument(raw).find(b => b.type === 'title')?.text ?? file.basename;
   return {
     raw,
     title,
