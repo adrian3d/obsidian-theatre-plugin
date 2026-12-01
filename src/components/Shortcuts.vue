@@ -15,24 +15,26 @@ const sections = computed<ShortcutSection[]>(() => [
     entries: [
       { keys: [props.mod, 'Shift', 'R'], label: 'Insérer une réplique (palette de personnages)' },
       { keys: [props.mod, 'Shift', 'D'], label: 'Insérer / encadrer une didascalie' },
-      { keys: ['Entrée'],                label: 'En fin de réplique → nouvelle réplique (autocomplétion)' },
     ],
   },
   {
-    title: 'Saisie intelligente',
+    title: 'Saisie des répliques',
     entries: [
-      { keys: ['**'], label: 'En début de ligne → autocomplétion des personnages' },
+      { keys: ['**'],              label: 'En début de ligne → personnages de la pièce, le suivant probable en tête' },
+      { keys: ['Entrée'],          label: 'En fin de réplique ou de didascalie → réplique suivante' },
+      { keys: ['Entrée'],          label: 'Sur un « ** » laissé vide → sortir des répliques' },
+      { keys: ['Shift', 'Entrée'], label: 'En fin de réplique → ligne suivante de la même réplique (vers)' },
     ],
   },
   {
     title: `Palette de commandes (${props.mod}+P)`,
     entries: [
-      { keys: ['nouvelle pièce'], label: 'Initialiser une nouvelle pièce' },
-      { keys: ['nouvelle scène'], label: "Ajouter une scène dans l'acte courant" },
-      { keys: ['statistiques'],   label: 'Ouvrir le panneau des répliques par personnage' },
-      { keys: ['découper'],       label: 'Découper la pièce en dossiers / fichiers' },
-      { keys: ['exporter odt'],   label: 'Exporter la pièce en fichier .odt' },
-      { keys: ['raccourcis'],     label: 'Afficher cette fenêtre' },
+      { keys: ['nouvelle pièce'],    label: 'Initialiser une nouvelle pièce' },
+      { keys: ['nouvelle scène'],    label: 'Ajouter une scène dans le dossier courant' },
+      { keys: ['statistiques'],      label: 'Ouvrir le panneau des répliques par personnage' },
+      { keys: ['découper'],          label: 'Découper la pièce en dossiers / fichiers' },
+      { keys: ['exporter odt'],      label: 'Exporter la pièce en fichier .odt' },
+      { keys: ['raccourcis'],        label: 'Afficher cette fenêtre' },
     ],
   },
 ]);

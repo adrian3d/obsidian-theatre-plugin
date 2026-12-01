@@ -1,8 +1,7 @@
 import {
   App, Editor, Menu, Plugin, PluginSettingTab, Setting, TFile, TFolder,
 } from 'obsidian';
-import { keymap } from '@codemirror/view';
-import { Prec, type Extension } from '@codemirror/state';
+import type { Extension } from '@codemirror/state';
 
 import { TheatreSettings, DEFAULT_SETTINGS } from './types';
 import { NAME_LABEL_RE } from './parser';
@@ -17,9 +16,7 @@ import {
 import { splitPlayIntoFiles } from './splitter';
 import { prepareExport, writeOdt } from './odt-exporter';
 import { buildEditorExtensions } from './editor';
-
-// Regex de détection d'une ligne de réplique (même pattern que le parser)
-const CHARACTER_LINE_RE = /^\*\*[^*:]+?\s*:\*\*\s*/;
+import { insertStageDirection } from './editor-commands';
 
 export default class TheatreWriterPlugin extends Plugin {
   settings: TheatreSettings = { ...DEFAULT_SETTINGS };
@@ -37,29 +34,6 @@ export default class TheatreWriterPlugin extends Plugin {
     // Mode lecture et aperçus ; l'éditeur est mis en forme par les extensions CodeMirror.
     this.registerMarkdownPostProcessor(el => this.processMarkdown(el));
     this.registerEditorSuggest(new CharacterSuggest(this.app, this));
-
-    // Entrée en fin de réplique → nouvelle ligne déclenchant l'autocomplétion
-    this.registerEditorExtension(
-      Prec.high(keymap.of([{
-        key: 'Enter',
-        run: (view) => {
-          const { state } = view;
-          const sel = state.selection.main;
-          if (!sel.empty) return false; // laisser le comportement par défaut si sélection
-
-          const line = state.doc.lineAt(sel.head);
-          if (!CHARACTER_LINE_RE.test(line.text)) return false; // pas une ligne de réplique
-          if (sel.head !== line.to) return false;               // curseur pas en fin de ligne
-
-          // Insère un saut de ligne + "**" pour déclencher l'autocomplétion
-          view.dispatch({
-            changes:   { from: sel.head, insert: '\n**' },
-            selection: { anchor: sel.head + 3 },
-          });
-          return true;
-        },
-      }])),
-    );
 
     this.editorExtensions.push(...buildEditorExtensions(this));
     this.registerEditorExtension(this.editorExtensions);
@@ -102,24 +76,15 @@ export default class TheatreWriterPlugin extends Plugin {
     this.addCommand({
       id: 'insert-character-line',
       name: 'Insérer une réplique',
-      hotkeys: [{ modifiers: ['Ctrl', 'Shift'], key: 'r' }],
+      hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'r' }],
       editorCallback: (editor: Editor, view) => void this.openInsertCharacter(editor, view.file),
     });
 
     this.addCommand({
       id: 'insert-stage-direction',
       name: 'Insérer une didascalie',
-      hotkeys: [{ modifiers: ['Ctrl', 'Shift'], key: 'd' }],
-      editorCallback: (editor: Editor) => {
-        const sel = editor.getSelection();
-        if (sel) {
-          editor.replaceSelection(`*${sel}*`);
-        } else {
-          const { line, ch } = editor.getCursor();
-          editor.replaceSelection('**');
-          editor.setCursor({ line, ch: ch + 1 });
-        }
-      },
+      hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'd' }],
+      editorCallback: (editor: Editor) => insertStageDirection(editor),
     });
 
     this.addCommand({
