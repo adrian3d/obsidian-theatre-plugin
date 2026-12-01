@@ -14,7 +14,7 @@
  */
 
 import { App, Notice, TFile, TFolder, normalizePath } from 'obsidian';
-import { parseDocument } from './parser';
+import { parseDocument, splitFrontmatter } from './parser';
 import type { Block } from './types';
 
 interface SceneSection { title: string; blocks: Block[] }
@@ -42,8 +42,8 @@ async function writeFile(app: App, path: string, content: string): Promise<void>
 }
 
 export async function splitPlayIntoFiles(app: App, file: TFile): Promise<void> {
-  const content = await app.vault.read(file);
-  const blocks  = parseDocument(content);
+  const { frontmatter, body } = splitFrontmatter(await app.vault.read(file));
+  const blocks  = parseDocument(body);
 
   const hasActs   = blocks.some(b => b.type === 'act');
   const hasScenes = blocks.some(b => b.type === 'scene');
@@ -87,8 +87,8 @@ export async function splitPlayIntoFiles(app: App, file: TFile): Promise<void> {
 
   await ensureFolder(app, playFolder);
 
-  // ---- index.md (racine uniquement) -----------------------------------
-  let indexMd = `# ${displayTitle}\n\n`;
+  // ---- index.md (racine uniquement) : le frontmatter de la pièce y est reporté
+  let indexMd = frontmatter ? `${frontmatter}\n\n# ${displayTitle}\n\n` : `# ${displayTitle}\n\n`;
   const preContent = renderBlocks(preamble.filter(b => b.type !== 'title'));
   if (preContent) indexMd += preContent + '\n\n';
 

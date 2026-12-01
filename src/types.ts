@@ -3,14 +3,16 @@ export type BlockType =
   | 'act'
   | 'scene'
   | 'character'
+  | 'continuation'
   | 'stage'
+  | 'rule'
   | 'text'
   | 'empty';
 
 export interface Block {
   type: BlockType;
-  raw: string;  // original line
-  text: string; // cleaned text
+  raw: string;
+  text: string;
   character?: string;
   dialogue?: string;
 }

@@ -33,6 +33,7 @@
  */
 
 import { App, TFile, TFolder, normalizePath } from 'obsidian';
+import { splitFrontmatter } from './parser';
 
 // ---- Helpers ------------------------------------------------------------
 
@@ -163,11 +164,11 @@ async function titleFromActFolder(app: App, folder: TFolder): Promise<string | n
 }
 
 /**
- * Retourne le contenu d'une scène, précédé de `### NomFichier`
+ * Retourne le contenu d'une scène sans son frontmatter, précédé de `### NomFichier`
  * si le fichier ne commence pas déjà par un titre Markdown.
  */
 async function sceneBlock(app: App, file: TFile): Promise<string> {
-  const raw     = (await app.vault.read(file)).trim();
+  const raw     = splitFrontmatter(await app.vault.read(file)).body.trim();
   const hasHead = raw.trimStart().match(/^#{1,3}\s/);
   const header  = hasHead ? '' : `### ${file.basename}\n\n`;
   return header + raw + '\n\n';

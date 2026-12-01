@@ -73,9 +73,10 @@ export async function writeOdt(
   ctx:     ExportContext,
   outputAbsPath: string,
   author:  string,
-  options: ExportOptions = { includeCharacterList: false, characterListOrder: 'appearance', includeSceneCast: false },
+  options: ExportOptions = {
+    includeCharacterList: false, characterListOrder: 'appearance', includeSceneCast: false,
+  },
 ): Promise<void> {
-  // Ensure the path ends with .odt
   const finalPath = outputAbsPath.replace(/\.odt$/i, '') + '.odt';
 
   const body    = markdownToOdtBody(ctx.raw, options);
@@ -245,6 +246,15 @@ function styles(): Uint8Array {
         fo:letter-spacing="0.04cm"/>
     </style:style>
 
+    <!-- *italique* dans une réplique : didascalie en ligne -->
+    <style:style style:name="TheatreEmphasis" style:family="text">
+      <style:text-properties fo:font-style="italic"/>
+    </style:style>
+
+    <style:style style:name="TheatreStrong" style:family="text">
+      <style:text-properties fo:font-weight="bold"/>
+    </style:style>
+
   </office:styles>
 
   <!-- Mise en page A4 portrait -->
@@ -265,8 +275,15 @@ function styles(): Uint8Array {
 </office:document-styles>`);
 }
 
-function para(styleName: string, text: string): string {
-  return `    <text:p text:style-name="${styleName}">${x(text)}</text:p>\n`;
+function para(styleName: string, xml: string): string {
+  return `    <text:p text:style-name="${styleName}">${xml}</text:p>\n`;
+}
+
+/** Gras et italique Markdown → spans ODT ; `xml` est déjà échappé. */
+function inlineMarkdown(xml: string): string {
+  return xml
+    .replace(/\*\*([^*]+)\*\*/g, '<text:span text:style-name="TheatreStrong">$1</text:span>')
+    .replace(/\*([^*]+)\*/g, '<text:span text:style-name="TheatreEmphasis">$1</text:span>');
 }
 
 function content(body: string): Uint8Array {
@@ -318,78 +335,80 @@ function buildSceneCasts(blocks: Block[]): Map<number, string[]> {
   return result;
 }
 
+function characterList(blocks: Block[], raw: string, order: ExportOptions['characterListOrder']): string[] {
+  const spoken: string[] = [];
+  const seen = new Set<string>();
+  for (const b of blocks) {
+    if (b.type !== 'character' || !b.character || seen.has(b.character)) continue;
+    seen.add(b.character);
+    spoken.push(b.character);
+  }
+  if (order === 'lines') {
+    const counts = countCharacterLines(raw);
+    return [...spoken].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0));
+  }
+  return spoken;
+}
+
 function markdownToOdtBody(raw: string, options: ExportOptions): string {
   const blocks = parseDocument(raw);
+  const plain  = (s: string) => x(s);
+  const rich   = (s: string) => inlineMarkdown(plain(s));
 
-  // Collecte des personnages de la pièce entière selon l'ordre choisi
-  const characters: string[] = [];
-  if (options.includeCharacterList) {
-    const seen = new Set<string>();
-    const byAppearance: string[] = [];
-    for (const b of blocks) {
-      if (b.type === 'character' && b.character && !seen.has(b.character)) {
-        seen.add(b.character);
-        byAppearance.push(b.character);
-      }
-    }
-    if (options.characterListOrder === 'lines') {
-      const lineCounts = countCharacterLines(raw);
-      characters.push(
-        ...byAppearance.slice().sort(
-          (a, b) => (lineCounts.get(b) ?? 0) - (lineCounts.get(a) ?? 0),
-        ),
-      );
-    } else {
-      characters.push(...byAppearance);
-    }
-  }
-
-  // Pré-calcul des casts par scène
+  const characters = options.includeCharacterList ? characterList(blocks, raw, options.characterListOrder) : [];
   const sceneCasts = options.includeSceneCast ? buildSceneCasts(blocks) : null;
 
   let body             = '';
   let charListInserted = false;
+  // Lignes de la réplique en cours : une ligne de vers par retour à la ligne, dans un seul paragraphe.
+  let dialogue: string[] | null = null;
+
+  const flushDialogue = () => {
+    const lines = (dialogue ?? []).filter(Boolean);
+    if (lines.length > 0) body += para('TheatreDialogue', lines.map(rich).join('<text:line-break/>'));
+    dialogue = null;
+  };
 
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
+    if (b.type === 'continuation') {
+      (dialogue ??= []).push(b.text);
+      continue;
+    }
+    flushDialogue();
+
     switch (b.type) {
       case 'title':
-        body += para('TheatreTitle', b.text);
-        // Injection de la liste des personnages juste après le titre
-        if (options.includeCharacterList && characters.length > 0 && !charListInserted) {
+        body += para('TheatreTitle', plain(b.text));
+        if (characters.length > 0 && !charListInserted) {
           body += para('TheatreCharListHeading', 'Personnages');
-          for (const char of characters) {
-            body += para('TheatreCharListItem', char);
-          }
+          for (const name of characters) body += para('TheatreCharListItem', plain(name));
           charListInserted = true;
         }
         break;
       case 'act':
-        body += para('TheatreAct', b.text);
+        body += para('TheatreAct', plain(b.text));
         break;
       case 'scene': {
-        body += para('TheatreScene', b.text);
-        // Injection des personnages présents dans cette scène
-        const cast = sceneCasts?.get(i);
-        if (cast && cast.length > 0) {
-          body += para('TheatreSceneCast', cast.join(', '));
-        }
+        body += para('TheatreScene', plain(b.text));
+        const present = sceneCasts?.get(i);
+        if (present && present.length > 0) body += para('TheatreSceneCast', plain(present.join(', ')));
         break;
       }
       case 'character':
-        body += para('TheatreCharacter', b.character ?? '');
-        body += para('TheatreDialogue',  b.dialogue  ?? '');
+        body += para('TheatreCharacter', plain(b.character ?? ''));
+        dialogue = [b.dialogue ?? ''];
         break;
-      case 'stage':
-        body += para('TheatreStage', `(${b.text})`);
+      case 'stage': {
+        const text = b.text.trim();
+        body += para('TheatreStage', plain(/^\(.*\)$/.test(text) ? text : `(${text})`));
         break;
+      }
       case 'text':
-        body += para('TheatreText', b.text);
-        break;
-      case 'empty':
-        /* espacement géré par les marges de style */
+        body += para('TheatreText', rich(b.text));
         break;
     }
   }
+  flushDialogue();
   return body;
 }
