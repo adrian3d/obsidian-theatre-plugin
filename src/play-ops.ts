@@ -1,5 +1,6 @@
 import { App, MarkdownView, TFile, TFolder, normalizePath } from 'obsidian';
 import { sortedMdFiles, sortedSubfolders } from './assembler';
+import { rebuildIndex, type IndexSection } from './index-content';
 import { sceneNumberOf, setFirstSceneNumber, withSceneNumber } from './numbering';
 
 interface SceneMove {
@@ -17,11 +18,40 @@ export async function saveOpenViews(app: App, files: TFile[]): Promise<void> {
   }
 }
 
+export async function syncPlayIndex(app: App, root: TFolder): Promise<void> {
+  const index = app.vault.getAbstractFileByPath(normalizePath(`${root.path}/index.md`));
+  if (!(index instanceof TFile)) return;
+
+  const link = (f: TFile) => {
+    const target = app.metadataCache.fileToLinktext(f, index.path, true);
+    return target === f.basename ? `[[${target}]]` : `[[${target}|${f.basename}]]`;
+  };
+  const acts = sortedSubfolders(root);
+  const sections: IndexSection[] = [
+    ...acts.map(a => ({ heading: a.name, links: sortedMdFiles(a).map(link) })),
+    { heading: null, links: sortedMdFiles(root).map(link) },
+  ];
+
+  const prefix   = root.isRoot() ? '' : `${root.path}/`;
+  const actNames = new Set(acts.map(a => a.name));
+  const isManaged = (linkpath: string) => {
+    const dest = app.metadataCache.getFirstLinkpathDest(linkpath, index.path);
+    if (dest) return dest.path.startsWith(prefix) && dest.name !== 'index.md';
+    const parts = linkpath.split('/');
+    return actNames.has(parts[0]) || sceneNumberOf(parts[parts.length - 1]) !== null;
+  };
+
+  const current = await app.vault.read(index);
+  const next    = rebuildIndex(current, sections, isManaged);
+  if (next.trimEnd() !== current.trimEnd()) await app.vault.modify(index, next);
+}
+
 const targetPath = (m: SceneMove) => normalizePath(`${m.file.parent!.path}/${m.basename}.md`);
 
 /**
  * Sans la mise à jour automatique des liens, `fileManager.renameFile` ouvre une confirmation
- * par fichier : inutilisable sur un lot. On renomme alors sans toucher aux liens.
+ * par fichier : inutilisable sur un lot. On renomme alors sans toucher aux liens ; ceux de
+ * l'index sont de toute façon régénérés par syncPlayIndex.
  */
 function renamer(app: App): (file: TFile, path: string) => Promise<void> {
   const vault = app.vault as unknown as { getConfig?: (key: string) => unknown };
@@ -81,7 +111,9 @@ function sequentialMoves(scenes: TFile[], numberAt: (index: number) => number): 
 
 export async function renumberSplitScenes(app: App, root: TFolder): Promise<number> {
   const moves = [...sortedSubfolders(root), root].flatMap(folder => sequentialMoves(numberedScenes(folder), i => i + 1));
-  return applySceneMoves(app, moves);
+  const changed = await applySceneMoves(app, moves);
+  if (changed > 0) await syncPlayIndex(app, root);
+  return changed;
 }
 
 /** Renumérote les scènes du dossier en laissant libre le numéro qui suit `after` ; renvoie ce numéro. */

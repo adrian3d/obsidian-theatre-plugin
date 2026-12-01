@@ -9,6 +9,7 @@ import { hueFor } from './cast';
 import { CharacterIndex } from './characters';
 import { resolvePlay, sortedMdFiles } from './assembler';
 import { TheatreStatsView, STATS_VIEW_TYPE } from './stats-view';
+import { PlayReaderView, READER_VIEW_TYPE } from './reader-view';
 import { CharacterSuggest } from './character-suggest';
 import {
   InsertCharacterModal, ExportOdtModal, NewPlayModal, NewSceneModal, ShortcutsModal,
@@ -16,6 +17,7 @@ import {
 import { splitPlayIntoFiles } from './splitter';
 import { prepareExport, writeOdt } from './odt-exporter';
 import { buildEditorExtensions } from './editor';
+import { SceneSuggestModal, sceneTargets, stepScene } from './navigation';
 import { insertNumberedScene, insertStageDirection, renumberInEditor } from './editor-commands';
 import { renumberSplitScenes } from './play-ops';
 
@@ -31,8 +33,9 @@ export default class TheatreWriterPlugin extends Plugin {
     this.characters = new CharacterIndex(this.app, () => this.settings);
 
     this.registerView(STATS_VIEW_TYPE, leaf => new TheatreStatsView(leaf, this));
+    this.registerView(READER_VIEW_TYPE, leaf => new PlayReaderView(leaf));
 
-    // Mode lecture et aperçus ; l'éditeur est mis en forme par les extensions CodeMirror.
+    // Mode lecture, vue de relecture et aperçus ; l'éditeur est mis en forme par les extensions CodeMirror.
     this.registerMarkdownPostProcessor(el => this.processMarkdown(el));
     this.registerEditorSuggest(new CharacterSuggest(this.app, this));
 
@@ -104,6 +107,48 @@ export default class TheatreWriterPlugin extends Plugin {
         const root = resolvePlay(this.app, view.file).root;
         if (!root && view.getMode() !== 'source') return false;
         if (!checking) void this.renumber(view, root);
+        return true;
+      },
+    });
+
+    for (const [id, name, direction] of [
+      ['next-scene', 'Scène suivante', 1],
+      ['previous-scene', 'Scène précédente', -1],
+    ] as const) {
+      this.addCommand({
+        id,
+        name,
+        checkCallback: (checking: boolean) => {
+          const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+          if (!view?.file) return false;
+          if (!checking) void stepScene(this.app, view, direction);
+          return true;
+        },
+      });
+    }
+
+    this.addCommand({
+      id: 'go-to-scene',
+      name: 'Aller à la scène…',
+      checkCallback: (checking: boolean) => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || file.extension !== 'md') return false;
+        if (!checking) {
+          const view    = this.app.workspace.getActiveViewOfType(MarkdownView);
+          const content = view?.file?.path === file.path ? view.editor.getValue() : null;
+          new SceneSuggestModal(this.app, sceneTargets(this.app, file, content)).open();
+        }
+        return true;
+      },
+    });
+
+    this.addCommand({
+      id: 'read-play',
+      name: 'Relire la pièce entière',
+      checkCallback: (checking: boolean) => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || file.extension !== 'md') return false;
+        if (!checking) void this.openReader(file);
         return true;
       },
     });
@@ -199,6 +244,11 @@ export default class TheatreWriterPlugin extends Plugin {
     } catch (e) {
       new Notice((e as Error).message);
     }
+  }
+
+  private async openReader(file: TFile): Promise<void> {
+    const leaf = this.app.workspace.getLeaf('tab');
+    await leaf.setViewState({ type: READER_VIEW_TYPE, active: true, state: { file: file.path } });
   }
 
   // ---- Markdown post-processor -----------------------------------------

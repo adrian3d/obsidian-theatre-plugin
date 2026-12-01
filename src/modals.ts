@@ -3,10 +3,10 @@ import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
 import type { ExportContext, ExportOptions } from './odt-exporter';
 import type { CharacterChoice } from './characters';
-import { sortedMdFiles } from './assembler';
+import { resolvePlay, sortedMdFiles } from './assembler';
 import { parseCast } from './cast';
 import { sceneNumberOf, toRoman, withSceneNumber } from './numbering';
-import { makeRoomAfter, numberedScenes } from './play-ops';
+import { makeRoomAfter, numberedScenes, syncPlayIndex } from './play-ops';
 import ExportOdt from './components/ExportOdt.vue';
 import InsertCharacter from './components/InsertCharacter.vue';
 import NewPlay from './components/NewPlay.vue';
@@ -348,6 +348,8 @@ export class NewSceneModal extends Modal {
     }
 
     const newFile = await this.app.vault.create(filePath, md);
+    const root    = resolvePlay(this.app, newFile).root;
+    if (root) await syncPlayIndex(this.app, root);
     await this.app.workspace.getLeaf().openFile(newFile);
   }
 

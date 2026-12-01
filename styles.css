@@ -56,6 +56,53 @@
   padding-inline-start: 2.5em;
 }
 
+/* ---- Relecture de la pièce entière ---- */
+
+.theatre-reader {
+  max-width: var(--file-line-width, 700px);
+  margin: 0 auto;
+  padding-bottom: 3em;
+}
+
+.theatre-reader-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.6em 0;
+  background: var(--background-primary);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.theatre-reader-title {
+  font-weight: 600;
+}
+
+.theatre-reader-act {
+  text-align: center;
+  margin-top: 2em;
+}
+
+.theatre-reader-scene {
+  position: relative;
+}
+
+.theatre-reader-edit {
+  position: absolute;
+  top: 0.9em;
+  right: 0;
+  font-size: 0.75em;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.theatre-reader-scene:hover .theatre-reader-edit,
+.theatre-reader-edit:focus-visible {
+  opacity: 1;
+}
+
 /* ---- Vue statistiques (panneau latéral) ---- */
 
 .theatre-stats-table {
@@ -137,6 +184,7 @@
   color: var(--text-normal);
 }
 .theatre-refresh-btn:hover { background: var(--background-modifier-hover); }
+.theatre-refresh-btn:disabled { opacity: 0.5; cursor: default; }
 
 /* ---- Modal : Insérer une réplique ---- */
 

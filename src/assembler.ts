@@ -5,6 +5,7 @@
  * jamais en suivant les liens de l'index.md.
  *
  * → Ajouter une nouvelle scène = créer le fichier dans le bon dossier.
+ *   L'index.md est ensuite resynchronisé (play-ops.ts › syncPlayIndex) pour la navigation.
  *
  * Structures supportées :
  *
@@ -13,7 +14,7 @@
  *     Scène 2.md
  *
  *   PlayTitle/          ← créé par splitter.ts
- *     index.md          ← titre de la pièce
+ *     index.md          ← titre, distribution (frontmatter), liens wiki
  *     Acte I - Titre/
  *       Scène 1.md
  *     Acte II - Titre/

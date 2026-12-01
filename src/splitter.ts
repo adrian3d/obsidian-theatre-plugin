@@ -15,6 +15,7 @@
 
 import { App, Notice, TFile, TFolder, normalizePath } from 'obsidian';
 import { parseDocument, splitFrontmatter } from './parser';
+import { syncPlayIndex } from './play-ops';
 import type { Block } from './types';
 
 interface SceneSection { title: string; blocks: Block[] }
@@ -99,7 +100,7 @@ export async function splitPlayIntoFiles(app: App, file: TFile): Promise<void> {
     const actFolder = normalizePath(`${playFolder}/${act.title}`);
     await ensureFolder(app, actFolder);
 
-    // Titre de l'acte dans l'index (heading simple, pas de lien vers un index d'acte)
+    // Titre de l'acte dans l'index : syncPlayIndex y ajoute ensuite les liens des scènes
     indexMd += `## ${act.title}\n\n`;
 
     // Preamble de l'acte (texte entre ## et la première ###) inclus dans l'index
@@ -126,6 +127,8 @@ export async function splitPlayIntoFiles(app: App, file: TFile): Promise<void> {
   }
 
   await writeFile(app, normalizePath(`${playFolder}/index.md`), indexMd.trim());
+  const folder = app.vault.getAbstractFileByPath(playFolder);
+  if (folder instanceof TFolder) await syncPlayIndex(app, folder);
 
   const sceneCount = rootScenes.length + acts.reduce((n, a) => n + a.scenes.length, 0);
   new Notice(`✅ Pièce découpée dans « ${playTitle}/ » (${acts.length} acte(s), ${sceneCount} scène(s))`);
