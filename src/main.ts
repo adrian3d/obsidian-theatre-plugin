@@ -21,6 +21,7 @@ import { TheatreStatusBar } from './status-bar';
 import { SceneSuggestModal, sceneTargets, stepScene } from './navigation';
 import { insertNumberedScene, insertStageDirection, renumberInEditor } from './editor-commands';
 import { renameCharacterInPlay, renumberSplitScenes } from './play-ops';
+import { CharacterPickerModal, openCharacterSheet } from './character-sheets';
 
 export default class TheatreWriterPlugin extends Plugin {
   settings: TheatreSettings = { ...DEFAULT_SETTINGS };
@@ -38,7 +39,7 @@ export default class TheatreWriterPlugin extends Plugin {
     this.registerView(READER_VIEW_TYPE, leaf => new PlayReaderView(leaf));
 
     // Mode lecture, vue de relecture et aperçus ; l'éditeur est mis en forme par les extensions CodeMirror.
-    this.registerMarkdownPostProcessor(el => this.processMarkdown(el));
+    this.registerMarkdownPostProcessor((el, ctx) => this.processMarkdown(el, ctx.sourcePath));
     this.registerEditorSuggest(new CharacterSuggest(this.app, this));
 
     this.editorExtensions.push(...buildEditorExtensions(this));
@@ -174,6 +175,17 @@ export default class TheatreWriterPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: 'character-sheet',
+      name: 'Fiche du personnage…',
+      checkCallback: (checking: boolean) => {
+        const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+        if (!view?.file) return false;
+        if (!checking) void this.openSheetFromView(view);
+        return true;
+      },
+    });
+
+    this.addCommand({
       id: 'show-stats',
       name: 'Afficher les statistiques',
       callback: () => this.activateStatsView(),
@@ -249,6 +261,12 @@ export default class TheatreWriterPlugin extends Plugin {
         const name = m[1].trim();
         menu.addItem(item =>
           item
+            .setTitle(`Fiche de ${name}`)
+            .setIcon('user')
+            .onClick(() => void openCharacterSheet(this.app, file, name))
+        );
+        menu.addItem(item =>
+          item
             .setTitle(`Renommer le personnage ${name}…`)
             .setIcon('pencil')
             .onClick(() => void this.openRenameCharacter(file, editor.getValue(), name))
@@ -291,6 +309,17 @@ export default class TheatreWriterPlugin extends Plugin {
     }).open();
   }
 
+  /** Personnage de la réplique sous le curseur, sinon choix dans la pièce. */
+  private async openSheetFromView(view: MarkdownView): Promise<void> {
+    const file = view.file!;
+    if (view.getMode() === 'source') {
+      const m = view.editor.getLine(view.editor.getCursor().line).trim().match(CHARACTER_RE);
+      if (m) return openCharacterSheet(this.app, file, m[1].trim());
+    }
+    const names = (await this.characters.playCast(file, view.editor.getValue())).names;
+    new CharacterPickerModal(this.app, names, name => void openCharacterSheet(this.app, file, name)).open();
+  }
+
   private async renumber(view: MarkdownView, root: TFolder | null): Promise<void> {
     try {
       const changed = root ? await renumberSplitScenes(this.app, root) : renumberInEditor(view.editor);
@@ -308,8 +337,9 @@ export default class TheatreWriterPlugin extends Plugin {
 
   // ---- Markdown post-processor -----------------------------------------
 
-  processMarkdown(el: HTMLElement): void {
+  processMarkdown(el: HTMLElement, sourcePath: string): void {
     const colors = this.settings.characterColors;
+    const source = this.app.vault.getAbstractFileByPath(sourcePath);
 
     el.querySelectorAll<HTMLParagraphElement>('p').forEach(p => {
       // Plusieurs répliques sans ligne vide entre elles forment un seul paragraphe :
@@ -324,6 +354,13 @@ export default class TheatreWriterPlugin extends Plugin {
           if (m) {
             const strong = node as HTMLElement;
             strong.addClass('theatre-character-name');
+            if (source instanceof TFile) {
+              const name = m[1].trim();
+              strong.setAttr('title', 'Ctrl/⌘+clic : fiche du personnage');
+              strong.addEventListener('click', e => {
+                if (e.ctrlKey || e.metaKey) void openCharacterSheet(this.app, source, name);
+              });
+            }
             if (colors) {
               strong.addClass('theatre-colored');
               strong.style.setProperty('--theatre-hue', String(hueFor(m[1])));

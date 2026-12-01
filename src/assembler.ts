@@ -37,6 +37,30 @@ export interface PlayInfo {
 // Au-delà, un dossier « qui ressemble à une pièce » est plus probablement un dossier de notes.
 const MAX_HEURISTIC_FILES = 300;
 
+export type SideFolderKind = 'Personnages' | 'Versions';
+const SIDE_FOLDER_KINDS: SideFolderKind[] = ['Personnages', 'Versions'];
+
+/** Dossiers annexes (fiches, versions) : rangés avec la pièce, mais jamais lus comme des actes. */
+function isSideFolder(name: string): boolean {
+  return SIDE_FOLDER_KINDS.some(kind => name === kind || name.endsWith(` - ${kind}`));
+}
+
+export function safeFilename(name: string): string {
+  return name.replace(/[\\/:*?"<>|#\[\]]/g, '-').trim();
+}
+
+/** `Pièce/Personnages` pour une pièce découpée, `Pièce - Personnages` à côté d'un fichier unique. */
+export function sideFolderPath(play: PlayInfo, kind: SideFolderKind): string {
+  if (play.root) return normalizePath(`${play.root.path}/${kind}`);
+  const file = play.files[0];
+  const dir  = file.parent && !file.parent.isRoot() ? `${file.parent.path}/` : '';
+  return normalizePath(`${dir}${file.basename} - ${kind}`);
+}
+
+export async function ensureFolder(app: App, path: string): Promise<void> {
+  if (!app.vault.getAbstractFileByPath(path)) await app.vault.createFolder(path);
+}
+
 export function sortedMdFiles(folder: TFolder): TFile[] {
   return [...folder.children]
     .filter((c): c is TFile =>
@@ -49,7 +73,7 @@ export function sortedMdFiles(folder: TFolder): TFile[] {
 
 export function sortedSubfolders(folder: TFolder): TFolder[] {
   return [...folder.children]
-    .filter((c): c is TFolder => c instanceof TFolder)
+    .filter((c): c is TFolder => c instanceof TFolder && !isSideFolder(c.name))
     .sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     );

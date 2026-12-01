@@ -3,7 +3,7 @@ import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
 import type { ExportContext, ExportOptions } from './odt-exporter';
 import type { CharacterChoice } from './characters';
-import { resolvePlay, sortedMdFiles } from './assembler';
+import { resolvePlay, safeFilename, sortedMdFiles } from './assembler';
 import { parseCast } from './cast';
 import { sceneNumberOf, toRoman, withSceneNumber } from './numbering';
 import { makeRoomAfter, numberedScenes, syncPlayIndex } from './play-ops';
@@ -56,10 +56,6 @@ async function showNativeSaveDialog(defaultPath: string): Promise<string | null>
   } catch { /* ignore */ }
 
   return null; // dialogue natif indisponible
-}
-
-function safeFilename(name: string): string {
-  return name.replace(/[\\/:*?"<>|#\[\]]/g, '-').trim();
 }
 
 /** Une erreur est signalée et la modale fermée, au lieu de rester bloquée ouverte. */
