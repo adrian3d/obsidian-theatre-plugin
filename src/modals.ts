@@ -2,6 +2,7 @@ import { App, Editor, FuzzySuggestModal, Modal, Platform, TFile, TFolder } from 
 import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
 import type { ExportContext, ExportOptions } from './odt-exporter';
+import { parseCast } from './cast';
 import ExportOdt from './components/ExportOdt.vue';
 import InsertCharacter from './components/InsertCharacter.vue';
 import NewPlay from './components/NewPlay.vue';
@@ -52,6 +53,15 @@ async function showNativeSaveDialog(defaultPath: string): Promise<string | null>
   return null; // dialogue natif indisponible
 }
 
+function safeFilename(name: string): string {
+  return name.replace(/[\\/:*?"<>|#\[\]]/g, '-').trim();
+}
+
+/** Scalaire YAML : entre guillemets seulement si la syntaxe YAML l'exige. */
+function yamlScalar(s: string): string {
+  return /^[-?:,\[\]{}#&*!|>'"%@`\s]|: | #|\s$/.test(s) ? JSON.stringify(s) : s;
+}
+
 // ---- Fallback : sélecteur de dossier du vault ---------------------------
 
 class VaultFolderModal extends FuzzySuggestModal<TFolder> {
@@ -64,7 +74,6 @@ class VaultFolderModal extends FuzzySuggestModal<TFolder> {
   }
 
   getItems(): TFolder[] {
-    // Racine + tous les sous-dossiers
     const root    = this.app.vault.getRoot();
     const folders = this.app.vault.getAllFolders();
     return [root, ...folders].sort((a, b) => a.path.localeCompare(b.path));
@@ -123,20 +132,15 @@ export class InsertCharacterModal extends Modal {
 // =========================================================================
 
 export class ExportOdtModal extends Modal {
-  private ctx:       ExportContext;
-  private onConfirm: (absolutePath: string, options: ExportOptions) => void;
-  private absDir:    string;
-  private vueApp:    VueApp | null = null;
+  private absDir: string;
+  private vueApp: VueApp | null = null;
 
   constructor(
     app: App,
-    ctx: ExportContext,
-    onConfirm: (absolutePath: string, options: ExportOptions) => void,
+    private ctx: ExportContext,
+    private onConfirm: (absolutePath: string, options: ExportOptions) => void,
   ) {
     super(app);
-    this.ctx       = ctx;
-    this.onConfirm = onConfirm;
-
     const base = vaultBasePath(app);
     this.absDir = base && ctx.outputDir
       ? nodePath.join(base, ctx.outputDir)
@@ -161,9 +165,10 @@ export class ExportOdtModal extends Modal {
 
   onOpen(): void {
     this.vueApp = createApp(ExportOdt, {
-      initialFilename: this.ctx.defaultFilename,
-      initialDir:      this.absDir,
-      onBrowse:        this.browse,
+      initialFilename:   this.ctx.defaultFilename,
+      initialDir:        this.absDir,
+      hasCast:           this.ctx.cast.length > 0,
+      onBrowse:          this.browse,
       onConfirm: (absolutePath: string, options: ExportOptions) => {
         this.onConfirm(absolutePath, options);
         this.close();
@@ -200,8 +205,8 @@ export class NewPlayModal extends Modal {
   onOpen(): void {
     this.vueApp = createApp(NewPlay, {
       initialAuthor: this.plugin.settings.authorName,
-      onConfirm: async (title: string, author: string, chars: string[], nbActs: number, nbScenes: number) => {
-        await this.createPlay(title, author, chars, nbActs, nbScenes);
+      onConfirm: async (title: string, author: string, cast: string[], nbActs: number, nbScenes: number) => {
+        await this.createPlay(title, author, cast, nbActs, nbScenes);
         this.close();
       },
       onCancel: () => this.close(),
@@ -212,24 +217,23 @@ export class NewPlayModal extends Modal {
   private async createPlay(
     title: string,
     author: string,
-    chars: string[],
+    castLines: string[],
     nbActs: number,
     nbScenes: number,
   ): Promise<void> {
-    const { app, plugin } = this;
+    const { app } = this;
+    const cast = parseCast(castLines).map(m => ({ ...m, name: m.name.toLocaleUpperCase('fr-FR') }));
 
-    // Mémorise les nouveaux personnages dans les paramètres
-    if (chars.length > 0) {
-      plugin.settings.characters = [...new Set([...plugin.settings.characters, ...chars])];
-      await plugin.saveSettings();
+    let md = '';
+    if (cast.length > 0) {
+      const items = cast.map(m => `  - ${yamlScalar(m.description ? `${m.name}, ${m.description}` : m.name)}`);
+      md += `---\npersonnages:\n${items.join('\n')}\n---\n\n`;
     }
-
-    // ---- Génère le contenu Markdown -------------------------------------
-    let md = `# ${title}\n`;
+    md += `# ${title}\n`;
     if (author) md += `\n*par ${author}*\n`;
     md += '\n---\n\n';
 
-    const firstChar = chars[0] ?? 'PERSONNAGE';
+    const firstChar = cast[0]?.name ?? 'PERSONNAGE';
 
     if (nbActs === 0) {
       for (let s = 1; s <= nbScenes; s++) {
@@ -244,16 +248,14 @@ export class NewPlayModal extends Modal {
       }
     }
 
-    // ---- Crée le fichier dans le dossier cible -------------------------
     // Priorité : dossier passé au constructeur (menu contextuel)
     //            > dossier du fichier actif
     //            > racine du vault
     const activeFile = app.workspace.getActiveFile();
     const dir        = this.targetFolder?.path ?? activeFile?.parent?.path ?? '';
-    const safeName   = title.replace(/[\\/:*?"<>|#\[\]]/g, '-').trim();
+    const safeName   = safeFilename(title);
     let   filePath   = dir ? `${dir}/${safeName}.md` : `${safeName}.md`;
 
-    // Évite d'écraser un fichier existant
     if (app.vault.getAbstractFileByPath(filePath)) {
       filePath = filePath.replace(/\.md$/, ` (nouveau).md`);
     }
@@ -320,27 +322,20 @@ export class NewSceneModal extends Modal {
     return `Scène ${next}`;
   }
 
-  // ---- Création du fichier -----------------------------------------------
-
   private async create(name: string, stage: string, char: string): Promise<void> {
     if (!name) return;
 
-    // ---- Contenu du fichier scène --------------------------------------
     let md = `### ${name}\n\n`;
     if (stage) md += `*${stage}*\n\n`;
     if (char)  md += `**${char} :** `;
 
-    // ---- Chemin du fichier ---------------------------------------------
-    const safeName = name.replace(/[\\/:*?"<>|#\[\]]/g, '-').trim();
-    const base     = this.targetFolder.path;
-    let   filePath = base ? `${base}/${safeName}.md` : `${safeName}.md`;
-
+    const base   = this.targetFolder.path;
+    let filePath = base ? `${base}/${safeFilename(name)}.md` : `${safeFilename(name)}.md`;
     if (this.app.vault.getAbstractFileByPath(filePath)) {
       filePath = filePath.replace(/\.md$/, ` (nouveau).md`);
     }
 
     const newFile = await this.app.vault.create(filePath, md);
-
     await this.app.workspace.getLeaf().openFile(newFile);
   }
 

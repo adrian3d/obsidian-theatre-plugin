@@ -7,6 +7,7 @@ const nodePath = require('path') as typeof import('path');
 const props = defineProps<{
   initialFilename: string;
   initialDir: string;
+  hasCast: boolean;
   onBrowse: (dir: string, name: string) => Promise<{ dir: string; filename?: string } | null>;
   onConfirm: (absolutePath: string, options: ExportOptions) => void;
   onCancel: () => void;
@@ -14,8 +15,8 @@ const props = defineProps<{
 
 const filename             = ref(props.initialFilename);
 const absDir               = ref(props.initialDir);
-const includeCharacterList = ref(false);
-const characterListOrder   = ref<'appearance' | 'lines'>('appearance');
+const includeCharacterList = ref(props.hasCast);
+const characterListOrder   = ref<ExportOptions['characterListOrder']>(props.hasCast ? 'cast' : 'appearance');
 const includeSceneCast     = ref(false);
 
 const filenameEl = ref<HTMLInputElement | null>(null);
@@ -91,6 +92,10 @@ onMounted(async () => {
     </label>
 
     <div class="theatre-option-sub" v-show="includeCharacterList">
+      <label v-if="hasCast" class="theatre-option-label">
+        <input type="radio" value="cast" v-model="characterListOrder" />
+        Ordre de la distribution (avec les descriptions)
+      </label>
       <label class="theatre-option-label">
         <input type="radio" value="appearance" v-model="characterListOrder" />
         Ordre d'apparition
@@ -105,6 +110,7 @@ onMounted(async () => {
       <input type="checkbox" v-model="includeSceneCast" />
       Personnages présents au début de chaque scène
     </label>
+
   </div>
 
   <div class="theatre-btn-row">

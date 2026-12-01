@@ -15,6 +15,7 @@ import type { Block } from './types';
 import { parseDocument, countCharacterLines } from './parser';
 import { createZip } from './zip-writer';
 import { assemblePlay, playTitle, resolvePlay } from './assembler';
+import { nameKey, parseCast, type CastMember } from './cast';
 
 // Retire les caractères interdits dans un nom de fichier
 function sanitizeFilename(name: string): string {
@@ -25,6 +26,7 @@ function sanitizeFilename(name: string): string {
 export interface ExportContext {
   raw: string;
   title: string;
+  cast: CastMember[];
   defaultFilename: string; // sans extension
   outputDir: string;       // chemin vault du dossier de destination
 }
@@ -32,7 +34,7 @@ export interface ExportContext {
 /** Options choisies par l'utilisateur dans la modale d'export. */
 export interface ExportOptions {
   includeCharacterList:  boolean;
-  characterListOrder:    'appearance' | 'lines'; // ordre de la liste des personnages
+  characterListOrder:    'cast' | 'appearance' | 'lines';
   includeSceneCast:      boolean;                // personnages présents au début de chaque scène
 }
 
@@ -43,12 +45,16 @@ export interface ExportOptions {
  */
 export async function prepareExport(app: App, file: TFile): Promise<ExportContext> {
   const play = resolvePlay(app, file);
+  const cast = play.castFile
+    ? parseCast(app.metadataCache.getFileCache(play.castFile)?.frontmatter?.personnages)
+    : [];
 
   if (play.root) {
     const title = await playTitle(app, play.root);
     return {
       raw:             await assemblePlay(app, play.root),
       title,
+      cast,
       defaultFilename: sanitizeFilename(title || play.root.name),
       outputDir:       play.root.path,
     };
@@ -59,6 +65,7 @@ export async function prepareExport(app: App, file: TFile): Promise<ExportContex
   return {
     raw,
     title,
+    cast,
     defaultFilename: sanitizeFilename(title || file.basename),
     outputDir:       file.parent?.path ?? '',
   };
@@ -79,7 +86,7 @@ export async function writeOdt(
 ): Promise<void> {
   const finalPath = outputAbsPath.replace(/\.odt$/i, '') + '.odt';
 
-  const body    = markdownToOdtBody(ctx.raw, options);
+  const body    = markdownToOdtBody(ctx.raw, ctx.cast, options);
   const zipData = createZip([
     { name: 'mimetype',              data: mimetype(),              compress: false },
     { name: 'META-INF/manifest.xml', data: manifest(),              compress: true  },
@@ -335,28 +342,50 @@ function buildSceneCasts(blocks: Block[]): Map<number, string[]> {
   return result;
 }
 
-function characterList(blocks: Block[], raw: string, order: ExportOptions['characterListOrder']): string[] {
+/**
+ * Personnages pour la liste d'ouverture. Les rôles muets déclarés dans la distribution
+ * y figurent aussi ; la forme du nom est celle des répliques quand elle existe.
+ */
+function characterList(
+  blocks: Block[],
+  raw: string,
+  cast: CastMember[],
+  order: ExportOptions['characterListOrder'],
+): string[] {
   const spoken: string[] = [];
-  const seen = new Set<string>();
+  const spokenKeys = new Set<string>();
   for (const b of blocks) {
-    if (b.type !== 'character' || !b.character || seen.has(b.character)) continue;
-    seen.add(b.character);
+    if (b.type !== 'character' || !b.character || spokenKeys.has(nameKey(b.character))) continue;
+    spokenKeys.add(nameKey(b.character));
     spoken.push(b.character);
+  }
+  const silent = cast.map(m => m.name).filter(n => !spokenKeys.has(nameKey(n)));
+
+  if (order === 'cast') {
+    const formOf       = new Map(spoken.map(n => [nameKey(n), n]));
+    const declaredKeys = new Set(cast.map(m => nameKey(m.name)));
+    return [
+      ...cast.map(m => formOf.get(nameKey(m.name)) ?? m.name),
+      ...spoken.filter(n => !declaredKeys.has(nameKey(n))),
+    ];
   }
   if (order === 'lines') {
     const counts = countCharacterLines(raw);
-    return [...spoken].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0));
+    return [...[...spoken].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0)), ...silent];
   }
-  return spoken;
+  return [...spoken, ...silent];
 }
 
-function markdownToOdtBody(raw: string, options: ExportOptions): string {
+function markdownToOdtBody(raw: string, cast: CastMember[], options: ExportOptions): string {
   const blocks = parseDocument(raw);
   const plain  = (s: string) => x(s);
   const rich   = (s: string) => inlineMarkdown(plain(s));
 
-  const characters = options.includeCharacterList ? characterList(blocks, raw, options.characterListOrder) : [];
-  const sceneCasts = options.includeSceneCast ? buildSceneCasts(blocks) : null;
+  const descriptions = new Map(cast.filter(m => m.description).map(m => [nameKey(m.name), m.description]));
+  const characters   = options.includeCharacterList
+    ? characterList(blocks, raw, cast, options.characterListOrder)
+    : [];
+  const sceneCasts   = options.includeSceneCast ? buildSceneCasts(blocks) : null;
 
   let body             = '';
   let charListInserted = false;
@@ -382,7 +411,10 @@ function markdownToOdtBody(raw: string, options: ExportOptions): string {
         body += para('TheatreTitle', plain(b.text));
         if (characters.length > 0 && !charListInserted) {
           body += para('TheatreCharListHeading', 'Personnages');
-          for (const name of characters) body += para('TheatreCharListItem', plain(name));
+          for (const name of characters) {
+            const description = descriptions.get(nameKey(name));
+            body += para('TheatreCharListItem', plain(description ? `${name}, ${description}` : name));
+          }
           charListInserted = true;
         }
         break;

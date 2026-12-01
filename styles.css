@@ -202,7 +202,6 @@
   resize: vertical;
   min-height: 72px;
   font-family: var(--font-text);
-  text-transform: uppercase;
 }
 .theatre-textarea:focus {
   border-color: var(--color-accent);

@@ -3,13 +3,13 @@ import { ref, onMounted } from 'vue';
 
 const props = defineProps<{
   initialAuthor: string;
-  onConfirm: (title: string, author: string, chars: string[], nbActs: number, nbScenes: number) => void | Promise<void>;
+  onConfirm: (title: string, author: string, cast: string[], nbActs: number, nbScenes: number) => void | Promise<void>;
   onCancel: () => void;
 }>();
 
 const title    = ref('');
 const author   = ref(props.initialAuthor);
-const charsRaw = ref('');
+const castRaw  = ref('');
 const nbActs   = ref(1);
 const nbScenes = ref(1);
 const invalid  = ref(false);
@@ -19,8 +19,8 @@ const titleEl = ref<HTMLInputElement | null>(null);
 async function go(): Promise<void> {
   const t = title.value.trim();
   if (!t) { invalid.value = true; titleEl.value?.focus(); return; }
-  const chars = charsRaw.value.split('\n').map(s => s.trim().toUpperCase()).filter(Boolean);
-  await props.onConfirm(t, author.value.trim(), chars,
+  const cast = castRaw.value.split('\n').map(s => s.trim()).filter(Boolean);
+  await props.onConfirm(t, author.value.trim(), cast,
     Math.max(0, Number(nbActs.value) || 0),
     Math.max(1, Number(nbScenes.value) || 1));
 }
@@ -52,8 +52,8 @@ onMounted(() => setTimeout(() => titleEl.value?.focus(), 50));
     v-model="author"
   />
 
-  <p class="theatre-modal-label">Personnages (un par ligne)</p>
-  <textarea class="theatre-textarea" placeholder="ALICE&#10;BOB&#10;CHARLIE" v-model="charsRaw" />
+  <p class="theatre-modal-label">Personnages (un par ligne, description après une virgule)</p>
+  <textarea class="theatre-textarea" placeholder="ALICE, sa sœur&#10;BOB, un voisin&#10;CHARLIE" v-model="castRaw" />
 
   <div class="theatre-init-grid">
     <div>

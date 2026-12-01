@@ -28,6 +28,8 @@ export interface PlayInfo {
   root: TFolder | null;
   /** Vrai si la racine a été trouvée grâce à son index.md (et non par heuristique). */
   indexed: boolean;
+  /** Fichier portant la distribution (`personnages:`) : index.md de la racine, ou le fichier lui-même. */
+  castFile: TFile | null;
   files: TFile[];
 }
 
@@ -65,11 +67,13 @@ function hasTitleHeading(app: App, file: TFile): boolean {
   return app.metadataCache.getFileCache(file)?.headings?.some(h => h.level === 1) ?? false;
 }
 
-/** Un index.md d'acte ne porte qu'un `##` : seul l'index de la pièce a un titre `#`. */
+/** Un index.md d'acte ne porte qu'un `##` : seul l'index de la pièce a un titre `#` ou une distribution. */
 function isPlayIndex(app: App, folder: TFolder | null | undefined): folder is TFolder {
   if (!folder) return false;
   const index = indexFile(app, folder);
-  return index !== null && hasTitleHeading(app, index);
+  if (!index) return false;
+  return hasTitleHeading(app, index)
+    || app.metadataCache.getFileCache(index)?.frontmatter?.personnages !== undefined;
 }
 
 /**
@@ -91,21 +95,21 @@ function looksLikePlayFolder(folder: TFolder): boolean {
  * en un seul fichier, même s'il partage son dossier avec d'autres pièces.
  */
 export function resolvePlay(app: App, file: TFile): PlayInfo {
-  const standalone: PlayInfo = { root: null, indexed: false, files: [file] };
+  const standalone: PlayInfo = { root: null, indexed: false, castFile: file, files: [file] };
   if (file.name !== 'index.md' && hasTitleHeading(app, file)) return standalone;
 
   const parent      = file.parent;
   const grandparent = parent?.parent;
   const indexed     = isPlayIndex(app, parent) ? parent : isPlayIndex(app, grandparent) ? grandparent : null;
   if (indexed) {
-    return { root: indexed, indexed: true, files: playSceneFiles(indexed) };
+    return { root: indexed, indexed: true, castFile: indexFile(app, indexed), files: playSceneFiles(indexed) };
   }
 
   for (const candidate of [parent, grandparent]) {
     if (!(candidate instanceof TFolder) || !looksLikePlayFolder(candidate)) continue;
     const files = playSceneFiles(candidate);
     if (files.length > MAX_HEURISTIC_FILES) break;
-    return { root: candidate, indexed: false, files };
+    return { root: candidate, indexed: false, castFile: indexFile(app, candidate), files };
   }
   return standalone;
 }
