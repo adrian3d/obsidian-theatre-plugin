@@ -12,6 +12,7 @@ import InsertCharacter from './components/InsertCharacter.vue';
 import NewPlay from './components/NewPlay.vue';
 import NewScene from './components/NewScene.vue';
 import RenameCharacter from './components/RenameCharacter.vue';
+import SaveVersion from './components/SaveVersion.vue';
 import Shortcuts from './components/Shortcuts.vue';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -384,6 +385,33 @@ export class RenameCharacterModal extends Modal {
       onConfirm: (from: string, to: string, alsoInText: boolean) =>
         closeAfter(this, () => this.onRename(from, to, alsoInText)),
       onCancel: () => this.close(),
+    });
+    this.vueApp.mount(this.contentEl);
+  }
+
+  onClose(): void {
+    this.vueApp?.unmount();
+    this.vueApp = null;
+    this.contentEl.empty();
+  }
+}
+
+// =========================================================================
+// SaveVersionModal
+// =========================================================================
+
+export class SaveVersionModal extends Modal {
+  private vueApp: VueApp | null = null;
+
+  constructor(app: App, private initialLabel: string, private onSave: (label: string) => Promise<void>) {
+    super(app);
+  }
+
+  onOpen(): void {
+    this.vueApp = createApp(SaveVersion, {
+      initialLabel: this.initialLabel,
+      onConfirm:    (label: string) => closeAfter(this, () => this.onSave(label)),
+      onCancel:     () => this.close(),
     });
     this.vueApp.mount(this.contentEl);
   }

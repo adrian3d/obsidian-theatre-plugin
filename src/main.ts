@@ -11,10 +11,12 @@ import { resolvePlay, sortedMdFiles } from './assembler';
 import { TheatreStatsView, STATS_VIEW_TYPE } from './stats-view';
 import { PlayReaderView, READER_VIEW_TYPE } from './reader-view';
 import { PresenceView, PRESENCE_VIEW_TYPE } from './presence-view';
+import { VersionDiffView, VERSION_VIEW_TYPE } from './version-view';
+import { VersionPickerModal, listVersions, saveVersion } from './versions';
 import { CharacterSuggest } from './character-suggest';
 import { StageSuggest } from './stage-suggest';
 import {
-  InsertCharacterModal, ExportOdtModal, NewPlayModal, NewSceneModal, RenameCharacterModal, ShortcutsModal,
+  InsertCharacterModal, ExportOdtModal, NewPlayModal, NewSceneModal, RenameCharacterModal, SaveVersionModal, ShortcutsModal,
 } from './modals';
 import { splitPlayIntoFiles } from './splitter';
 import { prepareExport, writeOdt } from './odt-exporter';
@@ -44,6 +46,7 @@ export default class TheatreWriterPlugin extends Plugin {
     this.registerView(STATS_VIEW_TYPE, leaf => new TheatreStatsView(leaf, this));
     this.registerView(READER_VIEW_TYPE, leaf => new PlayReaderView(leaf));
     this.registerView(PRESENCE_VIEW_TYPE, leaf => new PresenceView(leaf, this));
+    this.registerView(VERSION_VIEW_TYPE, leaf => new VersionDiffView(leaf));
 
     // Mode lecture, vue de relecture et aperçus ; l'éditeur est mis en forme par les extensions CodeMirror.
     this.registerMarkdownPostProcessor((el, ctx) => this.processMarkdown(el, ctx.sourcePath));
@@ -200,6 +203,43 @@ export default class TheatreWriterPlugin extends Plugin {
         const view = this.app.workspace.getActiveViewOfType(MarkdownView);
         if (!view?.file) return false;
         if (!checking) void this.openSheetFromView(view);
+        return true;
+      },
+    });
+
+    this.addCommand({
+      id: 'save-version',
+      name: 'Enregistrer une version de la pièce…',
+      checkCallback: (checking: boolean) => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || file.extension !== 'md') return false;
+        if (!checking) {
+          const today = new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
+          new SaveVersionModal(this.app, `Version du ${today}`, async label => {
+            const version = await saveVersion(this.app, file, label);
+            new Notice(`Version « ${label} » enregistrée : ${version.path}`);
+          }).open();
+        }
+        return true;
+      },
+    });
+
+    this.addCommand({
+      id: 'compare-version',
+      name: 'Comparer avec une version…',
+      checkCallback: (checking: boolean) => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || file.extension !== 'md') return false;
+        if (!checking) {
+          const versions = listVersions(this.app, file);
+          if (versions.length === 0) {
+            new Notice('Aucune version enregistrée pour cette pièce.');
+            return true;
+          }
+          new VersionPickerModal(this.app, versions, v => void this.app.workspace.getLeaf('tab').setViewState({
+            type: VERSION_VIEW_TYPE, active: true, state: { file: file.path, version: v.file.path },
+          })).open();
+        }
         return true;
       },
     });

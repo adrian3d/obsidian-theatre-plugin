@@ -176,6 +176,55 @@
   font-weight: 600;
 }
 
+/* ---- Comparaison de versions ---- */
+
+.theatre-diff-summary {
+  color: var(--text-muted);
+}
+
+.theatre-diff-added   { color: var(--color-green); font-weight: 600; }
+.theatre-diff-removed { color: var(--color-red);   font-weight: 600; }
+
+.theatre-diff-body {
+  font-family: var(--font-monospace);
+  font-size: 0.85em;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+}
+
+.theatre-diff-line {
+  display: flex;
+  gap: 0.6em;
+  padding: 0 0.5em;
+  white-space: pre-wrap;
+}
+
+.theatre-diff-no {
+  min-width: 3ch;
+  text-align: right;
+  color: var(--text-faint);
+  user-select: none;
+}
+
+.theatre-diff-sign {
+  width: 1ch;
+  user-select: none;
+}
+
+.theatre-diff-text {
+  flex: 1;
+}
+
+.theatre-diff-add { background: color-mix(in srgb, var(--color-green) 15%, transparent); }
+.theatre-diff-del { background: color-mix(in srgb, var(--color-red) 15%, transparent); }
+
+.theatre-diff-skip {
+  padding: 2px 0.5em;
+  color: var(--text-faint);
+  font-style: italic;
+  background: var(--background-secondary);
+}
+
 /* ---- Vue statistiques (panneau latéral) ---- */
 
 .theatre-stats-table {
