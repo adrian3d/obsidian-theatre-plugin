@@ -257,6 +257,50 @@
   color: var(--text-normal);
 }
 .theatre-refresh-btn:hover { background: var(--background-modifier-hover); }
+
+.theatre-writing-title {
+  margin-top: 1.5em;
+}
+
+.theatre-goal-bar {
+  width: 100%;
+  margin: 0.4em 0 0.8em;
+}
+
+.theatre-week {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.theatre-week-day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.72em;
+  color: var(--text-muted);
+}
+
+.theatre-week-track {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--background-modifier-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.theatre-week-bar {
+  width: 100%;
+  background: var(--text-faint);
+}
+
+.theatre-week-reached {
+  background: var(--color-accent);
+}
 .theatre-refresh-btn:disabled { opacity: 0.5; cursor: default; }
 
 /* ---- Modal : Insérer une réplique ---- */

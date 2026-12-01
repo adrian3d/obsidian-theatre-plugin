@@ -28,6 +28,8 @@ export interface TheatreSettings {
   exportTypography: boolean;
   statusBar: boolean;
   wordsPerMinute: number;
+  dailyWordGoal: number;
+  writingLog: Record<string, number>;
 }
 
 export const DEFAULT_SETTINGS: TheatreSettings = {
@@ -41,4 +43,6 @@ export const DEFAULT_SETTINGS: TheatreSettings = {
   exportTypography: true,
   statusBar: true,
   wordsPerMinute: 130,
+  dailyWordGoal: 0,
+  writingLog: {},
 };

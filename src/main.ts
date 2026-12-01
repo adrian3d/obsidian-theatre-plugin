@@ -24,11 +24,13 @@ import { SceneSuggestModal, sceneTargets, stepScene } from './navigation';
 import { insertNumberedScene, insertStageDirection, renumberInEditor } from './editor-commands';
 import { renameCharacterInPlay, renumberSplitScenes } from './play-ops';
 import { CharacterPickerModal, openCharacterSheet } from './character-sheets';
+import { WritingTracker, pruneLog } from './writing-log';
 
 export default class TheatreWriterPlugin extends Plugin {
   settings: TheatreSettings = { ...DEFAULT_SETTINGS };
   characters!: CharacterIndex;
   statusBar: TheatreStatusBar | null = null;
+  writing!: WritingTracker;
   private editorExtensions: Extension[] = [];
 
   // ---- Lifecycle -------------------------------------------------------
@@ -36,6 +38,8 @@ export default class TheatreWriterPlugin extends Plugin {
   async onload() {
     await this.loadSettings();
     this.characters = new CharacterIndex(this.app, () => this.settings);
+    this.settings.writingLog = pruneLog(this.settings.writingLog);
+    this.writing = new WritingTracker(() => this.settings.writingLog, debounce(() => void this.saveSettings(), 5000, true));
 
     this.registerView(STATS_VIEW_TYPE, leaf => new TheatreStatsView(leaf, this));
     this.registerView(READER_VIEW_TYPE, leaf => new PlayReaderView(leaf));
@@ -517,6 +521,21 @@ class TheatreSettingTab extends PluginSettingTab {
           const n = parseInt(v, 10);
           if (!Number.isFinite(n) || n <= 0) return;
           this.plugin.settings.wordsPerMinute = n;
+          await this.plugin.saveSettings();
+          this.plugin.statusBar?.request();
+        }));
+
+    new Setting(containerEl)
+      .setName('Objectif quotidien')
+      .setDesc('Mots à écrire par jour dans vos pièces (0 : pas d’objectif). Progression dans la barre d’état '
+        + 'et historique dans le panneau des statistiques.')
+      .addText(t => t
+        .setPlaceholder('0')
+        .setValue(String(this.plugin.settings.dailyWordGoal))
+        .onChange(async v => {
+          const n = parseInt(v, 10);
+          if (!Number.isFinite(n) || n < 0) return;
+          this.plugin.settings.dailyWordGoal = n;
           await this.plugin.saveSettings();
           this.plugin.statusBar?.request();
         }));

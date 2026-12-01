@@ -2,7 +2,8 @@ import { ItemView, WorkspaceLeaf } from 'obsidian';
 import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
 import { assemblePlay, editorContent, playTitle, resolvePlay } from './assembler';
-import { characterStats, formatDuration, totals, type StatsData } from './stats';
+import { characterStats, formatDuration, totals, type StatsData, type WritingData } from './stats';
+import { lastDays } from './writing-log';
 import StatsPanel from './components/StatsPanel.vue';
 
 export const STATS_VIEW_TYPE = 'theatre-stats-view';
@@ -40,8 +41,19 @@ export class TheatreStatsView extends ItemView {
     (this.containerEl.children[1] as HTMLElement)?.empty();
   }
 
+  private writingData(): WritingData {
+    const { dailyWordGoal: goal, writingLog } = this.plugin.settings;
+    const days = lastDays(writingLog, 7);
+    const top  = Math.max(goal, ...days.map(d => d.words), 1);
+    return {
+      today: this.plugin.writing.today(),
+      goal,
+      days:  days.map(d => ({ ...d, height: Math.round((Math.max(0, d.words) / top) * 100) })),
+    };
+  }
+
   private async loadStats(): Promise<StatsData> {
-    const empty: StatsData = { rows: [], replies: 0, words: 0, duration: '' };
+    const empty: StatsData = { rows: [], replies: 0, words: 0, duration: '', writing: this.writingData() };
     const file = this.app.workspace.getActiveFile();
     if (!file || file.extension !== 'md') return { ...empty, message: 'Ouvrez un fichier de pièce.' };
 
@@ -59,6 +71,7 @@ export class TheatreStatsView extends ItemView {
     const sum = totals(new Map(stats));
     const max = stats[0][1].replies;
     return {
+      writing:     this.writingData(),
       sourceLabel: label,
       rows: stats.map(([name, s]) => ({
         name,

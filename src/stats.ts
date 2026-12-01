@@ -20,7 +20,14 @@ export interface StatsRow {
   duration: string;
 }
 
+export interface WritingData {
+  today: number;
+  goal: number;
+  days: { day: string; label: string; words: number; height: number }[];
+}
+
 export interface StatsData {
+  writing?: WritingData;
   message?: string;
   sourceLabel?: string;
   rows: StatsRow[];

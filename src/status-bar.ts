@@ -20,14 +20,17 @@ export class TheatreStatusBar {
   private async update(): Promise<void> {
     const { settings, app } = this.plugin;
     const view = app.workspace.getActiveViewOfType(MarkdownView);
-    if (!settings.statusBar || !view?.file) {
+    if (!view?.file) {
       this.el.toggle(false);
       return;
     }
 
     const content = view.editor.getValue();
     const cast    = await this.plugin.characters.playCast(view.file, content);
-    if (cast.replies === 0 && !cast.play.indexed) {
+    const isPlay  = cast.replies > 0 || cast.play.indexed;
+    // Le décompte des mots écrits tourne même barre d'état masquée.
+    if (isPlay) this.plugin.writing.observe(view.file.path, content);
+    if (!settings.statusBar || !isPlay) {
       this.el.toggle(false);
       return;
     }
@@ -37,10 +40,14 @@ export class TheatreStatusBar {
     const scene = totals(characterStats(lines.slice(span.from, span.to).join('\n')));
     const wpm   = settings.wordsPerMinute;
 
-    this.el.setText(`🎭 ${span.title ?? view.file.basename} · ${fr(scene.replies)} répl. · ≈ ${formatDuration(scene.words, wpm)}`);
+    const goal  = settings.dailyWordGoal;
+    const today = this.plugin.writing.today();
+    const goalText = goal > 0 ? ` · ${fr(today)}/${fr(goal)} mots${today >= goal ? ' ✓' : ''}` : '';
+
+    this.el.setText(`🎭 ${span.title ?? view.file.basename} · ${fr(scene.replies)} répl. · ≈ ${formatDuration(scene.words, wpm)}${goalText}`);
     this.el.setAttr('aria-label',
       `Pièce : ${fr(cast.replies)} répliques · ${fr(cast.words)} mots · ≈ ${formatDuration(cast.words, wpm)}`
-      + ` (à ${wpm} mots/min)`);
+      + ` (à ${wpm} mots/min)\nAujourd’hui : ${fr(today)} mots écrits`);
     this.el.toggle(true);
   }
 }
