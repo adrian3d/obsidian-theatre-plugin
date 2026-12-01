@@ -113,6 +113,69 @@
   opacity: 1;
 }
 
+/* ---- Tableau de présence ---- */
+
+.theatre-presence-scroll {
+  overflow: auto;
+  margin-top: 0.75em;
+}
+
+.theatre-presence-table {
+  border-collapse: collapse;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.theatre-presence-table th,
+.theatre-presence-table td {
+  padding: 3px 7px;
+  border: 1px solid var(--background-modifier-border);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.theatre-presence-act {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.theatre-presence-scene,
+.theatre-presence-cell {
+  cursor: pointer;
+  min-width: 2.2em;
+}
+
+.theatre-presence-scene:hover {
+  color: var(--text-accent);
+}
+
+.theatre-presence-name,
+.theatre-presence-corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--background-primary);
+  text-align: left !important;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.theatre-presence-cell {
+  background: color-mix(in srgb, var(--interactive-accent) calc(var(--presence) * 70%), transparent);
+}
+.theatre-presence-cell:hover {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+.theatre-presence-empty {
+  color: var(--text-faint);
+}
+
+.theatre-presence-total {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 /* ---- Vue statistiques (panneau latéral) ---- */
 
 .theatre-stats-table {

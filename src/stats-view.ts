@@ -1,7 +1,7 @@
-import { ItemView, MarkdownView, TFile, WorkspaceLeaf } from 'obsidian';
+import { ItemView, WorkspaceLeaf } from 'obsidian';
 import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
-import { assemblePlay, playTitle, resolvePlay } from './assembler';
+import { assemblePlay, editorContent, playTitle, resolvePlay } from './assembler';
 import { characterStats, formatDuration, totals, type StatsData } from './stats';
 import StatsPanel from './components/StatsPanel.vue';
 
@@ -40,14 +40,6 @@ export class TheatreStatsView extends ItemView {
     (this.containerEl.children[1] as HTMLElement)?.empty();
   }
 
-  private liveContent(file: TFile): string | null {
-    for (const leaf of this.app.workspace.getLeavesOfType('markdown')) {
-      const view = leaf.view;
-      if (view instanceof MarkdownView && view.file?.path === file.path) return view.editor.getValue();
-    }
-    return null;
-  }
-
   private async loadStats(): Promise<StatsData> {
     const empty: StatsData = { rows: [], replies: 0, words: 0, duration: '' };
     const file = this.app.workspace.getActiveFile();
@@ -55,7 +47,7 @@ export class TheatreStatsView extends ItemView {
 
     const root    = resolvePlay(this.app, file).root;
     const whole   = file.name === 'index.md' && root !== null;
-    const content = whole ? await assemblePlay(this.app, root) : this.liveContent(file) ?? await this.app.vault.cachedRead(file);
+    const content = whole ? await assemblePlay(this.app, root) : editorContent(this.app, file) ?? await this.app.vault.cachedRead(file);
     const label   = whole ? `📖 ${await playTitle(this.app, root)}` : `📄 ${file.basename}`;
 
     const stats = [...characterStats(content)].sort((a, b) => b[1].replies - a[1].replies);

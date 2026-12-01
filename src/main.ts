@@ -10,6 +10,7 @@ import { CharacterIndex } from './characters';
 import { resolvePlay, sortedMdFiles } from './assembler';
 import { TheatreStatsView, STATS_VIEW_TYPE } from './stats-view';
 import { PlayReaderView, READER_VIEW_TYPE } from './reader-view';
+import { PresenceView, PRESENCE_VIEW_TYPE } from './presence-view';
 import { CharacterSuggest } from './character-suggest';
 import {
   InsertCharacterModal, ExportOdtModal, NewPlayModal, NewSceneModal, RenameCharacterModal, ShortcutsModal,
@@ -37,6 +38,7 @@ export default class TheatreWriterPlugin extends Plugin {
 
     this.registerView(STATS_VIEW_TYPE, leaf => new TheatreStatsView(leaf, this));
     this.registerView(READER_VIEW_TYPE, leaf => new PlayReaderView(leaf));
+    this.registerView(PRESENCE_VIEW_TYPE, leaf => new PresenceView(leaf, this));
 
     // Mode lecture, vue de relecture et aperçus ; l'éditeur est mis en forme par les extensions CodeMirror.
     this.registerMarkdownPostProcessor((el, ctx) => this.processMarkdown(el, ctx.sourcePath));
@@ -158,7 +160,18 @@ export default class TheatreWriterPlugin extends Plugin {
       checkCallback: (checking: boolean) => {
         const file = this.app.workspace.getActiveFile();
         if (!file || file.extension !== 'md') return false;
-        if (!checking) void this.openReader(file);
+        if (!checking) void this.openPlayView(READER_VIEW_TYPE, file);
+        return true;
+      },
+    });
+
+    this.addCommand({
+      id: 'presence-table',
+      name: 'Tableau de présence',
+      checkCallback: (checking: boolean) => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || file.extension !== 'md') return false;
+        if (!checking) void this.openPlayView(PRESENCE_VIEW_TYPE, file);
         return true;
       },
     });
@@ -330,9 +343,9 @@ export default class TheatreWriterPlugin extends Plugin {
     }
   }
 
-  private async openReader(file: TFile): Promise<void> {
+  private async openPlayView(type: string, file: TFile): Promise<void> {
     const leaf = this.app.workspace.getLeaf('tab');
-    await leaf.setViewState({ type: READER_VIEW_TYPE, active: true, state: { file: file.path } });
+    await leaf.setViewState({ type, active: true, state: { file: file.path } });
   }
 
   // ---- Markdown post-processor -----------------------------------------

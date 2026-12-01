@@ -21,7 +21,7 @@
  *       Scène 1.md
  */
 
-import { App, TFile, TFolder, normalizePath } from 'obsidian';
+import { App, MarkdownView, TFile, TFolder, normalizePath } from 'obsidian';
 import { splitFrontmatter } from './parser';
 
 export interface PlayInfo {
@@ -55,6 +55,20 @@ export function sideFolderPath(play: PlayInfo, kind: SideFolderKind): string {
   const file = play.files[0];
   const dir  = file.parent && !file.parent.isRoot() ? `${file.parent.path}/` : '';
   return normalizePath(`${dir}${file.basename} - ${kind}`);
+}
+
+/**
+ * Texte d'un éditeur ouvert sur ce fichier : il précède de quelques secondes la sauvegarde.
+ * Seuls les onglets en édition comptent (l'actif d'abord) : un onglet en mode lecture peut
+ * garder un texte périmé.
+ */
+export function editorContent(app: App, file: TFile): string | null {
+  const editing = app.workspace.getLeavesOfType('markdown')
+    .map(leaf => leaf.view)
+    .filter((v): v is MarkdownView => v instanceof MarkdownView && v.file?.path === file.path && v.getMode() === 'source');
+  const active = app.workspace.getActiveViewOfType(MarkdownView);
+  const view   = editing.find(v => v === active) ?? editing[0];
+  return view ? view.editor.getValue() : null;
 }
 
 export async function ensureFolder(app: App, path: string): Promise<void> {
