@@ -16,10 +16,13 @@ import { VersionPickerModal, listVersions, saveVersion } from './versions';
 import { CharacterSuggest } from './character-suggest';
 import { StageSuggest } from './stage-suggest';
 import {
-  InsertCharacterModal, ExportOdtModal, NewPlayModal, NewSceneModal, RenameCharacterModal, SaveVersionModal, ShortcutsModal,
+  InsertCharacterModal, ExportModal, NewPlayModal, NewSceneModal, RenameCharacterModal, SaveVersionModal, ShortcutsModal,
+  type ExportFormat,
 } from './modals';
 import { splitPlayIntoFiles } from './splitter';
-import { prepareExport, writeOdt } from './odt-exporter';
+import { prepareExport } from './export-context';
+import { writeOdt } from './odt-exporter';
+import { writePdf } from './pdf-exporter';
 import { buildEditorExtensions } from './editor';
 import { TheatreStatusBar } from './status-bar';
 import { SceneSuggestModal, sceneTargets, stepScene } from './navigation';
@@ -261,26 +264,18 @@ export default class TheatreWriterPlugin extends Plugin {
       },
     });
 
-    this.addCommand({
-      id: 'export-odt',
-      name: 'Exporter en ODT…',
-      checkCallback: (checking: boolean) => {
-        const file = this.app.workspace.getActiveFile();
-        if (!file || file.extension !== 'md') return false;
-        if (!checking) {
-          prepareExport(this.app, file).then(ctx => {
-            new ExportOdtModal(this.app, ctx, this.settings.exportTypography, (absolutePath, options) => {
-              writeOdt(this.app, ctx, absolutePath, this.settings.authorName, options).catch(err => {
-                console.error('[Théâtre Writer] Erreur export ODT:', err);
-              });
-            }).open();
-          }).catch(err => {
-            console.error('[Théâtre Writer] Erreur préparation export:', err);
-          });
-        }
-        return true;
-      },
-    });
+    for (const format of ['odt', 'pdf'] as const) {
+      this.addCommand({
+        id: `export-${format}`,
+        name: `Exporter en ${format.toUpperCase()}…`,
+        checkCallback: (checking: boolean) => {
+          const file = this.app.workspace.getActiveFile();
+          if (!file || file.extension !== 'md') return false;
+          if (!checking) void this.openExport(file, format);
+          return true;
+        },
+      });
+    }
 
     this.addCommand({
       id: 'show-shortcuts',
@@ -386,6 +381,23 @@ export default class TheatreWriterPlugin extends Plugin {
         : root ? `${changed} scène(s) renumérotée(s).` : `${changed} titre(s) renuméroté(s).`);
     } catch (e) {
       new Notice((e as Error).message);
+    }
+  }
+
+  private async openExport(file: TFile, format: ExportFormat): Promise<void> {
+    try {
+      const ctx = await prepareExport(this.app, file);
+      new ExportModal(this.app, ctx, format, this.settings.exportTypography, (absolutePath, options) => {
+        const write = format === 'pdf'
+          ? writePdf(ctx, absolutePath, options)
+          : writeOdt(this.app, ctx, absolutePath, this.settings.authorName, options);
+        write.catch(err => {
+          console.error(`[Théâtre Writer] Erreur export ${format.toUpperCase()}:`, err);
+          new Notice(`Export ${format.toUpperCase()} impossible : ${(err as Error).message}`);
+        });
+      }).open();
+    } catch (err) {
+      console.error('[Théâtre Writer] Erreur préparation export:', err);
     }
   }
 
@@ -580,7 +592,7 @@ class TheatreSettingTab extends PluginSettingTab {
           this.plugin.statusBar?.request();
         }));
 
-    new Setting(containerEl).setName('Export ODT').setHeading();
+    new Setting(containerEl).setName('Export ODT et PDF').setHeading();
     new Setting(containerEl)
       .setName('Auteur')
       .setDesc('Nom affiché dans les métadonnées ODT.')

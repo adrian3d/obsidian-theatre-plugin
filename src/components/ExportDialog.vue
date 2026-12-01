@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick } from 'vue';
-import type { ExportOptions } from '../odt-exporter';
+import type { ExportOptions } from '../script';
 
 const nodePath = require('path') as typeof import('path');
 
 const props = defineProps<{
+  format: 'odt' | 'pdf';
   initialFilename: string;
   initialDir: string;
   hasCast: boolean;
@@ -26,7 +27,7 @@ const filenameEl = ref<HTMLInputElement | null>(null);
 const preview = computed(() => {
   const dir  = absDir.value.trim();
   const name = filename.value.trim();
-  return name ? nodePath.join(dir, name + '.odt') : dir;
+  return name ? nodePath.join(dir, `${name}.${props.format}`) : dir;
 });
 
 async function browse(): Promise<void> {
@@ -61,7 +62,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <h3>Exporter en ODT</h3>
+  <h3>Exporter en {{ format.toUpperCase() }}</h3>
 
   <p class="theatre-modal-label">Nom du fichier :</p>
   <div class="theatre-input-row">
@@ -72,7 +73,7 @@ onMounted(async () => {
       v-model="filename"
       @keydown="onFilenameKeydown"
     />
-    <span class="theatre-ext-label">.odt</span>
+    <span class="theatre-ext-label">.{{ format }}</span>
   </div>
 
   <p class="theatre-modal-label">Emplacement :</p>

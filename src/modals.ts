@@ -1,13 +1,14 @@
 import { App, Editor, FuzzySuggestModal, Modal, Notice, Platform, TFile, TFolder } from 'obsidian';
 import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
-import type { ExportContext, ExportOptions } from './odt-exporter';
+import type { ExportContext } from './export-context';
+import type { ExportOptions } from './script';
 import type { CharacterChoice } from './characters';
 import { resolvePlay, safeFilename, sortedMdFiles } from './assembler';
 import { parseCast } from './cast';
 import { sceneNumberOf, toRoman, withSceneNumber } from './numbering';
 import { makeRoomAfter, numberedScenes, syncPlayIndex } from './play-ops';
-import ExportOdt from './components/ExportOdt.vue';
+import ExportDialog from './components/ExportDialog.vue';
 import InsertCharacter from './components/InsertCharacter.vue';
 import NewPlay from './components/NewPlay.vue';
 import NewScene from './components/NewScene.vue';
@@ -30,13 +31,18 @@ function vaultBasePath(app: App): string {
  * Essaie successivement electron.remote, puis @electron/remote.
  * Retourne null si aucun n'est disponible.
  */
-async function showNativeSaveDialog(defaultPath: string): Promise<string | null> {
+const FORMATS = {
+  odt: { label: 'ODT', filter: 'OpenDocument Text' },
+  pdf: { label: 'PDF', filter: 'Document PDF' },
+};
+
+async function showNativeSaveDialog(defaultPath: string, format: ExportFormat): Promise<string | null> {
   const tryDialog = async (dialog: any): Promise<string | null> => {
     if (!dialog?.showSaveDialog) return null;
     const result = await dialog.showSaveDialog({
-      title: 'Enregistrer la pièce en ODT',
+      title: `Enregistrer la pièce en ${FORMATS[format].label}`,
       defaultPath,
-      filters: [{ name: 'OpenDocument Text', extensions: ['odt'] }],
+      filters: [{ name: FORMATS[format].filter, extensions: [format] }],
       properties: ['createDirectory', 'showOverwriteConfirmation'],
     });
     return result.canceled ? null : result.filePath ?? null;
@@ -142,16 +148,19 @@ export class InsertCharacterModal extends Modal {
 }
 
 // =========================================================================
-// ExportOdtModal
+// ExportModal  — ODT ou PDF
 // =========================================================================
 
-export class ExportOdtModal extends Modal {
+export type ExportFormat = 'odt' | 'pdf';
+
+export class ExportModal extends Modal {
   private absDir: string;
   private vueApp: VueApp | null = null;
 
   constructor(
     app: App,
     private ctx: ExportContext,
+    private format: ExportFormat,
     private initialTypography: boolean,
     private onConfirm: (absolutePath: string, options: ExportOptions) => void,
   ) {
@@ -165,10 +174,10 @@ export class ExportOdtModal extends Modal {
   /** Dialogue natif "Enregistrer sous", sinon fallback sélecteur de dossier vault. */
   private browse = (dir: string, name: string): Promise<{ dir: string; filename?: string } | null> => {
     return new Promise(async (resolve) => {
-      const defaultPath = nodePath.join(dir || this.absDir, (name || this.ctx.defaultFilename) + '.odt');
-      const chosen = await showNativeSaveDialog(defaultPath);
+      const defaultPath = nodePath.join(dir || this.absDir, `${name || this.ctx.defaultFilename}.${this.format}`);
+      const chosen = await showNativeSaveDialog(defaultPath, this.format);
       if (chosen) {
-        resolve({ dir: nodePath.dirname(chosen), filename: nodePath.basename(chosen, '.odt') });
+        resolve({ dir: nodePath.dirname(chosen), filename: nodePath.basename(chosen, `.${this.format}`) });
       } else {
         new VaultFolderModal(this.app, (folder: TFolder) => {
           const base = vaultBasePath(this.app);
@@ -179,7 +188,8 @@ export class ExportOdtModal extends Modal {
   };
 
   onOpen(): void {
-    this.vueApp = createApp(ExportOdt, {
+    this.vueApp = createApp(ExportDialog, {
+      format:            this.format,
       initialFilename:   this.ctx.defaultFilename,
       initialDir:        this.absDir,
       hasCast:           this.ctx.cast.length > 0,
