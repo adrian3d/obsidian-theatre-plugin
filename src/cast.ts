@@ -41,3 +41,9 @@ export function parseCast(value: unknown): CastMember[] {
     return true;
   });
 }
+
+export function hueFor(name: string): number {
+  let h = 0;
+  for (const ch of nameKey(name)) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+  return Math.round(((h % 997) * 137.508) % 360);
+}

@@ -5,6 +5,8 @@ export const ACT_RE       = /^##\s+(.+)$/;
 export const SCENE_RE     = /^###\s+(.+)$/;
 export const CHARACTER_RE = /^\*\*([^*:]+?)\s*:\*\*\s*(.*)$/;
 export const STAGE_RE     = /^\*([^*]+)\*$/;
+export const LABEL_RE     = /^(\s*)\*\*([^*:]+?)\s*:\*\*/;
+export const NAME_LABEL_RE = /^([^*:]+?)\s*:$/;
 const RULE_RE             = /^(?:-{3,}|\*{3,}|_{3,})$/;
 // Syntaxes qui ouvrent un nouveau bloc Markdown : une telle ligne ne prolonge jamais une réplique.
 const BLOCK_SYNTAX_RE     = /^(?:#{1,6}\s|>|[-*+]\s|\d+[.)]\s|\||%%|<!--|```|~~~)/;

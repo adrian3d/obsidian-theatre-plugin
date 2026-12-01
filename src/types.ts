@@ -21,10 +21,14 @@ export interface TheatreSettings {
   characters: string[];
   autoDetectCharacters: boolean;
   authorName: string;
+  editorFormatting: boolean;
+  characterColors: boolean;
 }
 
 export const DEFAULT_SETTINGS: TheatreSettings = {
   characters: [],
   autoDetectCharacters: true,
   authorName: '',
+  editorFormatting: true,
+  characterColors: true,
 };
