@@ -60,11 +60,14 @@ export async function splitPlayIntoFiles(app: App, file: TFile): Promise<void> {
 
   const preamble: Block[] = [];
   const acts: ActSection[] = [];
+  const rootScenes: SceneSection[] = [];
   let curAct:   ActSection   | null = null;
   let curScene: SceneSection | null = null;
 
   const flushScene = () => {
-    if (curScene && curAct) { curAct.scenes.push(curScene); curScene = null; }
+    if (!curScene) return;
+    (curAct ? curAct.scenes : rootScenes).push(curScene);
+    curScene = null;
   };
   const flushAct = () => {
     flushScene();
@@ -92,41 +95,38 @@ export async function splitPlayIntoFiles(app: App, file: TFile): Promise<void> {
   const preContent = renderBlocks(preamble.filter(b => b.type !== 'title'));
   if (preContent) indexMd += preContent + '\n\n';
 
-  if (hasActs) {
-    for (const act of acts) {
-      const actFolder = normalizePath(`${playFolder}/${act.title}`);
-      await ensureFolder(app, actFolder);
+  for (const act of acts) {
+    const actFolder = normalizePath(`${playFolder}/${act.title}`);
+    await ensureFolder(app, actFolder);
 
-      // Titre de l'acte dans l'index (heading simple, pas de lien vers un index d'acte)
-      indexMd += `## ${act.title}\n\n`;
+    // Titre de l'acte dans l'index (heading simple, pas de lien vers un index d'acte)
+    indexMd += `## ${act.title}\n\n`;
 
-      // Preamble de l'acte (texte entre ## et la première ###) inclus dans l'index
-      const actPre = renderBlocks(act.preamble);
-      if (actPre) indexMd += actPre + '\n\n';
+    // Preamble de l'acte (texte entre ## et la première ###) inclus dans l'index
+    const actPre = renderBlocks(act.preamble);
+    if (actPre) indexMd += actPre + '\n\n';
 
-      if (act.scenes.length > 0) {
-        for (const scene of act.scenes) {
-          const scenePath = normalizePath(`${actFolder}/${scene.title}.md`);
-          await writeFile(app, scenePath, renderBlocks(scene.blocks));
-        }
-      } else {
-        // Acte sans scènes : fichier unique
-        await writeFile(app, normalizePath(`${playFolder}/${act.title}.md`),
-          `## ${act.title}\n\n${actPre}`);
-      }
-
-      indexMd += '\n';
-    }
-  } else {
-    // Pas d'actes — scènes directement à la racine
-    for (const act of acts) {
+    if (act.scenes.length > 0) {
       for (const scene of act.scenes) {
-        const scenePath = normalizePath(`${playFolder}/${scene.title}.md`);
+        const scenePath = normalizePath(`${actFolder}/${scene.title}.md`);
         await writeFile(app, scenePath, renderBlocks(scene.blocks));
       }
+    } else {
+      // Acte sans scènes : fichier unique
+      await writeFile(app, normalizePath(`${playFolder}/${act.title}.md`),
+        `## ${act.title}\n\n${actPre}`);
     }
+
+    indexMd += '\n';
+  }
+
+  // Scènes hors acte (pièce sans actes, ou scènes avant le premier acte) : à la racine
+  for (const scene of rootScenes) {
+    await writeFile(app, normalizePath(`${playFolder}/${scene.title}.md`), renderBlocks(scene.blocks));
   }
 
   await writeFile(app, normalizePath(`${playFolder}/index.md`), indexMd.trim());
-  new Notice(`✅ Pièce découpée dans « ${playTitle}/ » (${acts.length} acte(s))`);
+
+  const sceneCount = rootScenes.length + acts.reduce((n, a) => n + a.scenes.length, 0);
+  new Notice(`✅ Pièce découpée dans « ${playTitle}/ » (${acts.length} acte(s), ${sceneCount} scène(s))`);
 }
