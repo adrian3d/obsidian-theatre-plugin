@@ -9,6 +9,12 @@ Plugin pour faciliter l'écriture de pièces de théâtre dans Obsidian.
 Le plugin utilise du **Markdown étendu** :
 
 ```markdown
+---
+personnages:
+  - ROMÉO, fils de Montaigu
+  - JULIETTE, fille de Capulet
+  - FRÈRE LAURENT
+---
 # Roméo et Juliette
 
 ## Acte I — La rencontre
@@ -19,44 +25,77 @@ Le plugin utilise du **Markdown étendu** :
 
 **ROMÉO :** Je n'ai jamais vu beauté pareille à cette nuit.
 
-**JULIETTE :** Romeo, Romeo, pourquoi es-tu Roméo ?
+**JULIETTE :** *(à part)* Roméo, Roméo, pourquoi es-tu Roméo ?
 
-*Elle s'approche du balcon.*
-
-**ROMÉO :** Par quel autre nom appelle-t-on une rose ?
+**ROMÉO :**
+Par quel autre nom appelle-t-on une rose,
+Qui sentirait toujours aussi bon ?
 ```
 
-| Élément       | Syntaxe              | Résultat            |
-|---------------|----------------------|---------------------|
-| Titre         | `# Titre`            | Titre de la pièce   |
-| Acte          | `## Acte I`          | Saut de page + titre centré |
-| Scène         | `### Scène 1`        | Titre de scène      |
-| Réplique      | `**NOM :** texte`    | Nom coloré + texte  |
-| Didascalie    | `*indication*`       | Italique grisé      |
+| Élément             | Syntaxe                                         | Résultat                                      |
+|---------------------|-------------------------------------------------|-----------------------------------------------|
+| Distribution        | `personnages:` dans l'en-tête (frontmatter)     | Autocomplétion, liste des personnages à l'export |
+| Titre               | `# Titre`                                       | Titre de la pièce                             |
+| Acte                | `## Acte I`                                     | Saut de page + titre centré                   |
+| Scène               | `### Scène 1`                                   | Titre de scène                                |
+| Réplique            | `**NOM :** texte`                               | Nom en couleur + texte                        |
+| Suite, vers         | ligne juste sous la réplique, sans ligne vide   | Même réplique, retour à la ligne conservé     |
+| Didascalie          | `*indication*` seule sur sa ligne               | Italique grisé                                |
+| Didascalie en ligne | `*(à part)*` dans une réplique                  | Italique dans la réplique                     |
+
+La distribution accepte une liste (`- NOM, description`) ou une table (`NOM: description`). Elle se place dans `index.md` pour une pièce découpée, dans le fichier de la pièce sinon.
 
 ---
 
 ## Fonctionnalités
 
-### ✏️ Saisie rapide
+### ✏️ Écriture
+
+Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnages sont mis en forme, chacun avec sa couleur, les vers sont en retrait et les didascalies grisées.
 
 | Raccourci | Action |
 |-----------|--------|
+| `**` en début de ligne | Personnages de **toute la pièce** (toutes ses scènes et sa distribution), le prochain interlocuteur probable en tête ; la recherche porte sur chaque mot, sans tenir compte des accents ; « Nouveau personnage » pour un nom inconnu |
+| `Entrée` en fin de réplique ou de didascalie | Ligne vide puis réplique suivante (autocomplétion ouverte) |
+| `Entrée` sur un `**` laissé vide | Sortir des répliques, comme pour une liste |
+| `Maj+Entrée` en fin de réplique | Vers suivant, dans la même réplique |
+| `"` | « Guillemets français » avec espaces insécables (réglage) |
 | `Ctrl+Shift+R` | Palette de personnages → insérer une réplique |
-| `Ctrl+Shift+D` | Insérer / encadrer une didascalie |
-| `Entrée` (fin de réplique) | Nouvelle ligne avec autocomplétion personnage |
-| `**` en début de ligne | Autocomplétion des noms de personnages |
+| `Ctrl+Shift+D` | Encadrer la sélection en didascalie, ou en créer une sous la ligne |
 
-> Sur macOS, `Ctrl` est remplacé par `⌘`.
+> Sur macOS, `Ctrl` est remplacé par `⌘`. Ces comportements ne s'appliquent qu'aux documents de théâtre (au moins deux répliques, une distribution, ou une scène d'une pièce découpée) : une note ordinaire contenant un `**Note :**` n'est pas affectée.
 
 La commande **« Afficher les raccourcis »** (palette `Ctrl+P`) ouvre un récapitulatif de tous ces raccourcis directement dans Obsidian.
 
+### 🔍 Vérifications
+
+L'éditeur souligne (infobulle au survol) :
+- un nom très proche d'un autre plus fréquent ou déclaré (`HAMLLET` → `HAMLET`), ou qui n'en diffère que par la casse ou les accents ;
+- un nom absent de la distribution, quand la pièce en déclare une ;
+- une réplique mal formée, donc ignorée des statistiques et de l'export : `**NOM** :`, `**NOM : **`, `NOM :` sans gras.
+
+### 🪪 Renommer un personnage
+
+Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (le nom suggéré par la vérification est prérempli). Le renommage porte sur toutes les scènes de la pièce, sur sa distribution et, en option, sur le nom cité dans le texte (mot entier, même casse). Renommer vers un nom existant fusionne les deux personnages.
+
+### 🔢 Numérotation
+
+- **« Insérer une scène numérotée »** : insère `### Scène N` au curseur et renumérote les scènes suivantes.
+- **« Renuméroter les actes et scènes »** : dans une pièce en un seul fichier, renumérote les titres (chiffres ou romains, suffixes `2b`/`bis` retirés) ; dans une pièce découpée, renomme aussi les fichiers des scènes. La numérotation continue d'un acte à l'autre est conservée.
+- **« Nouvelle scène… »** propose d'insérer la scène juste après la scène ouverte : les suivantes sont renumérotées.
+
+### 🧭 Navigation
+
+- **« Scène suivante »** / **« Scène précédente »**, en édition comme en lecture (raccourcis à choisir dans *Paramètres → Raccourcis*).
+- **« Aller à la scène… »** : liste des actes et scènes de la pièce.
+- **« Relire la pièce entière »** : toutes les scènes d'une pièce découpée dans une seule vue, mise à jour à chaque modification, avec un bouton *Modifier* par scène.
+
 ### 📊 Statistiques
 
-- Panneau latéral avec le nombre de répliques par personnage
+- Panneau latéral : répliques par personnage (mots et durée au survol), total de mots et durée estimée ; mis à jour pendant la frappe
 - Icône 🎭 dans la barre ruban pour l'ouvrir
-- Actualisation automatique au changement de fichier
 - Sur `index.md` : statistiques de la **pièce entière** ; sur une scène : statistiques de cette scène uniquement
+- Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol (débit réglable)
 
 ### 📁 Découpage (facultatif)
 
@@ -64,16 +103,15 @@ Commande **« Découper en actes/scènes »** dans la palette (`Ctrl+P`) :
 
 ```
 Roméo et Juliette/
-  index.md
+  index.md                         ← titre, distribution, liens vers les scènes
   Acte I — La rencontre/
-    index.md
     Scène 1 — La place publique.md
     Scène 2 — Le bal.md
   Acte II — La nuit/
     Scène 1 — Le balcon.md
 ```
 
-> Le fichier original n'est pas supprimé.
+> Le fichier original n'est pas supprimé. Une pièce sans actes donne des scènes à la racine du dossier. Les liens de `index.md` sont tenus à jour à chaque nouvelle scène et à chaque renumérotation.
 
 ### 📄 Export ODT
 
@@ -84,12 +122,13 @@ Commande **« Exporter en ODT… »** : génère `NomDeLaPiece.odt` ouvrable ave
 - Actes (saut de page, centré)
 - Scènes (centré, italique)
 - Personnages (5 cm d'indentation, gras)
-- Répliques (indentées)
-- Didascalies (centrées, italique gris)
+- Répliques (indentées), un vers par ligne
+- Didascalies (centrées, italique gris) ; didascalies en ligne en italique
 
 **Options d'export :**
-- ☑ Inclure la liste des personnages après le titre (triée par ordre d'apparition ou par nombre de répliques)
+- ☑ Inclure la liste des personnages après le titre (ordre de la distribution avec les descriptions, d'apparition, ou par nombre de répliques)
 - ☑ Personnages présents au début de chaque scène
+- ☑ Typographie française : « », espaces insécables avant `; : ! ?`, `…`, apostrophes courbes
 
 ---
 
@@ -97,10 +136,16 @@ Commande **« Exporter en ODT… »** : génère `NomDeLaPiece.odt` ouvrable ave
 
 | Commande | Description |
 |----------|-------------|
-| Nouvelle pièce… | Initialiser une nouvelle pièce (titre, auteur, personnages, actes) |
-| Nouvelle scène… | Ajouter une scène dans le dossier courant |
+| Nouvelle pièce… | Initialiser une nouvelle pièce (titre, auteur, distribution, actes) |
+| Nouvelle scène… | Ajouter une scène dans le dossier courant, à la fin ou après la scène ouverte |
 | Insérer une réplique | Ouvrir la palette de personnages (`Ctrl+Shift+R`) |
-| Insérer une didascalie | Encadrer le texte sélectionné en didascalie (`Ctrl+Shift+D`) |
+| Insérer une didascalie | Encadrer la sélection ou créer une didascalie (`Ctrl+Shift+D`) |
+| Insérer une scène numérotée | Nouvelle scène au curseur, scènes suivantes renumérotées |
+| Renuméroter les actes et scènes | Titres (et fichiers d'une pièce découpée) |
+| Scène suivante / Scène précédente | Se déplacer de scène en scène |
+| Aller à la scène… | Choisir une scène de la pièce |
+| Relire la pièce entière | Vue continue de toutes les scènes |
+| Renommer un personnage… | Dans toute la pièce |
 | Afficher les statistiques | Ouvrir le panneau latéral des répliques |
 | Découper en actes/scènes | Éclater la pièce en dossiers et fichiers |
 | Exporter en ODT… | Générer un fichier `.odt` |
@@ -110,7 +155,7 @@ Commande **« Exporter en ODT… »** : génère `NomDeLaPiece.odt` ouvrable ave
 
 ## Installation
 
-Pré-requis : Obsidian ≥ 1.4.0, **version desktop** (le plugin ne fonctionne pas sur mobile).
+Pré-requis : Obsidian ≥ 1.4.4, **version desktop** (le plugin ne fonctionne pas sur mobile).
 
 ### Avec BRAT (recommandé, mises à jour automatiques)
 
@@ -219,6 +264,13 @@ Les releases sont produites par GitHub Actions (`.github/workflows/release.yml`)
 
 | Paramètre | Description |
 |-----------|-------------|
+| Mise en forme dans l'éditeur | Noms, vers et didascalies mis en forme pendant la frappe |
+| Une couleur par personnage | Même couleur pour un personnage, dans l'éditeur comme en lecture |
+| Vérifications | Noms suspects, absents de la distribution, répliques mal formées |
+| Guillemets français à la frappe | `"` devient « ou » dans une pièce |
+| Détection automatique des personnages | Propose les personnages de toutes les scènes de la pièce |
+| Personnages fixes | Liste proposée dans toutes les pièces (préférer `personnages:` pour une seule pièce) |
+| Barre d'état | Scène en cours, répliques, durée estimée |
+| Débit de parole | Mots par minute pour estimer les durées |
 | Auteur | Nom inséré dans les métadonnées ODT |
-| Détection auto | Détecter les personnages dans le fichier actif |
-| Personnages fixes | Liste statique toujours disponible en autocomplétion |
+| Typographie française par défaut | État initial de l'option d'export |
