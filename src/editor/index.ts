@@ -3,6 +3,7 @@ import { ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import type TheatreWriterPlugin from '../main';
 import { theatreDecorations } from './decorations';
 import { theatreKeymap } from './keymap';
+import { frenchQuotes } from './quotes';
 
 function editorActivity(plugin: TheatreWriterPlugin): Extension {
   return ViewPlugin.define(() => ({
@@ -16,5 +17,6 @@ export function buildEditorExtensions(plugin: TheatreWriterPlugin): Extension[] 
   const s = plugin.settings;
   const extensions: Extension[] = [theatreKeymap(plugin), editorActivity(plugin)];
   if (s.editorFormatting) extensions.push(theatreDecorations(plugin));
+  if (s.frenchQuotes)     extensions.push(frenchQuotes(plugin));
   return extensions;
 }

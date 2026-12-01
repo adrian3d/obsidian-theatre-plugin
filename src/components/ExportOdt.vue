@@ -8,6 +8,7 @@ const props = defineProps<{
   initialFilename: string;
   initialDir: string;
   hasCast: boolean;
+  initialTypography: boolean;
   onBrowse: (dir: string, name: string) => Promise<{ dir: string; filename?: string } | null>;
   onConfirm: (absolutePath: string, options: ExportOptions) => void;
   onCancel: () => void;
@@ -18,6 +19,7 @@ const absDir               = ref(props.initialDir);
 const includeCharacterList = ref(props.hasCast);
 const characterListOrder   = ref<ExportOptions['characterListOrder']>(props.hasCast ? 'cast' : 'appearance');
 const includeSceneCast     = ref(false);
+const frenchTypography     = ref(props.initialTypography);
 
 const filenameEl = ref<HTMLInputElement | null>(null);
 
@@ -43,6 +45,7 @@ function go(): void {
     includeCharacterList: includeCharacterList.value,
     characterListOrder:   characterListOrder.value,
     includeSceneCast:     includeSceneCast.value,
+    frenchTypography:     frenchTypography.value,
   });
 }
 
@@ -111,6 +114,10 @@ onMounted(async () => {
       Personnages présents au début de chaque scène
     </label>
 
+    <label class="theatre-option-label">
+      <input type="checkbox" v-model="frenchTypography" />
+      Typographie française (« », espaces insécables, …, apostrophes courbes)
+    </label>
   </div>
 
   <div class="theatre-btn-row">

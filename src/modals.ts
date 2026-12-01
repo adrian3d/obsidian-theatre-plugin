@@ -155,6 +155,7 @@ export class ExportOdtModal extends Modal {
   constructor(
     app: App,
     private ctx: ExportContext,
+    private initialTypography: boolean,
     private onConfirm: (absolutePath: string, options: ExportOptions) => void,
   ) {
     super(app);
@@ -185,6 +186,7 @@ export class ExportOdtModal extends Modal {
       initialFilename:   this.ctx.defaultFilename,
       initialDir:        this.absDir,
       hasCast:           this.ctx.cast.length > 0,
+      initialTypography: this.initialTypography,
       onBrowse:          this.browse,
       onConfirm: (absolutePath: string, options: ExportOptions) => {
         this.onConfirm(absolutePath, options);

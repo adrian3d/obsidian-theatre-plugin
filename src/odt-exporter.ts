@@ -16,6 +16,7 @@ import { parseDocument, countCharacterLines } from './parser';
 import { createZip } from './zip-writer';
 import { assemblePlay, playTitle, resolvePlay } from './assembler';
 import { nameKey, parseCast, type CastMember } from './cast';
+import { frenchTypography } from './typography';
 
 // Retire les caractères interdits dans un nom de fichier
 function sanitizeFilename(name: string): string {
@@ -36,6 +37,7 @@ export interface ExportOptions {
   includeCharacterList:  boolean;
   characterListOrder:    'cast' | 'appearance' | 'lines';
   includeSceneCast:      boolean;                // personnages présents au début de chaque scène
+  frenchTypography:      boolean;
 }
 
 /**
@@ -81,7 +83,7 @@ export async function writeOdt(
   outputAbsPath: string,
   author:  string,
   options: ExportOptions = {
-    includeCharacterList: false, characterListOrder: 'appearance', includeSceneCast: false,
+    includeCharacterList: false, characterListOrder: 'appearance', includeSceneCast: false, frenchTypography: false,
   },
 ): Promise<void> {
   const finalPath = outputAbsPath.replace(/\.odt$/i, '') + '.odt';
@@ -378,7 +380,8 @@ function characterList(
 
 function markdownToOdtBody(raw: string, cast: CastMember[], options: ExportOptions): string {
   const blocks = parseDocument(raw);
-  const plain  = (s: string) => x(s);
+  const typo   = options.frenchTypography ? frenchTypography : (s: string) => s;
+  const plain  = (s: string) => x(typo(s));
   const rich   = (s: string) => inlineMarkdown(plain(s));
 
   const descriptions = new Map(cast.filter(m => m.description).map(m => [nameKey(m.name), m.description]));

@@ -24,6 +24,7 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: ['Entrée'],          label: 'En fin de réplique ou de didascalie → réplique suivante' },
       { keys: ['Entrée'],          label: 'Sur un « ** » laissé vide → sortir des répliques' },
       { keys: ['Shift', 'Entrée'], label: 'En fin de réplique → ligne suivante de la même réplique (vers)' },
+      { keys: ['"'],               label: 'Guillemets français « » (si activé dans les réglages)' },
     ],
   },
   {

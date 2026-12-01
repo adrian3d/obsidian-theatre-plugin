@@ -198,7 +198,7 @@ export default class TheatreWriterPlugin extends Plugin {
         if (!file || file.extension !== 'md') return false;
         if (!checking) {
           prepareExport(this.app, file).then(ctx => {
-            new ExportOdtModal(this.app, ctx, (absolutePath, options) => {
+            new ExportOdtModal(this.app, ctx, this.settings.exportTypography, (absolutePath, options) => {
               writeOdt(this.app, ctx, absolutePath, this.settings.authorName, options).catch(err => {
                 console.error('[Théâtre Writer] Erreur export ODT:', err);
               });
@@ -391,7 +391,7 @@ class TheatreSettingTab extends PluginSettingTab {
   private toggle(
     name: string,
     desc: string,
-    key: 'editorFormatting' | 'characterColors' | 'statusBar',
+    key: 'editorFormatting' | 'characterColors' | 'frenchQuotes' | 'exportTypography' | 'statusBar',
     after: () => void = () => this.plugin.refreshEditorExtensions(),
   ): void {
     new Setting(this.containerEl)
@@ -417,6 +417,9 @@ class TheatreSettingTab extends PluginSettingTab {
     this.toggle('Une couleur par personnage',
       'Chaque nom de personnage garde la même couleur, dans l’éditeur comme en lecture.',
       'characterColors');
+    this.toggle('Guillemets français à la frappe',
+      'Dans une pièce, " devient « ou » selon le contexte, avec les espaces insécables.',
+      'frenchQuotes');
 
     new Setting(containerEl).setName('Personnages').setHeading();
     new Setting(containerEl)
@@ -468,5 +471,9 @@ class TheatreSettingTab extends PluginSettingTab {
         .setPlaceholder('Votre nom')
         .setValue(this.plugin.settings.authorName)
         .onChange(async v => { this.plugin.settings.authorName = v; await this.plugin.saveSettings(); }));
+
+    this.toggle('Typographie française par défaut',
+      'Coche par défaut l’option de l’export : « », espaces insécables avant ; : ! ?, points de suspension, apostrophes courbes.',
+      'exportTypography', () => undefined);
   }
 }
