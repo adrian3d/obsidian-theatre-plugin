@@ -134,9 +134,10 @@ export function normalizeLayout(saved: Partial<LayoutOptions> | null | undefined
   return { ...DEFAULT_LAYOUT, ...(saved ?? {}) };
 }
 
-export function presetOf(o: LayoutOptions, presets: LayoutPreset[] = LAYOUT_PRESETS): LayoutPreset | undefined {
+/** Modèle qui correspond aux réglages ; avec `sceneCast`, le choix des personnages présents doit correspondre aussi. */
+export function presetOf(o: LayoutOptions, presets: LayoutPreset[] = LAYOUT_PRESETS, sceneCast?: boolean): LayoutPreset | undefined {
   const keys = Object.keys(DEFAULT_LAYOUT) as (keyof LayoutOptions)[];
-  return presets.find(p => keys.every(k => p.options[k] === o[k]));
+  return presets.find(p => keys.every(k => p.options[k] === o[k]) && (sceneCast === undefined || p.sceneCast === sceneCast));
 }
 
 const PAGE_LABEL: Record<PageSize, string> = { A4: 'A4', A5: 'A5', Letter: 'Lettre US' };

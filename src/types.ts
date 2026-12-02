@@ -30,6 +30,7 @@ export interface TheatreSettings {
   exportTypography: boolean;
   exportLayout: Partial<LayoutOptions> | null;
   savedLayouts: SavedLayout[];
+  exportSceneCast: boolean | null;
   statusBar: boolean;
   wordsPerMinute: number;
   dailyWordGoal: number;
@@ -47,6 +48,7 @@ export const DEFAULT_SETTINGS: TheatreSettings = {
   exportTypography: true,
   exportLayout: null,
   savedLayouts: [],
+  exportSceneCast: null,
   statusBar: true,
   wordsPerMinute: 130,
   dailyWordGoal: 0,

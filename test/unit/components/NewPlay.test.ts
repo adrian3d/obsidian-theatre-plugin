@@ -104,14 +104,13 @@ describe('NewPlay', () => {
     expect(document.activeElement).toBe(titleInput(wrapper).element);
   });
 
-  it('garde le titre en rouge une fois corrigé, jusqu\'à la création', async () => {
+  it('efface le rouge du titre dès qu\'un titre est saisi', async () => {
     const { wrapper } = mountDialog();
     await create(wrapper).trigger('click');
 
     await titleInput(wrapper).setValue('Les silences');
 
-    // NOTE: comportement actuel discutable : l'erreur n'est jamais effacée, le champ reste rouge alors que le titre est valable.
-    expect(titleInput(wrapper).classes()).toContain('theatre-input-invalid');
+    expect(titleInput(wrapper).classes()).not.toContain('theatre-input-invalid');
   });
 
   it('n\'affiche pas le titre en rouge avant une tentative de création', () => {

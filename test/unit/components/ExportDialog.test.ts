@@ -15,6 +15,7 @@ interface Overrides {
   initialTypography?: boolean;
   initialLayout?: LayoutOptions;
   initialSaved?: SavedLayout[];
+  initialSceneCast?: boolean | null;
   browseResult?: BrowseResult;
 }
 
@@ -32,6 +33,7 @@ function mountDialog(o: Overrides = {}) {
       initialTypography: o.initialTypography ?? true,
       initialLayout:     { ...(o.initialLayout ?? DEFAULT_LAYOUT) },
       initialSaved:      o.initialSaved ?? [],
+      initialSceneCast:  o.initialSceneCast ?? null,
       onSaveLayouts,
       onBrowse,
       onConfirm,
@@ -230,14 +232,28 @@ describe('ExportDialog', () => {
       expect(lastOptions(onConfirm).includeSceneCast).toBe(true);
     });
 
-    it('cocher les personnages présents ne rend pas la mise en page personnalisée', async () => {
-      const { wrapper } = mountDialog();
+    it('cocher les personnages présents sur le manuscrit en fait une variante personnalisée, que l’on peut enregistrer', async () => {
+      const { wrapper, onSaveLayouts } = mountDialog();
 
       await checkbox(wrapper, 'Personnages présents au début de chaque scène').setValue(true);
+      expect(selectedCards(wrapper)).toEqual([]);
 
-      // NOTE: comportement actuel discutable : la carte Manuscrit reste sélectionnée alors que sa case des personnages présents diffère, et l'on ne peut pas enregistrer cette variante comme modèle.
-      expect(selectedCards(wrapper)).toEqual(['Manuscrit de travail']);
-      expect(saveArea(wrapper).exists()).toBe(false);
+      await modelName(wrapper).setValue('Manuscrit et présences');
+      await saveButton(wrapper).trigger('click');
+
+      expect(onSaveLayouts.mock.calls[0][0]).toEqual([{ name: 'Manuscrit et présences', sceneCast: true, options: DEFAULT_LAYOUT }]);
+      expect(selectedCards(wrapper)).toEqual(['Manuscrit et présences']);
+    });
+
+    it('reprend le choix des personnages présents du dernier export', () => {
+      const custom = mountDialog({ initialSceneCast: true }).wrapper;
+      const edition = mountDialog({ initialLayout: preset('edition').options, initialSceneCast: true }).wrapper;
+      const defaults = mountDialog({ initialLayout: preset('edition').options }).wrapper;
+
+      expect((checkbox(custom, 'Personnages présents au début de chaque scène').element as HTMLInputElement).checked).toBe(true);
+      expect(selectedCards(custom)).toEqual([]);
+      expect(selectedCards(edition)).toEqual(['Édition']);
+      expect((checkbox(defaults, 'Personnages présents au début de chaque scène').element as HTMLInputElement).checked).toBe(true);
     });
   });
 
@@ -363,7 +379,7 @@ describe('ExportDialog', () => {
       expect([options.marginTop, options.marginBottom]).toEqual([30, 25]);
     });
 
-    it('après l\'enregistrement d\'un réglage invalide, la carte du modèle n\'est pas sélectionnée', async () => {
+    it('après l\'enregistrement d\'un réglage invalide, le formulaire reprend la valeur corrigée et la carte est sélectionnée', async () => {
       const { wrapper } = mountDialog();
       await control(wrapper, 'Taille (pt)').setValue('13');
       await quad(wrapper, 'Marges (mm)', 'haut').setValue('');
@@ -371,9 +387,9 @@ describe('ExportDialog', () => {
       await modelName(wrapper).setValue('Trou');
       await saveButton(wrapper).trigger('click');
 
-      // NOTE: comportement actuel discutable : le modèle est enregistré nettoyé (marge 30) mais le formulaire garde la marge vide, si bien que la nouvelle carte n'est pas sélectionnée et que le bouton propose aussitôt de la remplacer.
-      expect(selectedCards(wrapper)).toEqual([]);
-      expect(saveButton(wrapper).text()).toBe('Remplacer le modèle');
+      expect((quad(wrapper, 'Marges (mm)', 'haut').element as HTMLInputElement).value).toBe('30');
+      expect(selectedCards(wrapper)).toEqual(['Trou']);
+      expect(saveArea(wrapper).exists()).toBe(false);
     });
   });
 

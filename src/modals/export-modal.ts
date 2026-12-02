@@ -16,6 +16,7 @@ export interface ExportSetup {
   format:       ExportFormat;
   typography:   boolean;
   layout:       LayoutOptions;
+  sceneCast:    boolean | null;
   savedLayouts: SavedLayout[];
   saveLayouts:  (saved: SavedLayout[]) => void;
   confirm:      (absolutePath: string, options: ExportOptions) => void;
@@ -41,7 +42,7 @@ export class ExportModal extends VueModal {
   protected component() { return ExportDialog; }
 
   protected props() {
-    const { ctx, format, typography, layout, savedLayouts, saveLayouts } = this.setup;
+    const { ctx, format, typography, layout, sceneCast, savedLayouts, saveLayouts } = this.setup;
     return {
       format,
       initialFilename:   ctx.defaultFilename,
@@ -50,6 +51,7 @@ export class ExportModal extends VueModal {
       initialTypography: typography,
       initialLayout:     layout,
       initialSaved:      savedLayouts,
+      initialSceneCast:  sceneCast,
       onSaveLayouts:     saveLayouts,
       onBrowse:          (dir: string, name: string) => this.browse(dir, name),
       onConfirm:         (absolutePath: string, options: ExportOptions) => {

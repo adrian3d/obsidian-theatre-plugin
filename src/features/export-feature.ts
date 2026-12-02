@@ -43,13 +43,15 @@ async function openExport(app: App, host: TheatreHost, file: TFile, format: Expo
       format,
       typography:   host.settings.exportTypography,
       layout:       normalizeLayout(host.settings.exportLayout),
+      sceneCast:    host.settings.exportSceneCast,
       savedLayouts: host.settings.savedLayouts,
       saveLayouts:  (saved: SavedLayout[]) => {
         host.settings.savedLayouts = saved;
         void host.saveSettings();
       },
       confirm: (absolutePath, options) => {
-        host.settings.exportLayout = options.layout;
+        host.settings.exportLayout    = options.layout;
+        host.settings.exportSceneCast = options.includeSceneCast;
         void host.saveSettings();
         write(ctx, absolutePath, options).catch(err => {
           console.error(`[Théâtre Writer] Erreur export ${format.toUpperCase()}:`, err);

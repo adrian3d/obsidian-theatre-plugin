@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue';
+import { computed, shallowRef } from 'vue';
 import type { NewPlaySpec } from '../new-play';
 import { useAutofocus } from '../composables/useAutofocus';
 
@@ -11,14 +11,15 @@ const author  = shallowRef(initialAuthor);
 const castRaw = shallowRef('');
 const acts    = shallowRef(1);
 const scenes  = shallowRef(1);
-const invalid = shallowRef(false);
+const attempted = shallowRef(false);
+const invalid   = computed(() => attempted.value && !title.value.trim());
 
 const titleInput = useAutofocus('titleInput');
 
 function confirm(): void {
   const t = title.value.trim();
   if (!t) {
-    invalid.value = true;
+    attempted.value = true;
     titleInput.value?.focus();
     return;
   }

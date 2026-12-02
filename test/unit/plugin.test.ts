@@ -107,5 +107,6 @@ describe('TheatreWriterPlugin', () => {
     expect(plugin.settings.wordsPerMinute).toBe(150);
     expect(plugin.settings.lint).toBe(true);
     expect(plugin.settings.savedLayouts).toEqual([]);
+    expect(plugin.settings.exportSceneCast).toBeNull();
   });
 });
