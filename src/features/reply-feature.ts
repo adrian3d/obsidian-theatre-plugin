@@ -1,0 +1,120 @@
+import { MarkdownView, Notice, TFile, type Editor, type Menu } from 'obsidian';
+import { findSuspiciousNames } from '../cast';
+import { CharacterPickerModal, openCharacterSheet } from '../character-sheets';
+import { CharacterSuggest } from '../character-suggest';
+import { insertStageDirection } from '../editor-commands';
+import { InsertCharacterModal } from '../modals/insert-character-modal';
+import { RenameCharacterModal } from '../modals/rename-character-modal';
+import { CHARACTER_RE } from '../parser';
+import { renameCharacterInPlay } from '../play-ops';
+import { formatReadingView } from '../reading-view';
+import { StageSuggest } from '../stage-suggest';
+import type { Feature, FeatureContext } from './feature';
+
+/** Répliques, didascalies et personnages : insertion, autocomplétion, renommage, fiches, mode lecture. */
+export const replyFeature: Feature = ctx => {
+  const { plugin, app, host } = ctx;
+
+  plugin.registerMarkdownPostProcessor((el, info) => {
+    const source = app.vault.getAbstractFileByPath(info.sourcePath);
+    formatReadingView(el, {
+      colors:    host.settings.characterColors,
+      openSheet: source instanceof TFile ? name => void openCharacterSheet(app, source, name) : null,
+    });
+  });
+  plugin.registerEditorSuggest(new CharacterSuggest(app, host));
+  plugin.registerEditorSuggest(new StageSuggest(app, host));
+
+  plugin.addCommand({
+    id: 'insert-character-line',
+    name: 'Insérer une réplique',
+    hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'r' }],
+    editorCallback: (editor: Editor, view) => void openInsertCharacter(ctx, editor, view.file),
+  });
+
+  plugin.addCommand({
+    id: 'insert-stage-direction',
+    name: 'Insérer une didascalie',
+    hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'd' }],
+    editorCallback: (editor: Editor) => insertStageDirection(editor),
+  });
+
+  plugin.addCommand({
+    id: 'rename-character',
+    name: 'Renommer un personnage…',
+    checkCallback: (checking: boolean) => {
+      const view = app.workspace.getActiveViewOfType(MarkdownView);
+      if (!view?.file) return false;
+      if (!checking) void openRenameCharacter(ctx, view.file, view.editor.getValue(), null);
+      return true;
+    },
+  });
+
+  plugin.addCommand({
+    id: 'character-sheet',
+    name: 'Fiche du personnage…',
+    checkCallback: (checking: boolean) => {
+      const view = app.workspace.getActiveViewOfType(MarkdownView);
+      if (!view?.file) return false;
+      if (!checking) void openSheetFromView(ctx, view, view.file);
+      return true;
+    },
+  });
+
+  plugin.registerEvent(app.workspace.on('editor-menu', (menu: Menu, editor: Editor, info) => {
+    const file = info.file;
+    const m    = editor.getLine(editor.getCursor().line).trim().match(CHARACTER_RE);
+    if (!file || !m) return;
+    const name = m[1].trim();
+    menu.addItem(item => item
+      .setTitle(`Fiche de ${name}`)
+      .setIcon('user')
+      .onClick(() => void openCharacterSheet(app, file, name)));
+    menu.addItem(item => item
+      .setTitle(`Renommer le personnage ${name}…`)
+      .setIcon('pencil')
+      .onClick(() => void openRenameCharacter(ctx, file, editor.getValue(), name)));
+  }));
+};
+
+async function openInsertCharacter({ app, host }: FeatureContext, editor: Editor, file: TFile | null): Promise<void> {
+  const choices = file ? await host.characters.choices(file, editor.getValue(), editor.getCursor().line) : [];
+  new InsertCharacterModal(app, editor, choices).open();
+}
+
+/** Personnages de la pièce, du plus bavard au plus discret, puis ceux de la distribution qui ne parlent pas. */
+async function playCharacters({ host }: FeatureContext, file: TFile, content: string) {
+  const cast       = await host.characters.playCast(file, content);
+  const characters = [...cast.counts].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
+  for (const m of cast.cast) {
+    if (!cast.counts.has(m.name)) characters.push({ name: m.name, count: 0 });
+  }
+  return { cast, characters };
+}
+
+async function openRenameCharacter(ctx: FeatureContext, file: TFile, content: string, from: string | null): Promise<void> {
+  const { app, host } = ctx;
+  const { cast, characters } = await playCharacters(ctx, file, content);
+  if (characters.length === 0) {
+    new Notice('Aucun personnage dans cette pièce.');
+    return;
+  }
+  const suggestion = from ? findSuspiciousNames(cast.counts, cast.cast).get(from)?.suggestion : undefined;
+
+  new RenameCharacterModal(app, characters, from ?? '', suggestion ?? '', async ({ from: oldName, to, alsoInText }) => {
+    const summary = await renameCharacterInPlay(app, host.settings, file, oldName, to, alsoInText);
+    await host.saveSettings();
+    new Notice(`${oldName} → ${to} : ${summary.labels} réplique(s) et ${summary.mentions} mention(s) `
+      + `dans ${summary.files} fichier(s).`);
+  }).open();
+}
+
+/** Personnage de la réplique sous le curseur, sinon choix dans la pièce. */
+async function openSheetFromView({ app, host }: FeatureContext, view: MarkdownView, file: TFile): Promise<void> {
+  if (view.getMode() === 'source') {
+    const m = view.editor.getLine(view.editor.getCursor().line).trim().match(CHARACTER_RE);
+    if (m) return openCharacterSheet(app, file, m[1].trim());
+  }
+  const names = (await host.characters.playCast(file, view.editor.getValue())).names;
+  new CharacterPickerModal(app, names, name => void openCharacterSheet(app, file, name)).open();
+}

@@ -1,0 +1,74 @@
+import type { App, TFolder } from 'obsidian';
+import type { ExportContext } from '../export-context';
+import type { ExportFormat } from '../exporters';
+import type { LayoutOptions, SavedLayout } from '../layout';
+import type { ExportOptions } from '../script';
+import { showNativeSaveDialog } from '../ui/save-dialog';
+import { VueModal } from '../ui/vue-modal';
+import { vaultBasePath } from '../vault-path';
+import { VaultFolderModal } from './vault-folder-modal';
+import ExportDialog from '../components/ExportDialog.vue';
+
+const nodePath = require('path') as typeof import('path');
+
+export interface ExportSetup {
+  ctx:          ExportContext;
+  format:       ExportFormat;
+  typography:   boolean;
+  layout:       LayoutOptions;
+  savedLayouts: SavedLayout[];
+  saveLayouts:  (saved: SavedLayout[]) => void;
+  confirm:      (absolutePath: string, options: ExportOptions) => void;
+}
+
+interface BrowseResult { dir: string; filename?: string }
+
+export class ExportModal extends VueModal {
+  private absDir: string;
+
+  constructor(app: App, private setup: ExportSetup) {
+    super(app);
+    const base = vaultBasePath(app);
+    const out  = setup.ctx.outputDir;
+    this.absDir = base && out ? nodePath.join(base, out) : base || out || '';
+  }
+
+  onOpen(): void {
+    this.modalEl.addClass('theatre-export-modal');
+    super.onOpen();
+  }
+
+  protected component() { return ExportDialog; }
+
+  protected props() {
+    const { ctx, format, typography, layout, savedLayouts, saveLayouts } = this.setup;
+    return {
+      format,
+      initialFilename:   ctx.defaultFilename,
+      initialDir:        this.absDir,
+      hasCast:           ctx.cast.length > 0,
+      initialTypography: typography,
+      initialLayout:     layout,
+      initialSaved:      savedLayouts,
+      onSaveLayouts:     saveLayouts,
+      onBrowse:          (dir: string, name: string) => this.browse(dir, name),
+      onConfirm:         (absolutePath: string, options: ExportOptions) => {
+        this.setup.confirm(absolutePath, options);
+        this.close();
+      },
+      onCancel:          () => this.close(),
+    };
+  }
+
+  /** Dialogue natif « Enregistrer sous », sinon choix d'un dossier du coffre. */
+  private async browse(dir: string, name: string): Promise<BrowseResult | null> {
+    const { ctx, format } = this.setup;
+    const chosen = await showNativeSaveDialog(
+      nodePath.join(dir || this.absDir, `${name || ctx.defaultFilename}.${format}`), format);
+    if (chosen) return { dir: nodePath.dirname(chosen), filename: nodePath.basename(chosen, `.${format}`) };
+    return new Promise(resolve => new VaultFolderModal(this.app, (folder: TFolder) => {
+      const base = vaultBasePath(this.app);
+      resolve({ dir: base ? nodePath.join(base, folder.path) : folder.path });
+    }).open());
+  }
+}

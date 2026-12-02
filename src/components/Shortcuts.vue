@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-const props = defineProps<{
-  mod: string;
-  onClose: () => void;
-}>();
+const props = defineProps<{ mod: string }>();
+const emit = defineEmits<{ close: [] }>();
 
 interface ShortcutEntry { keys: string[]; label: string; }
 interface ShortcutSection { title: string; entries: ShortcutEntry[]; }
@@ -72,5 +70,5 @@ const sections = computed<ShortcutSection[]>(() => [
     </table>
   </template>
 
-  <button class="theatre-confirm-btn" style="margin-top:1.2em;float:right" @click="onClose">Fermer</button>
+  <button class="theatre-confirm-btn theatre-shortcuts-close" @click="emit('close')">Fermer</button>
 </template>

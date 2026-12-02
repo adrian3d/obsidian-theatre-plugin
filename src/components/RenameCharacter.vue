@@ -1,35 +1,41 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { computed, shallowRef } from 'vue';
+import { useAutofocus } from '../composables/useAutofocus';
 
-const props = defineProps<{
-  characters: { name: string; count: number }[];
+export interface CharacterRename {
+  from:       string;
+  to:         string;
+  alsoInText: boolean;
+}
+
+const { characters, initialFrom, initialTo } = defineProps<{
+  characters:  { name: string; count: number }[];
   initialFrom: string;
-  initialTo: string;
-  onConfirm: (from: string, to: string, alsoInText: boolean) => void | Promise<void>;
-  onCancel: () => void;
+  initialTo:   string;
 }>();
+const emit = defineEmits<{ confirm: [rename: CharacterRename]; cancel: [] }>();
 
-const from       = ref(props.initialFrom || props.characters[0]?.name || '');
-const to         = ref(props.initialTo);
-const alsoInText = ref(true);
-const busy       = ref(false);
-const toEl       = ref<HTMLInputElement | null>(null);
+const from       = shallowRef(initialFrom || characters[0]?.name || '');
+const to         = shallowRef(initialTo);
+const alsoInText = shallowRef(true);
+const submitted  = shallowRef(false);
+
+useAutofocus('toInput', { select: true });
 
 const target  = computed(() => to.value.trim());
 const valid   = computed(() => from.value !== '' && target.value !== '' && target.value !== from.value);
-const merging = computed(() => valid.value && props.characters.some(c => c.name === target.value));
+const merging = computed(() => valid.value && characters.some(c => c.name === target.value));
 
-async function go(): Promise<void> {
-  if (!valid.value || busy.value) return;
-  busy.value = true;
-  try {
-    await props.onConfirm(from.value, target.value, alsoInText.value);
-  } finally {
-    busy.value = false;
-  }
+function plural(count: number): string {
+  return `${count} réplique${count > 1 ? 's' : ''}`;
 }
 
-onMounted(() => setTimeout(() => { toEl.value?.focus(); toEl.value?.select(); }, 50));
+// La coquille ferme la modale une fois le renommage fait : un second envoi renommerait deux fois.
+function confirm(): void {
+  if (!valid.value || submitted.value) return;
+  submitted.value = true;
+  emit('confirm', { from: from.value, to: target.value, alsoInText: alsoInText.value });
+}
 </script>
 
 <template>
@@ -42,7 +48,7 @@ onMounted(() => setTimeout(() => { toEl.value?.focus(); toEl.value?.select(); },
       :key="c.name"
       class="theatre-character-btn"
       :class="{ 'theatre-char-selected': from === c.name }"
-      :title="`${c.count} réplique${c.count > 1 ? 's' : ''}`"
+      :title="plural(c.count)"
       @click="from = c.name"
     >{{ c.name }}</button>
   </div>
@@ -50,11 +56,11 @@ onMounted(() => setTimeout(() => { toEl.value?.focus(); toEl.value?.select(); },
   <p class="theatre-modal-label">Nouveau nom</p>
   <div class="theatre-input-row">
     <input
-      ref="toEl"
+      ref="toInput"
       type="text"
       class="theatre-character-input theatre-input-plain"
       v-model="to"
-      @keydown.enter="go"
+      @keydown.enter="confirm"
     />
   </div>
 
@@ -68,7 +74,7 @@ onMounted(() => setTimeout(() => { toEl.value?.focus(); toEl.value?.select(); },
   </label>
 
   <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn" @click="onCancel">Annuler</button>
-    <button class="theatre-confirm-btn" :disabled="!valid || busy" @click="go">Renommer →</button>
+    <button class="theatre-cancel-btn" @click="emit('cancel')">Annuler</button>
+    <button class="theatre-confirm-btn" :disabled="!valid || submitted" @click="confirm">Renommer →</button>
   </div>
 </template>

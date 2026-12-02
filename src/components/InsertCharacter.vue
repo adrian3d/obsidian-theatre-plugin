@@ -1,26 +1,23 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { shallowRef } from 'vue';
 import type { CharacterChoice } from '../characters';
+import { useAutofocus } from '../composables/useAutofocus';
 
-const props = defineProps<{
-  characters: CharacterChoice[];
-  onSelect: (name: string) => void;
-}>();
+defineProps<{ characters: CharacterChoice[] }>();
+const emit = defineEmits<{ select: [name: string] }>();
 
-const input    = ref('');
-const inputEl  = ref<HTMLInputElement | null>(null);
+const typed = shallowRef('');
+useAutofocus('nameInput');
 
-function go(): void {
-  const name = input.value.trim().toLocaleUpperCase('fr-FR');
-  if (name) props.onSelect(name);
+function selectTyped(): void {
+  const name = typed.value.trim().toLocaleUpperCase('fr-FR');
+  if (name) emit('select', name);
 }
 
 function hint(c: CharacterChoice): string | undefined {
   if (!c.predicted) return c.description;
   return c.description ? `Suivant probable — ${c.description}` : 'Suivant probable';
 }
-
-onMounted(() => setTimeout(() => inputEl.value?.focus(), 50));
 </script>
 
 <template>
@@ -35,7 +32,7 @@ onMounted(() => setTimeout(() => inputEl.value?.focus(), 50));
         class="theatre-character-btn"
         :class="{ 'theatre-char-predicted': c.predicted }"
         :title="hint(c)"
-        @click="onSelect(c.name)"
+        @click="emit('select', c.name)"
       >{{ c.name }}</button>
     </div>
   </template>
@@ -43,13 +40,13 @@ onMounted(() => setTimeout(() => inputEl.value?.focus(), 50));
   <p class="theatre-modal-label">Nouveau personnage :</p>
   <div class="theatre-input-row">
     <input
-      ref="inputEl"
+      ref="nameInput"
       type="text"
       placeholder="NOM DU PERSONNAGE"
       class="theatre-character-input"
-      v-model="input"
-      @keydown.enter="go"
+      v-model="typed"
+      @keydown.enter="selectTyped"
     />
-    <button class="theatre-confirm-btn" @click="go">Insérer →</button>
+    <button class="theatre-confirm-btn" @click="selectTyped">Insérer →</button>
   </div>
 </template>

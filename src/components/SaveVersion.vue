@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { shallowRef } from 'vue';
+import { useAutofocus } from '../composables/useAutofocus';
 
-const props = defineProps<{
-  initialLabel: string;
-  onConfirm: (label: string) => void | Promise<void>;
-  onCancel: () => void;
-}>();
+const { initialLabel } = defineProps<{ initialLabel: string }>();
+const emit = defineEmits<{ confirm: [label: string]; cancel: [] }>();
 
-const label   = ref(props.initialLabel);
-const labelEl = ref<HTMLInputElement | null>(null);
+const label = shallowRef(initialLabel);
+useAutofocus('labelInput', { select: true });
 
-async function go(): Promise<void> {
+function confirm(): void {
   const l = label.value.trim();
-  if (l) await props.onConfirm(l);
+  if (l) emit('confirm', l);
 }
-
-onMounted(() => setTimeout(() => { labelEl.value?.focus(); labelEl.value?.select(); }, 50));
 </script>
 
 <template>
@@ -24,16 +20,15 @@ onMounted(() => setTimeout(() => { labelEl.value?.focus(); labelEl.value?.select
 
   <p class="theatre-modal-label">Nom de la version</p>
   <input
-    ref="labelEl"
+    ref="labelInput"
     type="text"
-    class="theatre-character-input theatre-input-plain"
-    style="width:100%;box-sizing:border-box"
+    class="theatre-character-input theatre-input-plain theatre-input-full"
     v-model="label"
-    @keydown.enter="go"
+    @keydown.enter="confirm"
   />
 
   <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn"  @click="onCancel">Annuler</button>
-    <button class="theatre-confirm-btn" @click="go">Enregistrer →</button>
+    <button class="theatre-cancel-btn"  @click="emit('cancel')">Annuler</button>
+    <button class="theatre-confirm-btn" @click="confirm">Enregistrer →</button>
   </div>
 </template>

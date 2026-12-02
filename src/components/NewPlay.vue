@@ -1,31 +1,35 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { shallowRef } from 'vue';
+import type { NewPlaySpec } from '../new-play';
+import { useAutofocus } from '../composables/useAutofocus';
 
-const props = defineProps<{
-  initialAuthor: string;
-  onConfirm: (title: string, author: string, cast: string[], nbActs: number, nbScenes: number) => void | Promise<void>;
-  onCancel: () => void;
-}>();
+const { initialAuthor } = defineProps<{ initialAuthor: string }>();
+const emit = defineEmits<{ confirm: [spec: NewPlaySpec]; cancel: [] }>();
 
-const title    = ref('');
-const author   = ref(props.initialAuthor);
-const castRaw  = ref('');
-const nbActs   = ref(1);
-const nbScenes = ref(1);
-const invalid  = ref(false);
+const title   = shallowRef('');
+const author  = shallowRef(initialAuthor);
+const castRaw = shallowRef('');
+const acts    = shallowRef(1);
+const scenes  = shallowRef(1);
+const invalid = shallowRef(false);
 
-const titleEl = ref<HTMLInputElement | null>(null);
+const titleInput = useAutofocus('titleInput');
 
-async function go(): Promise<void> {
+function confirm(): void {
   const t = title.value.trim();
-  if (!t) { invalid.value = true; titleEl.value?.focus(); return; }
-  const cast = castRaw.value.split('\n').map(s => s.trim()).filter(Boolean);
-  await props.onConfirm(t, author.value.trim(), cast,
-    Math.max(0, Number(nbActs.value) || 0),
-    Math.max(1, Number(nbScenes.value) || 1));
+  if (!t) {
+    invalid.value = true;
+    titleInput.value?.focus();
+    return;
+  }
+  emit('confirm', {
+    title:  t,
+    author: author.value.trim(),
+    cast:   castRaw.value.split('\n').map(s => s.trim()).filter(Boolean),
+    acts:   Math.max(0, Number(acts.value) || 0),
+    scenes: Math.max(1, Number(scenes.value) || 1),
+  });
 }
-
-onMounted(() => setTimeout(() => titleEl.value?.focus(), 50));
 </script>
 
 <template>
@@ -33,22 +37,20 @@ onMounted(() => setTimeout(() => titleEl.value?.focus(), 50));
 
   <p class="theatre-modal-label">Titre *</p>
   <input
-    ref="titleEl"
+    ref="titleInput"
     type="text"
     placeholder="Ex : Les silences"
-    class="theatre-character-input theatre-filename-input"
-    style="width:100%;box-sizing:border-box"
-    :style="invalid ? 'border-color:var(--color-red)' : ''"
+    class="theatre-character-input theatre-filename-input theatre-input-full"
+    :class="{ 'theatre-input-invalid': invalid }"
     v-model="title"
-    @keydown.enter="go"
+    @keydown.enter="confirm"
   />
 
   <p class="theatre-modal-label">Auteur</p>
   <input
     type="text"
     placeholder="Votre nom"
-    class="theatre-character-input theatre-filename-input"
-    style="width:100%;box-sizing:border-box"
+    class="theatre-character-input theatre-filename-input theatre-input-full"
     v-model="author"
   />
 
@@ -58,16 +60,16 @@ onMounted(() => setTimeout(() => titleEl.value?.focus(), 50));
   <div class="theatre-init-grid">
     <div>
       <p class="theatre-modal-label">Actes (0 = sans acte)</p>
-      <input type="number" class="theatre-number-input" min="0" max="10" v-model.number="nbActs" />
+      <input type="number" class="theatre-number-input" min="0" max="10" v-model.number="acts" />
     </div>
     <div>
       <p class="theatre-modal-label">Scènes par acte</p>
-      <input type="number" class="theatre-number-input" min="1" max="20" v-model.number="nbScenes" />
+      <input type="number" class="theatre-number-input" min="1" max="20" v-model.number="scenes" />
     </div>
   </div>
 
   <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn"  @click="onCancel">Annuler</button>
-    <button class="theatre-confirm-btn" @click="go">Créer →</button>
+    <button class="theatre-cancel-btn"  @click="emit('cancel')">Annuler</button>
+    <button class="theatre-confirm-btn" @click="confirm">Créer →</button>
   </div>
 </template>

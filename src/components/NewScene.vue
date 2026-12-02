@@ -1,39 +1,39 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
+import { shallowRef, watch } from 'vue';
+import type { NewSceneSpec } from '../new-scene';
+import { useAutofocus } from '../composables/useAutofocus';
 
-const props = defineProps<{
-  folderLabel: string;
-  suggestedName: string;
+const { suggestedName, suggestedNameAfter } = defineProps<{
+  folderLabel:        string;
+  suggestedName:      string;
   /** Renseigné quand la scène active a des scènes après elle dans le même dossier. */
-  afterLabel: string | null;
+  afterLabel:         string | null;
   suggestedNameAfter: string | null;
-  characters: string[];
-  onConfirm: (name: string, stage: string, char: string, insertAfter: boolean) => void | Promise<void>;
-  onCancel: () => void;
+  characters:         string[];
 }>();
+const emit = defineEmits<{ confirm: [spec: NewSceneSpec]; cancel: [] }>();
 
-const name        = ref(props.suggestedName);
-const stage       = ref('');
-const selected    = ref('');               // '' = aucun
-const insertAfter = ref(false);
-const nameEl      = ref<HTMLInputElement | null>(null);
+const name        = shallowRef(suggestedName);
+const stage       = shallowRef('');
+const character   = shallowRef('');
+const insertAfter = shallowRef(false);
 let   nameEdited  = false;
-
-watch(insertAfter, after => {
-  if (!nameEdited) name.value = after && props.suggestedNameAfter ? props.suggestedNameAfter : props.suggestedName;
-});
 
 function markNameEdited(): void {
   nameEdited = true;
 }
 
-async function go(): Promise<void> {
+useAutofocus('nameInput', { select: true });
+
+watch(insertAfter, after => {
+  if (!nameEdited) name.value = after && suggestedNameAfter ? suggestedNameAfter : suggestedName;
+});
+
+function confirm(): void {
   const n = name.value.trim();
   if (!n) return;
-  await props.onConfirm(n, stage.value.trim(), selected.value, insertAfter.value);
+  emit('confirm', { name: n, stage: stage.value.trim(), character: character.value, insertAfter: insertAfter.value });
 }
-
-onMounted(() => setTimeout(() => { nameEl.value?.focus(); nameEl.value?.select(); }, 50));
 </script>
 
 <template>
@@ -48,21 +48,19 @@ onMounted(() => setTimeout(() => { nameEl.value?.focus(); nameEl.value?.select()
 
   <p class="theatre-modal-label">Nom de la scène *</p>
   <input
-    ref="nameEl"
+    ref="nameInput"
     type="text"
-    class="theatre-character-input theatre-filename-input"
-    style="width:100%;box-sizing:border-box"
+    class="theatre-character-input theatre-filename-input theatre-input-full"
     v-model="name"
     @input="markNameEdited"
-    @keydown.enter="go"
+    @keydown.enter="confirm"
   />
 
   <p class="theatre-modal-label">Didascalie d'ouverture</p>
   <input
     type="text"
     placeholder="Ex : Le rideau se lève. La scène est vide."
-    class="theatre-character-input theatre-filename-input"
-    style="width:100%;box-sizing:border-box"
+    class="theatre-character-input theatre-filename-input theatre-input-full"
     v-model="stage"
   />
 
@@ -71,22 +69,22 @@ onMounted(() => setTimeout(() => { nameEl.value?.focus(); nameEl.value?.select()
     <div class="theatre-character-grid">
       <button
         class="theatre-character-btn"
-        :class="{ 'theatre-char-selected': selected === '' }"
+        :class="{ 'theatre-char-selected': character === '' }"
         title="Aucun"
-        @click="selected = ''"
+        @click="character = ''"
       >—</button>
       <button
-        v-for="char in characters"
-        :key="char"
+        v-for="c in characters"
+        :key="c"
         class="theatre-character-btn"
-        :class="{ 'theatre-char-selected': selected === char }"
-        @click="selected = char"
-      >{{ char }}</button>
+        :class="{ 'theatre-char-selected': character === c }"
+        @click="character = c"
+      >{{ c }}</button>
     </div>
   </template>
 
   <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn"  @click="onCancel">Annuler</button>
-    <button class="theatre-confirm-btn" @click="go">Créer →</button>
+    <button class="theatre-cancel-btn"  @click="emit('cancel')">Annuler</button>
+    <button class="theatre-confirm-btn" @click="confirm">Créer →</button>
   </div>
 </template>

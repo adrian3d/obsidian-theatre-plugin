@@ -857,6 +857,19 @@
   margin-top: 8px;
 }
 
+/* ---- Champs des modales ---- */
+
+.theatre-input-full {
+  width: 100%;
+  box-sizing: border-box;
+}
+.theatre-input-invalid { border-color: var(--color-red); }
+
+.theatre-shortcuts-close {
+  margin-top: 1.2em;
+  float: right;
+}
+
 /* ---- Panneau des statistiques ---- */
 
 .theatre-stat-num { text-align: right; }
@@ -864,3 +877,7 @@
 .theatre-stat-pct { color: var(--text-muted); }
 .theatre-stat-bar-col { width: 90px; }
 .theatre-stat-bar-cell { padding-left: 8px; }
+
+/* ---- Réglages ---- */
+
+.theatre-settings-textarea { width: 100%; }

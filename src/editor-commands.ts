@@ -54,3 +54,17 @@ export function insertStageDirection(editor: Editor): void {
   editor.replaceRange('**', cursor);
   editor.setCursor({ line: cursor.line, ch: cursor.ch + 1 });
 }
+
+/** Réplique de `name` sur la ligne vide (ou le « ** » commencé) du curseur, sinon deux lignes plus bas. */
+export function insertReplyLabel(editor: Editor, name: string): void {
+  const { line } = editor.getCursor();
+  const text     = editor.getLine(line);
+  const label    = `**${name} :** `;
+  if (text.trim() === '' || text.trim() === '**') {
+    editor.setLine(line, label);
+    editor.setCursor({ line, ch: label.length });
+    return;
+  }
+  editor.replaceRange(`\n\n${label}`, { line, ch: text.length });
+  editor.setCursor({ line: line + 2, ch: label.length });
+}
