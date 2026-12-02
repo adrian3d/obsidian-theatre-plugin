@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
+import { nameKey } from '../cast';
+import { plural } from '../plural';
 import { useAutofocus } from '../composables/useAutofocus';
+import ModalButtons from './ModalButtons.vue';
 
 export interface CharacterRename {
   from:       string;
@@ -22,13 +25,9 @@ const submitted  = shallowRef(false);
 
 useAutofocus('toInput', { select: true });
 
-const target  = computed(() => to.value.trim());
+const target  = computed(() => to.value.trim() ? nameKey(to.value) : '');
 const valid   = computed(() => from.value !== '' && target.value !== '' && target.value !== from.value);
 const merging = computed(() => valid.value && characters.some(c => c.name === target.value));
-
-function plural(count: number): string {
-  return `${count} réplique${count > 1 ? 's' : ''}`;
-}
 
 // La coquille ferme la modale une fois le renommage fait : un second envoi renommerait deux fois.
 function confirm(): void {
@@ -42,27 +41,25 @@ function confirm(): void {
   <h3>Renommer un personnage</h3>
 
   <p class="theatre-modal-label">Personnage</p>
-  <div class="theatre-character-grid">
+  <div class="theatre-choices">
     <button
       v-for="c in characters"
       :key="c.name"
-      class="theatre-character-btn"
-      :class="{ 'theatre-char-selected': from === c.name }"
-      :title="plural(c.count)"
+      class="theatre-choice theatre-choice-name"
+      :class="{ 'is-selected': from === c.name }"
+      :title="plural(c.count, 'réplique')"
       @click="from = c.name"
     >{{ c.name }}</button>
   </div>
 
   <p class="theatre-modal-label">Nouveau nom</p>
-  <div class="theatre-input-row">
-    <input
-      ref="toInput"
-      type="text"
-      class="theatre-character-input theatre-input-plain"
-      v-model="to"
-      @keydown.enter="confirm"
-    />
-  </div>
+  <input
+    ref="toInput"
+    type="text"
+    class="theatre-input-full theatre-input-name"
+    v-model="to"
+    @keydown.enter="confirm"
+  />
 
   <p v-if="merging" class="theatre-rename-warning">
     {{ target }} existe déjà : les répliques de {{ from }} lui seront attribuées.
@@ -73,8 +70,5 @@ function confirm(): void {
     Remplacer aussi le nom dans le texte (didascalies, répliques ; mot entier, même casse)
   </label>
 
-  <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn" @click="emit('cancel')">Annuler</button>
-    <button class="theatre-confirm-btn" :disabled="!valid || submitted" @click="confirm">Renommer →</button>
-  </div>
+  <ModalButtons label="Renommer" :disabled="!valid || submitted" @confirm="confirm" @cancel="emit('cancel')" />
 </template>

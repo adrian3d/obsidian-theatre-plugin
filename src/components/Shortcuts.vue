@@ -69,7 +69,7 @@ const sections = computed<ShortcutSection[]>(() => [
 </script>
 
 <template>
-  <h3>🎭 Raccourcis Théâtre Writer</h3>
+  <h3>Raccourcis</h3>
 
   <template v-for="section in sections" :key="section.title">
     <h4 class="theatre-shortcuts-section">{{ section.title }}</h4>
@@ -87,5 +87,5 @@ const sections = computed<ShortcutSection[]>(() => [
     </table>
   </template>
 
-  <button class="theatre-confirm-btn theatre-shortcuts-close" @click="emit('close')">Fermer</button>
+  <button class="mod-cta theatre-shortcuts-close" @click="emit('close')">Fermer</button>
 </template>

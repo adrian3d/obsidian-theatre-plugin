@@ -15,14 +15,14 @@ const dir      = defineModel<string>('dir', { required: true });
 const emit     = defineEmits<{ submit: []; cancel: [] }>();
 
 const nodePath      = require('path') as typeof import('path');
-const filenameInput = useAutofocus('filenameInput', { select: true });
+useAutofocus('filenameInput', { select: true });
 
 const fullPath = computed(() => {
   const name = filename.value.trim();
   return name ? nodePath.join(dir.value.trim(), `${name}.${format}`) : dir.value.trim();
 });
 
-function onFilenameKeydown(e: KeyboardEvent): void {
+function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Enter')  emit('submit');
   if (e.key === 'Escape') emit('cancel');
 }
@@ -33,32 +33,31 @@ async function chooseLocation(): Promise<void> {
   dir.value = chosen.dir;
   if (chosen.filename !== undefined) filename.value = chosen.filename;
 }
-
-defineExpose({ focus: () => filenameInput.value?.focus() });
 </script>
 
 <template>
-  <p class="theatre-modal-label">Nom du fichier :</p>
+  <p class="theatre-modal-label">Nom du fichier</p>
   <div class="theatre-input-row">
     <input
       ref="filenameInput"
       type="text"
-      class="theatre-character-input theatre-filename-input"
+      class="theatre-input-path theatre-filename-input"
       v-model="filename"
-      @keydown="onFilenameKeydown"
+      @keydown="onKeydown"
     />
     <span class="theatre-ext-label">.{{ format }}</span>
   </div>
 
-  <p class="theatre-modal-label">Emplacement :</p>
+  <p class="theatre-modal-label">Emplacement</p>
   <div class="theatre-input-row">
     <input
       type="text"
-      class="theatre-character-input theatre-folder-input"
+      class="theatre-input-path theatre-folder-input"
       v-model="dir"
+      @keydown="onKeydown"
     />
     <button class="theatre-browse-btn" @click="chooseLocation">Parcourir…</button>
   </div>
 
-  <p class="theatre-path-preview">{{ fullPath }}</p>
+  <p class="theatre-path theatre-path-preview">{{ fullPath }}</p>
 </template>

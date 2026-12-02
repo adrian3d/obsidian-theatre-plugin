@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ModalButtons from './ModalButtons.vue';
+
 const { title, paragraphs, items = [], after = [], confirmLabel } = defineProps<{
   title:        string;
   paragraphs:   string[];
@@ -18,8 +20,5 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
     <li v-for="item in items" :key="item">{{ item }}</li>
   </ul>
   <p v-for="(p, i) in after" :key="`after-${i}`" class="theatre-confirm-text theatre-confirm-after">{{ p }}</p>
-  <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn" @click="emit('cancel')">Annuler</button>
-    <button class="theatre-confirm-btn" @click="emit('confirm')">{{ confirmLabel }}</button>
-  </div>
+  <ModalButtons :label="confirmLabel" @confirm="emit('confirm')" @cancel="emit('cancel')" />
 </template>

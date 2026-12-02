@@ -11,7 +11,7 @@ const emit = defineEmits<{ choose: [preset: LayoutPreset]; forget: [preset: Layo
 </script>
 
 <template>
-  <p class="theatre-modal-label">Mise en page :</p>
+  <p class="theatre-modal-label">Mise en page</p>
   <div class="theatre-layout-cards">
     <div v-for="p in presets" :key="p.id" class="theatre-layout-card-wrap">
       <button

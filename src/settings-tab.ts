@@ -1,6 +1,7 @@
 import { PluginSettingTab, Setting, type App, type Plugin } from 'obsidian';
 import type { TheatreHost } from './host';
 import type { TheatreSettings } from './types';
+import { nameKey } from './cast';
 
 type ToggleKey = 'editorFormatting' | 'characterColors' | 'lint' | 'frenchQuotes' | 'exportTypography' | 'statusBar';
 type NumberKey = 'wordsPerMinute' | 'dailyWordGoal';
@@ -90,7 +91,7 @@ export class TheatreSettingTab extends PluginSettingTab {
         t.setPlaceholder('HAMLET\nOPHÉLIE\nGERTRUDE')
           .setValue(this.settings.characters.join('\n'))
           .onChange(async v => {
-            this.settings.characters = v.split('\n').map(s => s.trim().toUpperCase()).filter(Boolean);
+            this.settings.characters = v.split('\n').filter(s => s.trim()).map(nameKey);
             await this.host.saveSettings();
           });
         t.inputEl.rows = 8;

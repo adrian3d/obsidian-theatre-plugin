@@ -352,7 +352,7 @@
 }
 .theatre-refresh-btn:disabled { opacity: 0.5; cursor: default; }
 
-/* ---- Modal : Insérer une réplique ---- */
+/* ---- Fenêtres ---- */
 
 .theatre-modal-label {
   font-size: 0.85em;
@@ -363,45 +363,75 @@
   font-weight: 600;
 }
 
-.theatre-character-grid {
+.theatre-hint {
+  font-size: 0.9em;
+  color: var(--text-muted);
+  margin: 0.3em 0 0.5em;
+}
+
+/* Réservé aux chemins : à chasse fixe, coupé n'importe où. */
+.theatre-path {
+  font-size: 0.8em;
+  font-family: var(--font-monospace);
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border-radius: 4px;
+  padding: 3px 8px;
+  margin: 0.4em 0 0;
+  word-break: break-all;
+  line-height: 1.4;
+}
+
+.theatre-choices {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 0.5em;
 }
 
-.theatre-character-btn {
+.theatre-choice {
+  height: auto;
   padding: 4px 12px;
-  background: var(--background-secondary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.82em;
+  font-size: 0.85em;
+}
+.theatre-choice-name {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-normal);
-  transition: background 0.12s, border-color 0.12s;
 }
-.theatre-character-btn:hover {
-  background: var(--background-modifier-hover);
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+.theatre-choice.is-selected {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
 }
-
-.theatre-char-selected {
-  background: var(--color-accent) !important;
-  color: var(--text-on-accent) !important;
-  border-color: var(--color-accent) !important;
+.theatre-choices .theatre-choice-predicted {
+  box-shadow: inset 0 0 0 2px var(--interactive-accent);
 }
 
-.theatre-char-predicted {
-  border-color: var(--color-accent);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+.theatre-input-name { text-transform: uppercase; }
+.theatre-input-path { font-family: var(--font-monospace); }
+
+.theatre-input-full,
+.theatre-textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.theatre-textarea {
+  resize: vertical;
+  min-height: 72px;
 }
 
-.theatre-input-plain {
-  text-transform: none !important;
+.theatre-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 0.5em;
+}
+.theatre-input-row > input { flex: 1 1 auto; min-width: 0; }
+
+.modal-button-container .mod-cta:disabled,
+.theatre-input-row .mod-cta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .theatre-rename-warning {
@@ -415,61 +445,6 @@
   margin-top: 0.75em;
 }
 
-.theatre-input-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 0.5em;
-}
-
-.theatre-character-input {
-  flex: 1;
-  padding: 6px 10px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 4px;
-  font-size: 0.9em;
-  text-transform: uppercase;
-  color: var(--text-normal);
-}
-.theatre-character-input:focus {
-  border-color: var(--color-accent);
-  outline: none;
-}
-
-.theatre-confirm-btn {
-  padding: 6px 14px;
-  background: var(--color-accent);
-  color: var(--text-on-accent);
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9em;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.theatre-confirm-btn:hover { filter: brightness(1.1); }
-
-/* ---- Modal : Nouvelle pièce ---- */
-
-.theatre-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 6px 10px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 4px;
-  font-size: 0.9em;
-  color: var(--text-normal);
-  resize: vertical;
-  min-height: 72px;
-  font-family: var(--font-text);
-}
-.theatre-textarea:focus {
-  border-color: var(--color-accent);
-  outline: none;
-}
-
 .theatre-init-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -477,83 +452,7 @@
   margin-top: 0.25em;
 }
 
-.theatre-number-input {
-  width: 100%;
-  padding: 6px 10px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 4px;
-  font-size: 1em;
-  color: var(--text-normal);
-  box-sizing: border-box;
-}
-.theatre-number-input:focus {
-  border-color: var(--color-accent);
-  outline: none;
-}
-
-/* ---- Modal : Export ODT ---- */
-
-.theatre-save-hint {
-  font-size: 0.82em;
-  color: var(--text-muted);
-  font-family: var(--font-monospace);
-  background: var(--background-secondary);
-  padding: 3px 8px;
-  border-radius: 4px;
-  margin-bottom: 0.25em;
-  word-break: break-all;
-}
-
-.theatre-filename-input {
-  text-transform: none !important;
-  font-family: var(--font-monospace);
-  letter-spacing: 0;
-}
-
-.theatre-folder-input {
-  flex: 1;
-  text-transform: none !important;
-  font-family: var(--font-monospace);
-  font-size: 0.82em;
-  letter-spacing: 0;
-  color: var(--text-normal);
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 4px;
-  padding: 6px 10px;
-}
-.theatre-folder-input:focus {
-  border-color: var(--color-accent);
-  outline: none;
-}
-
-.theatre-browse-btn {
-  padding: 6px 12px;
-  background: var(--background-secondary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.85em;
-  color: var(--text-normal);
-  white-space: nowrap;
-}
-.theatre-browse-btn:hover {
-  background: var(--background-modifier-hover);
-  border-color: var(--color-accent);
-}
-
-.theatre-path-preview {
-  font-size: 0.78em;
-  font-family: var(--font-monospace);
-  color: var(--text-faint);
-  background: var(--background-secondary);
-  border-radius: 4px;
-  padding: 4px 8px;
-  margin: 0.4em 0 0;
-  word-break: break-all;
-  line-height: 1.4;
-}
+/* ---- Fenêtre d'export ---- */
 
 .theatre-ext-label {
   font-size: 0.9em;
@@ -754,24 +653,6 @@
   align-self: start;
 }
 
-.theatre-btn-row {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 1em;
-}
-
-.theatre-cancel-btn {
-  padding: 6px 14px;
-  background: var(--background-secondary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9em;
-  color: var(--text-normal);
-}
-.theatre-cancel-btn:hover { background: var(--background-modifier-hover); }
-
 /* ---- Modal : Raccourcis ---- */
 
 .theatre-shortcuts-section {
@@ -859,14 +740,6 @@
   display: block;
   margin-top: 8px;
 }
-
-/* ---- Champs des modales ---- */
-
-.theatre-input-full {
-  width: 100%;
-  box-sizing: border-box;
-}
-.theatre-input-invalid { border-color: var(--color-red); }
 
 .theatre-shortcuts-close {
   margin-top: 1.2em;

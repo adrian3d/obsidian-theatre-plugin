@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useAutofocus } from '../composables/useAutofocus';
+import ModalButtons from './ModalButtons.vue';
 
 export interface NewCarnetSheetSpec {
   sheet: string;
@@ -12,25 +13,25 @@ const emit = defineEmits<{ confirm: [spec: NewCarnetSheetSpec]; cancel: [] }>();
 
 const sheet = shallowRef(initialSheet);
 const name  = shallowRef('');
+const valid = computed(() => name.value.trim() !== '');
 useAutofocus('nameInput');
 
 function confirm(): void {
-  const n = name.value.trim();
-  if (n) emit('confirm', { sheet: sheet.value, name: n });
+  if (valid.value) emit('confirm', { sheet: sheet.value, name: name.value.trim() });
 }
 </script>
 
 <template>
   <h3>Nouvelle fiche</h3>
-  <p class="theatre-save-hint">Rangée avec la pièce (Personnages ou Carnet) : rien n’en est exporté.</p>
+  <p class="theatre-hint">Rangée avec la pièce (Personnages ou Carnet) : rien n’en est exporté.</p>
 
   <p class="theatre-modal-label">Genre</p>
-  <div class="theatre-character-grid">
+  <div class="theatre-choices">
     <button
       v-for="s in sheets"
       :key="s.id"
-      class="theatre-character-btn"
-      :class="{ 'theatre-char-selected': sheet === s.id }"
+      class="theatre-choice"
+      :class="{ 'is-selected': sheet === s.id }"
       @click="sheet = s.id"
     >{{ s.label }}</button>
   </div>
@@ -40,13 +41,10 @@ function confirm(): void {
     ref="nameInput"
     type="text"
     placeholder="Nom de la fiche"
-    class="theatre-character-input theatre-input-plain theatre-input-full"
+    class="theatre-input-full"
     v-model="name"
     @keydown.enter="confirm"
   />
 
-  <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn"  @click="emit('cancel')">Annuler</button>
-    <button class="theatre-confirm-btn" @click="confirm">Créer →</button>
-  </div>
+  <ModalButtons label="Créer" :disabled="!valid" @confirm="confirm" @cancel="emit('cancel')" />
 </template>

@@ -46,6 +46,12 @@ une prop (`browse` de l'export, `render` de la relecture, qui écrit le rendu Ma
   d'export, `fields(...)` pour `v-model`), `useSavedLayouts`.
 - Shim TS pour les imports `.vue` : `src/shims-vue.d.ts`.
 - Les composants réutilisent les classes CSS `theatre-*` de `styles.css` (pas de `<style>` SFC : Obsidian charge un seul `styles.css`).
+- Fenêtres, une seule règle : titre = nom de la commande sans « … », bouton = son verbe, sans flèche ; boutons par
+  `ModalButtons.vue` (classes d'Obsidian `modal-button-container`, `mod-cta`, `mod-cancel`) ; bouton désactivé tant que le
+  formulaire est incomplet ; Entrée valide depuis tout champ ; libellés sans deux-points, champ facultatif marqué « (facultatif) ».
+  Classes communes : `theatre-hint` (explication en texte courant), `theatre-path` (chasse fixe, réservée aux chemins),
+  `theatre-choices` / `theatre-choice` (choix en boutons, `theatre-choice-name` pour un nom de personnage en capitales,
+  `is-selected`), `theatre-input-name`, `theatre-input-path`. Un nom de personnage saisi passe en capitales par `nameKey()`.
 - Exception : les listes de suggestion (`EditorSuggest`, `FuzzySuggestModal`) et l'onglet de
   réglages restent en API native d'Obsidian.
 
@@ -155,6 +161,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/rename.ts` | *Pur.* Renommage d'un personnage dans un texte et dans la distribution |
 | `src/lint.ts` | *Pur.* Répliques mal formées, messages des vérifications |
 | `src/typography.ts` | *Pur.* Typographie française (export) |
+| `src/plural.ts` | *Pur.* Nombres et pluriels de l'interface : `plural(n, 'réplique')`, `count(n)` (milliers séparés) |
 | `src/script.ts` | *Pur.* La pièce à exporter (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions` ; texte d'un rôle (`roleScript`, répliques d'appel `cue`, `roleChoices`) |
 | `src/layout.ts` | *Pur.* Mise en page : `LayoutOptions`, modèles (`LAYOUT_PRESETS`), `applyLayout` (répliques, didascalie d'ouverture, numérotation, acte et scène de chaque bloc), en-tête et pied (`bands`) |
 | `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) |
@@ -209,7 +216,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/odt/` | XML de l'ODT : `styles.ts` (styles de paragraphe), `page-styles.ts` (pages, en-têtes et pieds), `body.ts` (pièce mise en page), `package.ts` (manifeste, métadonnées, `content.xml`), `xml.ts` |
 | `src/zip-writer.ts` | Générateur ZIP sans dépendance externe |
 | `src/modals/` | Coquilles `VueModal`, une par fichier : insertion de réplique, export, nouvelle pièce, nouvelle scène, renommage, version, raccourcis ; `VaultFolderModal` (choix d'un dossier) |
-| `src/components/*.vue` | UI Vue : `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `VersionDiff` |
+| `src/components/*.vue` | UI Vue : `ModalButtons` (boutons de toutes les fenêtres), `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `VersionDiff` |
 | `src/stats-view.ts` | Coquille `VueView` montant `StatsPanel.vue`, données par `LiveQuery` |
 | `src/reader-view.ts` | Coquille `PlayFileView` « Relecture de la pièce » montant `PlayReader.vue` (rendu Markdown d'Obsidian) |
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |

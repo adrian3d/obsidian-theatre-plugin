@@ -6,7 +6,7 @@ import { NewCarnetSheetModal } from '../../../src/modals/new-carnet-sheet-modal'
 async function create(app: FakeApp, from: string, genre: string, name: string) {
   const modal = new NewCarnetSheetModal(app as never, app.file(from) as never);
   modal.open();
-  const button = [...modal.contentEl.querySelectorAll<HTMLButtonElement>('.theatre-character-btn')].find(b => b.textContent === genre)!;
+  const button = [...modal.contentEl.querySelectorAll<HTMLButtonElement>('.theatre-choice')].find(b => b.textContent === genre)!;
   button.click();
   const input = modal.contentEl.querySelector<HTMLInputElement>('input[type=text]')!;
   input.value = name;

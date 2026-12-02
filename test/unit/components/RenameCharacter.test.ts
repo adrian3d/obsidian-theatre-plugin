@@ -26,7 +26,7 @@ function mountDialog(o: { characters?: typeof CAST; initialFrom?: string; initia
 
 const toInput   = (w: VueWrapper) => w.find('input[type="text"]');
 const confirmBt = (w: VueWrapper) => w.find('button.theatre-confirm-btn');
-const selected  = (w: VueWrapper) => w.findAll('.theatre-char-selected').map(b => b.text());
+const selected  = (w: VueWrapper) => w.findAll('.is-selected').map(b => b.text());
 const disabled  = (w: VueWrapper) => (confirmBt(w).element as HTMLButtonElement).disabled;
 
 describe('RenameCharacter', () => {
@@ -39,7 +39,7 @@ describe('RenameCharacter', () => {
     const { wrapper } = mountDialog();
 
     expect(wrapper.find('h3').text()).toBe('Renommer un personnage');
-    const buttons = wrapper.findAll('.theatre-character-grid .theatre-character-btn');
+    const buttons = wrapper.findAll('.theatre-choices .theatre-choice');
     expect(buttons.map(b => b.text())).toEqual(['HAMLET', 'OPHÉLIE', 'POLONIUS']);
     expect(buttons.map(b => b.attributes('title'))).toEqual(['12 répliques', '1 réplique', '0 réplique']);
   });
@@ -65,18 +65,18 @@ describe('RenameCharacter', () => {
   it('change de personnage au clic', async () => {
     const { wrapper } = mountDialog();
 
-    await wrapper.findAll('.theatre-character-btn')[1].trigger('click');
+    await wrapper.findAll('.theatre-choice')[1].trigger('click');
 
     expect(selected(wrapper)).toEqual(['OPHÉLIE']);
   });
 
-  describe('bouton « Renommer → »', () => {
+  describe('bouton « Renommer »', () => {
     it('est désactivé tant que le nouveau nom est vide', async () => {
       const { wrapper } = mountDialog();
 
       await toInput(wrapper).setValue('   ');
 
-      expect(confirmBt(wrapper).text()).toBe('Renommer →');
+      expect(confirmBt(wrapper).text()).toBe('Renommer');
       expect(disabled(wrapper)).toBe(true);
     });
 
@@ -115,13 +115,14 @@ describe('RenameCharacter', () => {
     expect(onConfirm).toHaveBeenCalledWith({ from: 'HAMLET', to: 'LE PRINCE', alsoInText: true });
   });
 
-  it('transmet le nom tel quel, sans le passer en capitales', async () => {
+  it('passe le nouveau nom en capitales, comme les autres fenêtres : « le prince » donne « LE PRINCE »', async () => {
     const { wrapper, onConfirm } = mountDialog();
 
-    await toInput(wrapper).setValue('Hamlet');
+    await toInput(wrapper).setValue('le prince');
     await confirmBt(wrapper).trigger('click');
 
-    expect(onConfirm).toHaveBeenCalledWith({ from: 'HAMLET', to: 'Hamlet', alsoInText: true });
+    expect(toInput(wrapper).classes()).toContain('theatre-input-name');
+    expect(onConfirm).toHaveBeenCalledWith({ from: 'HAMLET', to: 'LE PRINCE', alsoInText: true });
   });
 
   it('ne remplace que les noms de réplique quand l\'option du texte est décochée', async () => {

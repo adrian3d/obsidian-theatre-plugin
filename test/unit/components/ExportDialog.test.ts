@@ -535,7 +535,7 @@ describe('ExportDialog', () => {
 
       await exportButton(wrapper).trigger('click');
 
-      expect(exportButton(wrapper).text()).toBe('Exporter →');
+      expect(exportButton(wrapper).text()).toBe('Exporter');
       expect(onConfirm).toHaveBeenCalledOnce();
       expect(onConfirm).toHaveBeenCalledWith('/home/moi/Exports/Hamlet', {
         includeCharacterList: true,
@@ -585,15 +585,22 @@ describe('ExportDialog', () => {
       expect(onConfirm).not.toHaveBeenCalled();
     });
 
-    it('n\'exporte pas sans nom de fichier et remet le curseur dans ce champ', async () => {
+    it('désactive « Exporter » sans nom de fichier, et Entrée n\'exporte pas', async () => {
       const { wrapper, onConfirm } = mountDialog();
       await filenameInput(wrapper).setValue('  ');
-      (wrapper.find('button.theatre-browse-btn').element as HTMLButtonElement).focus();
 
-      await exportButton(wrapper).trigger('click');
+      await filenameInput(wrapper).trigger('keydown', { key: 'Enter' });
 
+      expect(exportButton(wrapper).attributes('disabled')).toBeDefined();
       expect(onConfirm).not.toHaveBeenCalled();
-      expect(document.activeElement).toBe(filenameInput(wrapper).element);
+    });
+
+    it('exporte avec Entrée depuis l\'emplacement', async () => {
+      const { wrapper, onConfirm } = mountDialog();
+
+      await wrapper.find('input.theatre-folder-input').trigger('keydown', { key: 'Enter' });
+
+      expect(onConfirm).toHaveBeenCalledOnce();
     });
 
     it('n\'exporte pas sans dossier', async () => {

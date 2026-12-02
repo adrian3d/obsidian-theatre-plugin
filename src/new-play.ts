@@ -1,6 +1,6 @@
 import type { App, TFile } from 'obsidian';
 import { safeFilename } from './assembler';
-import { parseCast } from './cast';
+import { nameKey, parseCast } from './cast';
 import { toRoman } from './numbering';
 
 export interface NewPlaySpec {
@@ -34,7 +34,7 @@ function scenesMarkdown(count: number, stage: string, firstCharacter: string): s
 }
 
 export function playMarkdown(spec: NewPlaySpec): string {
-  const cast = parseCast(spec.cast).map(m => ({ ...m, name: m.name.toLocaleUpperCase('fr-FR') }));
+  const cast = parseCast(spec.cast).map(m => ({ ...m, name: nameKey(m.name) }));
   const firstCharacter = cast[0]?.name ?? 'PERSONNAGE';
 
   let md = playFrontmatter(spec.author.trim(), cast) + `# ${spec.title}\n\n---\n\n`;

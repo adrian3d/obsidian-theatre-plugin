@@ -3,6 +3,7 @@ import { CARNET_SHEETS, CHARACTER_SHEET, SHEET_CHOICES, createCarnetSheet } from
 import { openCharacterSheet } from '../character-sheets';
 import { VueModal } from '../ui/vue-modal';
 import NewCarnetSheet, { type NewCarnetSheetSpec } from '../components/NewCarnetSheet.vue';
+import { nameKey } from '../cast';
 
 export class NewCarnetSheetModal extends VueModal {
   constructor(app: App, private from: TFile) {
@@ -21,7 +22,7 @@ export class NewCarnetSheetModal extends VueModal {
   }
 
   private async create({ sheet, name }: NewCarnetSheetSpec): Promise<void> {
-    if (sheet === CHARACTER_SHEET) return openCharacterSheet(this.app, this.from, name.toLocaleUpperCase('fr-FR'));
+    if (sheet === CHARACTER_SHEET) return openCharacterSheet(this.app, this.from, nameKey(name));
     const kind = CARNET_SHEETS.find(s => s.id === sheet) ?? CARNET_SHEETS[0];
     const file = await createCarnetSheet(this.app, this.from, kind, name);
     await this.app.workspace.getLeaf().openFile(file);

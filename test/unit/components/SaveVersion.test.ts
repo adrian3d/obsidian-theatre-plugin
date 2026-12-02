@@ -20,8 +20,8 @@ describe('SaveVersion', () => {
   it('affiche le titre, l\'explication et le libellé du champ', () => {
     const { wrapper } = mountDialog();
 
-    expect(wrapper.find('h3').text()).toBe('Enregistrer une version');
-    expect(wrapper.find('.theatre-save-hint').text())
+    expect(wrapper.find('h3').text()).toBe('Enregistrer une version de la pièce');
+    expect(wrapper.find('.theatre-hint').text())
       .toBe('La pièce entière est figée telle qu’elle est maintenant, dans le dossier Versions.');
     expect(wrapper.find('.theatre-modal-label').text()).toBe('Nom de la version');
   });
@@ -32,13 +32,13 @@ describe('SaveVersion', () => {
     expect((labelInput(wrapper).element as HTMLInputElement).value).toBe('Avant les coupes');
   });
 
-  it('enregistre le nom nettoyé par « Enregistrer → »', async () => {
+  it('enregistre le nom nettoyé par « Enregistrer »', async () => {
     const { wrapper, onConfirm } = mountDialog();
 
     await labelInput(wrapper).setValue('  Lecture du 3 mars ');
     await wrapper.find('button.theatre-confirm-btn').trigger('click');
 
-    expect(wrapper.find('button.theatre-confirm-btn').text()).toBe('Enregistrer →');
+    expect(wrapper.find('button.theatre-confirm-btn').text()).toBe('Enregistrer');
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(onConfirm).toHaveBeenCalledWith('Lecture du 3 mars');
   });

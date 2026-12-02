@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import type { LinkChoice } from '../relation-ops';
+import ModalButtons from './ModalButtons.vue';
 
 export interface AddLinkSpec {
   from:   string;
@@ -24,8 +25,8 @@ function confirm(): void {
 </script>
 
 <template>
-  <h3>Lien entre personnages</h3>
-  <p class="theatre-save-hint">Écrit dans les deux fiches à la fois (parenté, mariage, fratrie…).</p>
+  <h3>Ajouter un lien entre personnages</h3>
+  <p class="theatre-hint">Écrit dans les deux fiches à la fois (parenté, mariage, fratrie…).</p>
 
   <div class="theatre-relation-row">
     <select class="dropdown" v-model="from">
@@ -39,8 +40,5 @@ function confirm(): void {
     </select>
   </div>
 
-  <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn" @click="emit('cancel')">Annuler</button>
-    <button class="theatre-confirm-btn" :disabled="!valid" @click="confirm">Lier →</button>
-  </div>
+  <ModalButtons label="Ajouter" :disabled="!valid" @confirm="confirm" @cancel="emit('cancel')" />
 </template>

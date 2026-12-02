@@ -11,7 +11,7 @@ function mountDialog(initialAuthor = 'Adrian') {
 
 const titleInput  = (w: VueWrapper) => w.find('input[placeholder="Ex : Les silences"]');
 const authorInput = (w: VueWrapper) => w.find('input[placeholder="Votre nom"]');
-const numbers     = (w: VueWrapper) => w.findAll('input.theatre-number-input');
+const numbers     = (w: VueWrapper) => w.findAll('input[type=number]');
 const create      = (w: VueWrapper) => w.find('button.theatre-confirm-btn');
 
 describe('NewPlay', () => {
@@ -20,14 +20,15 @@ describe('NewPlay', () => {
     document.body.innerHTML = '';
   });
 
-  it('affiche le titre « Nouvelle pièce de théâtre » et les libellés des champs', () => {
+  it('affiche le titre « Nouvelle pièce » et les libellés des champs, les facultatifs signalés', () => {
     const { wrapper } = mountDialog();
 
-    expect(wrapper.find('h3').text()).toBe('Nouvelle pièce de théâtre');
+    expect(wrapper.find('h3').text()).toBe('Nouvelle pièce');
+    expect(wrapper.find('.theatre-hint').text()).toBe('Un par ligne, la description après une virgule.');
     expect(wrapper.findAll('.theatre-modal-label').map(l => l.text())).toEqual([
-      'Titre *',
-      'Auteur',
-      'Personnages (un par ligne, description après une virgule)',
+      'Titre',
+      'Auteur (facultatif)',
+      'Personnages (facultatif)',
       'Actes (0 = sans acte)',
       'Scènes par acte',
     ]);
@@ -93,30 +94,25 @@ describe('NewPlay', () => {
     expect(onConfirm.mock.calls.map(([spec]) => [spec.acts, spec.scenes])).toEqual([[0, 1], [0, 1]]);
   });
 
-  it('refuse un titre vide : rien n\'est créé, le champ passe en rouge et reprend le focus', async () => {
+  it('désactive « Créer » tant que le titre est vide ou fait d\'espaces, Entrée comprise', async () => {
     const { wrapper, onConfirm } = mountDialog();
     await titleInput(wrapper).setValue('   ');
 
-    await create(wrapper).trigger('click');
+    await titleInput(wrapper).trigger('keydown', { key: 'Enter' });
 
+    expect(create(wrapper).attributes('disabled')).toBeDefined();
     expect(onConfirm).not.toHaveBeenCalled();
-    expect(titleInput(wrapper).classes()).toContain('theatre-input-invalid');
-    expect(document.activeElement).toBe(titleInput(wrapper).element);
+    await titleInput(wrapper).setValue('Les silences');
+    expect(create(wrapper).attributes('disabled')).toBeUndefined();
   });
 
-  it('efface le rouge du titre dès qu\'un titre est saisi', async () => {
-    const { wrapper } = mountDialog();
-    await create(wrapper).trigger('click');
-
+  it('crée la pièce avec Entrée depuis l\'auteur', async () => {
+    const { wrapper, onConfirm } = mountDialog();
     await titleInput(wrapper).setValue('Les silences');
 
-    expect(titleInput(wrapper).classes()).not.toContain('theatre-input-invalid');
-  });
+    await authorInput(wrapper).trigger('keydown', { key: 'Enter' });
 
-  it('n\'affiche pas le titre en rouge avant une tentative de création', () => {
-    const { wrapper } = mountDialog();
-
-    expect(titleInput(wrapper).classes()).not.toContain('theatre-input-invalid');
+    expect(onConfirm).toHaveBeenCalledOnce();
   });
 
   it('annule par le bouton « Annuler »', async () => {
@@ -129,10 +125,10 @@ describe('NewPlay', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it('libelle le bouton de création « Créer → »', () => {
+  it('libelle le bouton de création « Créer »', () => {
     const { wrapper } = mountDialog();
 
-    expect(create(wrapper).text()).toBe('Créer →');
+    expect(create(wrapper).text()).toBe('Créer');
   });
 
   it('place le curseur dans le titre peu après l\'ouverture', () => {

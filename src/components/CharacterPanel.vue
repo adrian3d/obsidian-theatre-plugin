@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { CharacterCard } from '../character-card';
 import type { RapportStep } from '../relations';
+import { plural } from '../plural';
 
 const { card, message } = defineProps<{
   card:    CharacterCard | null;
@@ -13,8 +14,6 @@ const emit = defineEmits<{
   openStep:      [file: string, line: number | null];
   openReply:     [order: number, line: number];
 }>();
-
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 const stats = computed(() => card && `${plural(card.replies, 'réplique')} · ${plural(card.present, 'scène')} sur ${card.sceneCount}`);
 const moment = computed(() => (card?.scene ? 'Rapports dans cette scène' : 'Rapports au lever du rideau'));

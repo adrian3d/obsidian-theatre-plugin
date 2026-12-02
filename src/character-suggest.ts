@@ -4,7 +4,7 @@ import {
   TFile,
 } from 'obsidian';
 import type { TheatreHost } from './host';
-import { fold, hueFor, matchCharacters } from './cast';
+import { fold, hueFor, matchCharacters, nameKey } from './cast';
 
 type SuggestHost = Pick<TheatreHost, 'characters' | 'settings'>;
 
@@ -43,7 +43,7 @@ export class CharacterSuggest extends EditorSuggest<Suggestion> {
     }));
     // « ophelie » désigne OPHÉLIE : sans accents, ce n'est pas un nouveau personnage.
     if (query && !choices.some(c => fold(c.name) === fold(query))) {
-      items.push({ name: query.toLocaleUpperCase('fr-FR'), isNew: true });
+      items.push({ name: nameKey(query), isNew: true });
     }
     return items;
   }

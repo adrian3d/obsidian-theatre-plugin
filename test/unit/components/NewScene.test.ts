@@ -34,7 +34,7 @@ const nameInput  = (w: VueWrapper) => w.findAll('input[type="text"]')[0];
 const stageInput = (w: VueWrapper) => w.find('input[placeholder="Ex : Le rideau se lève. La scène est vide."]');
 const afterBox   = (w: VueWrapper) => w.find('.theatre-after-option input[type="checkbox"]');
 const nameValue  = (w: VueWrapper) => (nameInput(w).element as HTMLInputElement).value;
-const selected   = (w: VueWrapper) => w.findAll('.theatre-char-selected').map(b => b.text());
+const selected   = (w: VueWrapper) => w.findAll('.theatre-choice.is-selected').map(b => b.text());
 
 describe('NewScene', () => {
   afterEach(() => {
@@ -46,7 +46,7 @@ describe('NewScene', () => {
     const { wrapper } = mountDialog();
 
     expect(wrapper.find('h3').text()).toBe('Nouvelle scène');
-    expect(wrapper.find('.theatre-save-hint').text()).toBe('Dans : Hamlet/Acte I');
+    expect(wrapper.find('.theatre-path').text()).toBe('Dans : Hamlet/Acte I');
   });
 
   it('pré-remplit le nom avec le numéro suivant « Scène 5 »', () => {
@@ -98,14 +98,14 @@ describe('NewScene', () => {
       const { wrapper } = mountDialog({ characters: [] });
 
       expect(wrapper.text()).not.toContain('Premier personnage');
-      expect(wrapper.find('.theatre-character-grid').exists()).toBe(false);
+      expect(wrapper.find('.theatre-choices').exists()).toBe(false);
     });
 
     it('propose « — » (aucun, sélectionné par défaut) puis chaque personnage', () => {
       const { wrapper } = mountDialog({ characters: ['HAMLET', 'OPHÉLIE'] });
 
       expect(wrapper.text()).toContain('Premier personnage');
-      const buttons = wrapper.findAll('.theatre-character-grid .theatre-character-btn');
+      const buttons = wrapper.findAll('.theatre-choices .theatre-choice');
       expect(buttons.map(b => b.text())).toEqual(['—', 'HAMLET', 'OPHÉLIE']);
       expect(buttons[0].attributes('title')).toBe('Aucun');
       expect(selected(wrapper)).toEqual(['—']);
@@ -114,7 +114,7 @@ describe('NewScene', () => {
     it('sélectionne le personnage cliqué et le transmet à la création', async () => {
       const { wrapper, onConfirm } = mountDialog({ characters: ['HAMLET', 'OPHÉLIE'] });
 
-      await wrapper.findAll('.theatre-character-btn')[2].trigger('click');
+      await wrapper.findAll('.theatre-choice')[2].trigger('click');
       await wrapper.find('button.theatre-confirm-btn').trigger('click');
 
       expect(selected(wrapper)).toEqual(['OPHÉLIE']);
@@ -124,8 +124,8 @@ describe('NewScene', () => {
     it('revient à aucun personnage avec « — »', async () => {
       const { wrapper, onConfirm } = mountDialog({ characters: ['HAMLET'] });
 
-      await wrapper.findAll('.theatre-character-btn')[1].trigger('click');
-      await wrapper.findAll('.theatre-character-btn')[0].trigger('click');
+      await wrapper.findAll('.theatre-choice')[1].trigger('click');
+      await wrapper.findAll('.theatre-choice')[0].trigger('click');
       await wrapper.find('button.theatre-confirm-btn').trigger('click');
 
       expect(selected(wrapper)).toEqual(['—']);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import type { ExportFormat } from '../exporters';
 import type { ExportOptions } from '../script';
 import { presetOf, type LayoutOptions, type LayoutPreset, type SavedLayout } from '../layout';
@@ -10,6 +10,7 @@ import LayoutPicker from './export/LayoutPicker.vue';
 import SaveLayoutForm from './export/SaveLayoutForm.vue';
 import LayoutEditor from './export/LayoutEditor.vue';
 import ContentOptions from './export/ContentOptions.vue';
+import ModalButtons from './ModalButtons.vue';
 
 const props = defineProps<{
   format:            ExportFormat;
@@ -56,7 +57,7 @@ watch(role, (next, previous) => {
   if (filename.value === fileFor(previous)) filename.value = fileFor(next);
 });
 
-const target = useTemplateRef<InstanceType<typeof ExportTarget>>('target');
+const valid = computed(() => filename.value.trim() !== '' && dir.value.trim() !== '');
 
 function choose(preset: LayoutPreset): void {
   draft.apply(preset.options);
@@ -73,13 +74,8 @@ function saveLayout(name: string): void {
 }
 
 function confirm(): void {
-  const name = filename.value.trim();
-  const folder = dir.value.trim();
-  if (!name || !folder) {
-    target.value?.focus();
-    return;
-  }
-  emit('confirm', nodePath.join(folder, name), {
+  if (!valid.value) return;
+  emit('confirm', nodePath.join(dir.value.trim(), filename.value.trim()), {
     includeCharacterList: characterList.value,
     characterListOrder:   order.value,
     includeSceneCast:     sceneCast.value,
@@ -94,7 +90,6 @@ function confirm(): void {
   <h3>Exporter en {{ format.toUpperCase() }}</h3>
 
   <ExportTarget
-    ref="target"
     v-model:filename="filename"
     v-model:dir="dir"
     :format="format"
@@ -123,8 +118,5 @@ function confirm(): void {
     :roles="roles"
   />
 
-  <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn"  @click="emit('cancel')">Annuler</button>
-    <button class="theatre-confirm-btn" @click="confirm">Exporter →</button>
-  </div>
+  <ModalButtons label="Exporter" :disabled="!valid" @confirm="confirm" @cancel="emit('cancel')" />
 </template>

@@ -14,7 +14,7 @@ describe('Shortcuts', () => {
   it('affiche le titre et trois sections', () => {
     const { wrapper } = mountDialog();
 
-    expect(wrapper.find('h3').text()).toBe('🎭 Raccourcis Théâtre Writer');
+    expect(wrapper.find('h3').text()).toBe('Raccourcis');
     expect(wrapper.findAll('h4.theatre-shortcuts-section').map(h => h.text())).toEqual([
       'Raccourcis clavier',
       'Saisie des répliques',
@@ -74,7 +74,7 @@ describe('Shortcuts', () => {
   it('se ferme par le bouton « Fermer »', async () => {
     const { wrapper, onClose } = mountDialog();
 
-    const button = wrapper.find('button.theatre-confirm-btn');
+    const button = wrapper.find('button.theatre-shortcuts-close');
     await button.trigger('click');
 
     expect(button.text()).toBe('Fermer');

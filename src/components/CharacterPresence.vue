@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import type { CharacterPresence, CharacterSummary } from '../character-presence';
 import type { RapportStep } from '../relations';
+import { nameKey } from '../cast';
+import { count, plural } from '../plural';
 
 const { summary, message, links = [], timeline = [], issues = [] } = defineProps<{
   summary:   CharacterSummary | null;
@@ -19,7 +21,7 @@ const emit = defineEmits<{
 /** → : son rapport envers l'autre ; ← : celui de l'autre envers lui ; ↔ : mutuel. */
 function arrow(step: RapportStep): string {
   if (step.mutual) return '↔';
-  return summary && step.from.toLocaleUpperCase('fr') === summary.name.toLocaleUpperCase('fr') ? '→' : '←';
+  return summary && nameKey(step.from) === nameKey(summary.name) ? '→' : '←';
 }
 
 function stepTitle(step: RapportStep): string {
@@ -28,15 +30,11 @@ function stepTitle(step: RapportStep): string {
   return where + absent;
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
-const fr     = (n: number) => n.toLocaleString('fr-FR');
-const words  = (n: number) => `${fr(n)} mot${n > 1 ? 's' : ''}`;
-
 const notice = computed(() => message ?? summary?.message ?? null);
 
 const line = computed(() => summary && [
   plural(summary.replies, 'réplique'),
-  words(summary.words),
+  plural(summary.words, 'mot'),
   `≈ ${summary.duration}`,
   `${plural(summary.present, 'scène')} sur ${summary.sceneCount}`,
 ].join(' · '));
@@ -58,7 +56,7 @@ const span = computed(() => {
       <ul class="theatre-sheet-scenes">
         <li v-for="scene in summary.scenes" :key="scene.index" class="theatre-sheet-scene" @click="emit('openScene', scene.index)">
           <span class="theatre-sheet-scene-title">{{ scene.title }}</span>
-          <span class="theatre-sheet-scene-count">{{ scene.replies }} répl. · {{ words(scene.words) }}</span>
+          <span class="theatre-sheet-scene-count">{{ count(scene.replies) }} répl. · {{ plural(scene.words, 'mot') }}</span>
         </li>
       </ul>
 

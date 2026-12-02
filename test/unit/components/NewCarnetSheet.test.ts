@@ -16,14 +16,14 @@ describe('NewCarnetSheet', () => {
   it('propose les fiches personnage et les six genres du carnet, le genre reçu sélectionné', () => {
     const { wrapper } = mountDialog('theme');
 
-    expect(wrapper.findAll('.theatre-character-btn').map(b => b.text())).toEqual(['Personnage', 'Lieu', 'Accessoire', 'Thème', 'Contexte', 'Documentation', 'Mise en scène']);
-    expect(wrapper.find('.theatre-char-selected').text()).toBe('Thème');
+    expect(wrapper.findAll('.theatre-choice').map(b => b.text())).toEqual(['Personnage', 'Lieu', 'Accessoire', 'Thème', 'Contexte', 'Documentation', 'Mise en scène']);
+    expect(wrapper.find('.is-selected').text()).toBe('Thème');
   });
 
   it('crée une fiche du genre choisi avec le nom saisi, nettoyé', async () => {
     const { wrapper, onConfirm } = mountDialog();
 
-    await wrapper.findAll('.theatre-character-btn')[2].trigger('click');
+    await wrapper.findAll('.theatre-choice')[2].trigger('click');
     await nameInput(wrapper).setValue('  Le glaive ');
     await wrapper.find('.theatre-confirm-btn').trigger('click');
 

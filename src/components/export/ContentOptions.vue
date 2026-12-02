@@ -10,7 +10,7 @@ const role          = defineModel<string | null>('role', { default: null });
 </script>
 
 <template>
-  <p class="theatre-modal-label">Contenu :</p>
+  <p class="theatre-modal-label">Contenu</p>
   <div class="theatre-options-section">
     <label v-if="roles.length" class="theatre-option-label theatre-role-choice">
       Exporter

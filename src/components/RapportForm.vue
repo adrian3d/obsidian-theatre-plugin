@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import type { Rapport } from '../relations';
+import ModalButtons from './ModalButtons.vue';
 
 const { characters, sceneCharacters, initialFrom } = defineProps<{
   characters:      string[];
@@ -29,7 +30,7 @@ function confirm(): void {
 
 <template>
   <h3>Noter un rapport</h3>
-  <p class="theatre-save-hint">Un repère dans la scène, à l’endroit où le rapport change : jamais exporté.</p>
+  <p class="theatre-hint">Un repère dans la scène, à l’endroit où le rapport change : jamais exporté.</p>
 
   <div class="theatre-relation-row">
     <select class="dropdown" v-model="from">
@@ -53,8 +54,5 @@ function confirm(): void {
   <p class="theatre-modal-label">En une phrase (facultatif)</p>
   <input type="text" class="theatre-input-full theatre-rapport-note" v-model="note" @keydown.enter="confirm" />
 
-  <div class="theatre-btn-row">
-    <button class="theatre-cancel-btn" @click="emit('cancel')">Annuler</button>
-    <button class="theatre-confirm-btn" :disabled="!valid" @click="confirm">Noter →</button>
-  </div>
+  <ModalButtons label="Noter" :disabled="!valid" @confirm="confirm" @cancel="emit('cancel')" />
 </template>
