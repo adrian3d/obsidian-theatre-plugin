@@ -87,9 +87,8 @@ describe('parseCast', () => {
     expect(parseCast(['', '   ', ', sans nom', null, 'HAMLET'])).toEqual([{ name: 'HAMLET', description: '' }]);
   });
 
-  it('ignore un nombre seul dans la liste', () => {
-    // NOTE: comportement actuel discutable : `- 1789` (nombre YAML) est ignoré en liste, alors qu'une clé de table numérique est acceptée.
-    expect(parseCast([1789, 'HAMLET'])).toEqual([{ name: 'HAMLET', description: '' }]);
+  it('lit un nombre seul de la liste comme un nom, comme le fait la table : « - 1789 »', () => {
+    expect(parseCast([1789, 'HAMLET'])).toEqual([{ name: '1789', description: '' }, { name: 'HAMLET', description: '' }]);
   });
 
   it.each([[null], [undefined], [42], [true]])('renvoie une distribution vide pour %s', value => {

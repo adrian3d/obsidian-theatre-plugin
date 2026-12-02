@@ -28,8 +28,9 @@ export function parseCast(value: unknown): CastMember[] {
     if (n) members.push({ name: n, description: description == null ? '' : String(description).trim() });
   };
   const addEntry = (item: unknown) => {
-    if (typeof item === 'string') {
-      const m = item.trim().match(CAST_ITEM_RE);
+    if (typeof item === 'string' || typeof item === 'number') {
+      // YAML lit `- 1789` comme un nombre : c'est pourtant un nom, comme une clé de table.
+      const m = String(item).trim().match(CAST_ITEM_RE);
       if (m) add(m[1], m[2]);
     } else if (item && typeof item === 'object') {
       for (const [k, v] of Object.entries(item)) add(k, v);

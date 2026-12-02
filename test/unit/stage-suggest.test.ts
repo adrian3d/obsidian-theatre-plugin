@@ -132,9 +132,8 @@ describe('StageSuggest : affichage et choix', () => {
     expect(choose('*Un t|*', 'Un temps.')).toBe('*Un temps.*|');
   });
 
-  it('en ligne, ajoute une espace après et avale la fermeture )*', () => {
-    // NOTE: comportement actuel discutable : l’espace ajoutée double celle qui suivait déjà la fermeture.
-    expect(choose('**A :** Oui *(à p|)* non', '(à part)')).toBe('**A :** Oui *(à part)* | non');
+  it('en ligne, avale la fermeture )* et laisse une seule espace après, curseur derrière', () => {
+    expect(choose('**A :** Oui *(à p|)* non', '(à part)')).toBe('**A :** Oui *(à part)* |non');
     expect(choose('**A :** Oui *(à p|', '(à part)')).toBe('**A :** Oui *(à part)* |');
   });
 });

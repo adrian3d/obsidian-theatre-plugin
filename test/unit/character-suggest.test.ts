@@ -54,7 +54,7 @@ describe('CharacterSuggest.getSuggestions', () => {
     ]);
   });
 
-  it('filtre sans accents ni casse, perd la prédiction et propose un nouveau personnage en majuscules', async () => {
+  it('filtre sans accents ni casse, perd la prédiction et ne propose un nouveau personnage que pour un nom inconnu', async () => {
     const { app, suggest: s } = suggest();
 
     const items = await s.getSuggestions({ file: app.file('Hamlet.md'), editor: new FakeEditor(''), start: { line: 0, ch: 2 }, query: ' h ' } as never);
@@ -66,8 +66,7 @@ describe('CharacterSuggest.getSuggestions', () => {
       { name: 'OPHÉLIE', description: undefined, predicted: false },
       { name: 'H', isNew: true },
     ]);
-    // NOTE: comportement actuel discutable : « ophelie » trouve OPHÉLIE mais propose aussi un nouveau personnage OPHELIE.
-    expect(exact.map(i => [i.name, i.isNew])).toEqual([['OPHÉLIE', undefined], ['OPHELIE', true]]);
+    expect(exact.map(i => [i.name, i.isNew])).toEqual([['OPHÉLIE', undefined]]);
   });
 
   it('ne propose rien sans fichier', async () => {

@@ -295,9 +295,8 @@ describe('extractCharacters', () => {
     expect(extractCharacters('**Hamlet :** a\n**HAMLET :** b')).toEqual(['HAMLET', 'Hamlet']);
   });
 
-  it('trie par code de caractère : un nom en É passe après Z', () => {
-    // NOTE: comportement actuel discutable : tri non localisé, « ÉLISE » passe après « ZOÉ ».
-    expect(extractCharacters('**ZOÉ :** a\n**ÉLISE :** b\n**ADAM :** c')).toEqual(['ADAM', 'ZOÉ', 'ÉLISE']);
+  it('trie dans l’ordre alphabétique français : « ÉLISE » entre « ADAM » et « ZOÉ »', () => {
+    expect(extractCharacters('**ZOÉ :** a\n**ÉLISE :** b\n**ADAM :** c')).toEqual(['ADAM', 'ÉLISE', 'ZOÉ']);
   });
 
   it('ignore les noms du frontmatter et renvoie une liste vide sans réplique', () => {

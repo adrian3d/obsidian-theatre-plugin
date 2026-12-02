@@ -80,7 +80,8 @@ export function extractCharacters(content: string): string[] {
   for (const b of parseDocument(content)) {
     if (b.type === 'character' && b.character) chars.add(b.character);
   }
-  return [...chars].sort();
+  // Ordre alphabétique français ; à égalité sans casse ni accents, les capitales d'abord (ordre stable).
+  return [...chars].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }) || (a < b ? -1 : a > b ? 1 : 0));
 }
 
 export function countCharacterLines(content: string): Map<string, number> {

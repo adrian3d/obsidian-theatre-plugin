@@ -70,8 +70,10 @@ export class StageSuggest extends EditorSuggest<StageSuggestion> {
     // Avale la fermeture ajoutée par l'appariement automatique (`*`, ou `)*` en ligne).
     const rest = editor.getLine(end.line).slice(end.ch);
     const tail = rest.match(this.inline ? /^\)?\*?/ : /^\*?/)?.[0].length ?? 0;
-    const insertion = this.inline ? `*${s.text}* ` : `*${s.text}*`;
+    // En ligne, la réplique reprend après une espace : celle qui suit déjà, sinon une ajoutée.
+    const spaceAfter = this.inline && /^\s/.test(rest.slice(tail));
+    const insertion  = this.inline && !spaceAfter ? `*${s.text}* ` : `*${s.text}*`;
     editor.replaceRange(insertion, start, { line: end.line, ch: end.ch + tail });
-    editor.setCursor({ line: start.line, ch: start.ch + insertion.length });
+    editor.setCursor({ line: start.line, ch: start.ch + insertion.length + (spaceAfter ? 1 : 0) });
   }
 }
