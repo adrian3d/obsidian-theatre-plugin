@@ -956,6 +956,16 @@
   text-align: center;
   white-space: nowrap;
 }
+.theatre-group-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0 0 0.6em;
+  font-size: 0.9em;
+}
+.theatre-group-filters label { display: flex; align-items: center; gap: 6px; }
+.theatre-group-nature { display: block; }
 .theatre-matrix-table .theatre-group-start { border-left: 2px solid var(--text-faint); }
 .theatre-matrix-table .theatre-group-top > * { border-top: 2px solid var(--text-faint); }
 

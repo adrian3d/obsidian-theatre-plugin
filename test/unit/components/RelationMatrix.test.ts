@@ -77,10 +77,44 @@ describe('RelationMatrix : groupes', () => {
     expect(wrapper.findAll('tbody tr')[0].find('.theatre-matrix-rapport').text()).toBe('rejet');
   });
 
+  const GROUPED: MatrixData = {
+    ...DATA,
+    characters: ['HAMLET', 'OPHÉLIE', 'GERTRUDE'],
+    groups: ['Le château', 'Les Polonius', 'Le château'],
+    replies: { ...DATA.replies, GERTRUDE: [0, 0] },
+  };
+
+  it('un camp face à un autre : les lignes d’un groupe, les colonnes d’un autre', async () => {
+    const wrapper = mount(RelationMatrix, { props: { data: GROUPED } });
+
+    await wrapper.find('select.theatre-group-from').setValue('le château');
+    await wrapper.find('select.theatre-group-to').setValue('les polonius');
+
+    expect(wrapper.findAll('tbody .theatre-presence-name').map(h => h.text())).toEqual(['HAMLET', 'GERTRUDE']);
+    expect(wrapper.findAll('.theatre-matrix-head').map(h => h.text())).toEqual(['OPHÉLIE']);
+    expect(wrapper.findAll('.theatre-group-heads th').map(t => t.text())).toEqual(['', 'Les Polonius']);
+    expect(wrapper.find('.theatre-group-start').exists()).toBe(false);
+    expect(wrapper.findAll('tbody tr')[0].find('.theatre-matrix-rapport').text()).toBe('rejet');
+  });
+
+  it('par groupe : une ligne et une colonne par camp, rapports, scènes et répliques entre camps', async () => {
+    const wrapper = mount(RelationMatrix, { props: { data: GROUPED } });
+
+    await wrapper.findAll('.theatre-choice')[1].trigger('click');
+
+    expect(wrapper.find('select.theatre-group-from').exists()).toBe(false);
+    expect(wrapper.findAll('thead .theatre-group-matrix-head').map(h => h.text())).toEqual(['Le château', 'Les Polonius']);
+    const cell = wrapper.findAll('.theatre-group-matrix tbody tr')[0].findAll('td')[1];
+    expect(cell.find('.theatre-group-nature').text()).toBe('rejet');
+    expect(cell.find('.theatre-matrix-counts').text()).toBe('2 sc. · 3 répl.');
+    expect(cell.attributes('title')).toContain('HAMLET → OPHÉLIE : rejet');
+  });
+
   it('sans aucun groupe, ni ligne de groupes ni séparation', () => {
     const wrapper = mount(RelationMatrix, { props: { data: DATA } });
     expect(wrapper.find('.theatre-group-heads').exists()).toBe(false);
     expect(wrapper.find('.theatre-group-start').exists()).toBe(false);
+    expect(wrapper.find('.theatre-group-filters').exists()).toBe(false);
   });
 });
 

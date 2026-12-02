@@ -201,6 +201,20 @@ describe('PresenceTable : groupes', () => {
     expect(wrapper.find('tr.theatre-group-row td').attributes('title')).toBe('Le château — Acte I › Scène 1 - La terrasse : 1 mot sur 1 mot');
   });
 
+  it('n’affiche qu’un groupe quand on le choisit, et revient à tous si ce groupe disparaît', async () => {
+    const rows = [
+      { name: 'HAMLET', hue: null, group: 'Le château', replies: [1, 0, 0], words: [1, 0, 0], total: 1 },
+      { name: 'OPHÉLIE', hue: null, group: 'La maison Polonius', replies: [0, 1, 0], words: [0, 1, 0], total: 1 },
+    ];
+    const wrapper = mount(PresenceTable, { props: { data: { ...HAMLET, rows } } });
+
+    await wrapper.find('select.theatre-group-shown').setValue('la maison polonius');
+    expect(bodyRows(wrapper).map(r => r.find('th').text())).toEqual(['La maison Polonius', 'OPHÉLIE']);
+
+    await wrapper.setProps({ data: { ...HAMLET, rows: rows.map(r => ({ ...r, group: 'Le château' })) } });
+    expect(bodyRows(wrapper).map(r => r.find('th').text())).toEqual(['Le château', 'HAMLET', 'OPHÉLIE']);
+  });
+
   it('sans aucun groupe, pas d’intertitre', async () => {
     const { wrapper } = await mountTable(async () => HAMLET);
     expect(wrapper.find('tr.theatre-group-row').exists()).toBe(false);

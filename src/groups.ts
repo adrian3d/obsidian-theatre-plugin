@@ -50,6 +50,11 @@ export const groupKey = (group: string) => group.toLocaleLowerCase('fr');
 
 export const groupLabel = (group: string | null) => group ?? 'Sans groupe';
 
+/** Filtre de groupe des vues : tous, un groupe par sa clé, ou '' pour les personnages sans groupe. */
+export const ALL_GROUPS = '*';
+export const filterKey = (group: string | null) => (group === null ? '' : groupKey(group));
+export const inFilter = (group: string | null, filter: string) => filter === ALL_GROUPS || filterKey(group) === filter;
+
 /**
  * Chaque groupe reçoit une part égale du cercle des teintes, à partir de la teinte du premier ; ses membres prennent des
  * teintes voisines autour de la sienne. Les personnages sans groupe n'y sont pas : ils gardent la teinte de leur nom.

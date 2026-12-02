@@ -43,7 +43,7 @@ une prop (`browse` de l'export, `render` de la relecture, qui écrit le rendu Ma
   pas de style en ligne (classes de `styles.css`, sauf valeurs calculées en `:style`).
 - Composables dans `src/composables/` : `useAutofocus` (focus repris après celui qu'Obsidian donne à la modale),
   `layout-draft` (mise en page en cours de réglage, partagée par `provide`/`inject` avec les champs de la fenêtre
-  d'export, `fields(...)` pour `v-model`), `useSavedLayouts`.
+  d'export, `fields(...)` pour `v-model`), `useSavedLayouts`, `useGroupFilter` (filtre de groupe des vues, menu `GroupSelect.vue`).
 - Shim TS pour les imports `.vue` : `src/shims-vue.d.ts`.
 - Les composants réutilisent les classes CSS `theatre-*` de `styles.css` (pas de `<style>` SFC : Obsidian charge un seul `styles.css`).
 - Fenêtres, une seule règle : titre = nom de la commande sans « … », bouton = son verbe, sans flèche ; boutons par
@@ -200,7 +200,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/relations-query.ts` | Relations d'une pièce (`buildRelations` sur la présence déjà calculée, `loadRelations`, `loadRelationMatrix`) : liens des fiches, rapports des fiches puis des scènes dans l'ordre, personnages muets signalés |
 | `src/relation-ops.ts` | `addFixedLink` : lien écrit dans les deux fiches (`LINK_CHOICES`, propriété et sa réciproque) |
 | `src/relations-page.ts` | *Pur.* Page « Relations » du carnet (liens, chronologie par paire) |
-| `src/relation-matrix.ts` / `src/relation-canvas.ts` | *Purs.* Matrice au moment choisi (rapport, scènes partagées, répliques échangées) ; données Canvas (positions conservées, liens réciproques fusionnés, cartes à la couleur du groupe) |
+| `src/relation-matrix.ts` / `src/relation-canvas.ts` | *Purs.* Matrice au moment choisi (rapport, scènes partagées, répliques échangées), et entre groupes (`groupMatrix`, vue « Par groupe » de `GroupMatrix.vue`) ; données Canvas (positions conservées, liens réciproques fusionnés, cartes à la couleur du groupe) |
 | `src/coherence.ts` | *Pur.* Signalements de cohérence (`checkCoherence`) : parenté (cycles, frère ou sœur d'un ancêtre, âges, conjoints de la famille), liens à sens unique (correction proposée), rapports jamais joués, muets, bascules sans rencontre, présence ; `stageMentions` |
 | `src/coherence-query.ts` / `src/coherence-view.ts` | `buildCoherence` (vue, bloc de la fiche), `newKinshipErrors` (vérification avant « Ajouter un lien… ») ; onglet `CoherencePanel.vue` |
 | `src/kinship.ts` / `src/breadcrumbs.ts` | *Purs.* Familles de la pièce (`families` : ancêtre et membres) ; réglages de Breadcrumbs pour la parenté (`missingKinship`, `addKinship`), bloc ` ```breadcrumbs``` ` de l'arbre |
@@ -224,7 +224,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/epub/` | EPUB : `book.ts` (sections par acte et scène, `chapters` : un fichier par acte, et par scène si `sceneNewPage`, `toc`), `package.ts` (conteneur, OPF, `nav.xhtml`, `toc.ncx` pour les liseuses EPUB 2), `css.ts` (`epubCss` : tailles en em, retraits en proportion de la largeur) |
 | `src/zip-writer.ts` | Générateur ZIP sans dépendance externe |
 | `src/modals/` | Coquilles `VueModal`, une par fichier : insertion de réplique, export, nouvelle pièce, nouvelle scène, renommage, version, raccourcis ; `VaultFolderModal` (choix d'un dossier) |
-| `src/components/*.vue` | UI Vue : `ModalButtons` (boutons de toutes les fenêtres), `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `VersionDiff` |
+| `src/components/*.vue` | UI Vue : `ModalButtons` (boutons de toutes les fenêtres), `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `RelationMatrix` (`GroupMatrix` : vue par groupe), `VersionDiff` |
 | `src/stats-view.ts` | Coquille `VueView` montant `StatsPanel.vue`, données par `LiveQuery` |
 | `src/reader-view.ts` | Coquille `PlayFileView` « Relecture de la pièce » montant `PlayReader.vue` (rendu Markdown d'Obsidian) |
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |

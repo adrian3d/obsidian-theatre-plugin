@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { groupBlocks, groupLabel, hasGroups } from '../groups';
+import { groupBlocks, groupLabel, hasGroups, inFilter } from '../groups';
+import { useGroupFilter } from '../composables/useGroupFilter';
+import GroupSelect from './GroupSelect.vue';
 import type { PresenceData } from '../presence-query';
 import { plural } from '../plural';
 
@@ -9,6 +11,9 @@ const emit = defineEmits<{ refresh: []; openScene: [index: number] }>();
 
 const blocks  = computed(() => groupBlocks(data?.rows ?? [], row => row.group));
 const grouped = computed(() => hasGroups(blocks.value));
+
+const shown   = useGroupFilter(blocks);
+const visible = computed(() => blocks.value.filter(b => inFilter(b.group, shown.value)));
 
 type Row = PresenceData['rows'][number];
 const sceneWords = computed(() => data?.scenes.map((_, i) => data.rows.reduce((n, r) => n + r.words[i], 0)) ?? []);
@@ -37,7 +42,10 @@ function cellTitle(name: string, scene: string, replies: number, words: number):
   <div class="theatre-presence">
     <div class="theatre-toolbar">
       <span class="theatre-toolbar-title">{{ data?.title }}</span>
-      <button class="theatre-toolbar-btn" @click="emit('refresh')">↻ Actualiser</button>
+      <span class="theatre-toolbar-actions">
+        <GroupSelect v-if="grouped && !data?.message" v-model="shown" :blocks="blocks" all="Tous les groupes" class="theatre-group-shown" />
+        <button class="theatre-toolbar-btn" @click="emit('refresh')">↻ Actualiser</button>
+      </span>
     </div>
 
     <p v-if="data?.message" class="theatre-no-data">{{ data.message }}</p>
@@ -62,7 +70,7 @@ function cellTitle(name: string, scene: string, replies: number, words: number):
             <th class="theatre-presence-total">Total</th>
           </tr>
         </thead>
-        <tbody v-for="block in blocks" :key="block.group ?? ''">
+        <tbody v-for="block in visible" :key="block.group ?? ''">
           <tr v-if="grouped" class="theatre-group-row">
             <th>{{ groupLabel(block.group) }}</th>
             <td

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { relationMatrix, speakerSequence } from '../../src/relation-matrix';
+import { groupMatrix, relationMatrix, speakerSequence } from '../../src/relation-matrix';
 import { canvasColor, relationCanvas } from '../../src/relation-canvas';
 import type { RapportStep } from '../../src/relations';
 
@@ -34,6 +34,41 @@ describe('relationMatrix', () => {
   it('au lever du rideau, puis à la première scène : seulement ce qui s’est passé jusque-là', () => {
     expect(relationMatrix(INPUT, -1).cells[0][1]).toMatchObject({ rapport: { nature: 'amour' }, shared: 0, exchanged: 0 });
     expect(relationMatrix(INPUT, 0).cells[0][1]).toMatchObject({ rapport: { nature: 'amour' }, shared: 1, exchanged: 2 });
+  });
+});
+
+describe('groupMatrix', () => {
+  const step = (from: string, to: string, nature: string, scene: number, mutual = false) =>
+    ({ scene, sceneTitle: '', from, to, mutual, nature, note: '', file: 'S.md', line: scene, absent: [] });
+  const input = {
+    characters: ['HAMLET', 'GERTRUDE', 'OPHÉLIE', 'LAERTE'],
+    steps: [
+      step('HAMLET', 'OPHÉLIE', 'amour', 0),
+      step('GERTRUDE', 'OPHÉLIE', 'Amour', 0),
+      step('HAMLET', 'LAERTE', 'méfiance', 1),
+      step('HAMLET', 'GERTRUDE', 'reproche', 1, true),
+    ],
+    replies: { HAMLET: [1, 1], GERTRUDE: [1, 0], OPHÉLIE: [0, 1], LAERTE: [0, 1] },
+    sequences: [['HAMLET', 'GERTRUDE', 'HAMLET'], ['OPHÉLIE', 'HAMLET', 'LAERTE']],
+  };
+  const groups = [{ name: 'La cour', members: ['HAMLET', 'GERTRUDE'] }, { name: 'Les Polonius', members: ['OPHÉLIE', 'LAERTE'] }];
+
+  it('résume les rapports d’un camp envers l’autre, natures les plus fréquentes d’abord, scènes et répliques entre camps', () => {
+    const [[court, toPolonius], [fromPolonius, polonius]] = groupMatrix(input, groups, 1);
+
+    expect(toPolonius.natures).toEqual([{ nature: 'amour', count: 2 }, { nature: 'méfiance', count: 1 }]);
+    expect(toPolonius).toMatchObject({ shared: 1, exchanged: 2 });
+    expect(fromPolonius).toMatchObject({ rapports: [], shared: 1, exchanged: 2 });
+    expect(court.natures).toEqual([{ nature: 'reproche', count: 1 }]);
+    expect(court).toMatchObject({ shared: 1, exchanged: 2 });
+    expect(polonius).toMatchObject({ natures: [], shared: 1, exchanged: 0 });
+  });
+
+  it('au moment choisi seulement', () => {
+    const [[court, toPolonius]] = groupMatrix(input, groups, 0);
+    expect(toPolonius.natures.map(n => n.nature)).toEqual(['amour']);
+    expect(toPolonius.shared).toBe(0);
+    expect(court.rapports).toEqual([]);
   });
 });
 

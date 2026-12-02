@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
-import { groupBlocks, hasGroups } from '../groups';
-import { relationMatrix } from '../relation-matrix';
+import { groupBlocks, groupLabel, hasGroups, inFilter } from '../groups';
+import { groupMatrix, relationMatrix, sharedCounts, sharedText } from '../relation-matrix';
 import type { MatrixData } from '../relations-query';
 import type { RapportStep } from '../relations';
-import { count, plural } from '../plural';
+import { useGroupFilter } from '../composables/useGroupFilter';
+import GroupMatrix from './GroupMatrix.vue';
+import GroupSelect from './GroupSelect.vue';
 
 const { data, canvas = false } = defineProps<{ data: MatrixData | null; canvas?: boolean }>();
 const emit = defineEmits<{
@@ -24,12 +26,35 @@ const momentLabel = computed(() => (moment.value < 0 ? 'Au lever du rideau' : da
 const blocks  = computed(() => groupBlocks(data?.characters.map((name, i) => ({ name, group: data.groups[i] ?? null })) ?? [], c => c.group));
 const grouped = computed(() => hasGroups(blocks.value));
 const matrix  = computed(() => (data ? relationMatrix({ ...data, characters: blocks.value.flatMap(b => b.items.map(c => c.name)) }, moment.value) : null));
-/** Rang, dans la matrice, du premier personnage de chaque groupe. */
-const starts  = computed(() => {
+
+const byGroup   = shallowRef(false);
+const fromGroup = useGroupFilter(blocks);
+const toGroup   = useGroupFilter(blocks);
+watch(grouped, value => { if (!value) byGroup.value = false; });
+
+/** Les blocs retenus par un filtre, avec le rang dans la matrice de chacun de leurs personnages. */
+function visible(filter: string) {
   let at = 0;
-  return blocks.value.map(b => { const start = at; at += b.items.length; return { ...b, start }; });
-});
-const opensGroup = (i: number) => grouped.value && starts.value.some(b => b.start === i && i > 0);
+  return blocks.value
+    .map(b => { const start = at; at += b.items.length; return { ...b, indexes: b.items.map((_, k) => start + k) }; })
+    .filter(b => inFilter(b.group, filter));
+}
+const rows    = computed(() => visible(fromGroup.value));
+const columns = computed(() => visible(toGroup.value));
+/** Les personnages retenus ; `start` : le premier d'un groupe après un autre, qu'un filet sépare du précédent. */
+const lineUp = (list: { indexes: number[] }[]) => list.flatMap((b, k) => b.indexes.map((index, n) => ({
+  index, name: matrix.value!.characters[index], start: grouped.value && k > 0 && n === 0,
+})));
+const heads = computed(() => (matrix.value ? lineUp(columns.value) : []));
+const table = computed(() => (matrix.value ? lineUp(rows.value).map(row => ({
+  ...row,
+  cells: heads.value.map(col => ({ ...col, cell: matrix.value!.cells[row.index][col.index] })),
+})) : []));
+
+const groupNames = computed(() => blocks.value.map(b => groupLabel(b.group)));
+const groupCells = computed(() => (data && byGroup.value
+  ? groupMatrix(data, blocks.value.map((b, k) => ({ name: groupNames.value[k], members: b.items.map(c => c.name) })), moment.value)
+  : []));
 
 function arrow(step: RapportStep): string {
   return step.mutual ? '↔' : '→';
@@ -37,7 +62,7 @@ function arrow(step: RapportStep): string {
 
 function cellTitle(a: string, b: string, shared: number, exchanged: number, rapport: RapportStep | null): string {
   const r = rapport ? `${rapport.from} ${arrow(rapport)} ${rapport.to} : ${rapport.nature} (${rapport.sceneTitle})` : `${a} → ${b} : aucun rapport noté`;
-  return `${r}\n${plural(shared, 'scène')} ensemble · ${plural(exchanged, 'réplique échangée', 'répliques échangées')}`;
+  return `${r}\n${sharedText(shared, exchanged)}`;
 }
 </script>
 
@@ -57,38 +82,51 @@ function cellTitle(a: string, b: string, shared: number, exchanged: number, rapp
         <input type="range" :min="-1" :max="last" step="1" v-model.number="moment" />
       </label>
 
+      <div v-if="grouped" class="theatre-group-filters">
+        <span class="theatre-choices">
+          <button type="button" class="theatre-choice" :class="{ 'is-selected': !byGroup }" @click="byGroup = false">Par personnage</button>
+          <button type="button" class="theatre-choice" :class="{ 'is-selected': byGroup }" @click="byGroup = true">Par groupe</button>
+        </span>
+        <template v-if="!byGroup">
+          <label>De <GroupSelect v-model="fromGroup" :blocks="blocks" all="tous les groupes" class="theatre-group-from" /></label>
+          <label>vers <GroupSelect v-model="toGroup" :blocks="blocks" all="tous les groupes" class="theatre-group-to" /></label>
+        </template>
+      </div>
+
       <div class="theatre-presence-scroll">
-        <table class="theatre-matrix-table">
+        <GroupMatrix v-if="byGroup" :groups="groupNames" :cells="groupCells" />
+
+        <table v-else class="theatre-matrix-table">
           <thead>
             <tr v-if="grouped" class="theatre-group-heads">
               <th></th>
               <th
-                v-for="block in starts"
+                v-for="(block, k) in columns"
                 :key="block.group ?? ''"
                 :colspan="block.items.length"
-                :class="{ 'theatre-group-start': block.start > 0 }"
-              >{{ block.group ?? 'Sans groupe' }}</th>
+                :class="{ 'theatre-group-start': k > 0 }"
+              >{{ groupLabel(block.group) }}</th>
             </tr>
             <tr>
               <th class="theatre-presence-corner">De ↓ vers →</th>
               <th
-                v-for="(name, j) in matrix.characters"
-                :key="name"
+                v-for="head in heads"
+                :key="head.name"
                 class="theatre-matrix-head"
-                :class="{ 'theatre-group-start': opensGroup(j) }"
-                @click="emit('openCharacter', name)"
-              >{{ name }}</th>
+                :class="{ 'theatre-group-start': head.start }"
+                @click="emit('openCharacter', head.name)"
+              >{{ head.name }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row, i) in matrix.cells" :key="matrix.characters[i]" :class="{ 'theatre-group-top': opensGroup(i) }">
-              <th class="theatre-presence-name" @click="emit('openCharacter', matrix.characters[i])">{{ matrix.characters[i] }}</th>
+            <tr v-for="row in table" :key="row.name" :class="{ 'theatre-group-top': row.start }">
+              <th class="theatre-presence-name" @click="emit('openCharacter', row.name)">{{ row.name }}</th>
               <td
-                v-for="(cell, j) in row"
-                :key="matrix.characters[j]"
+                v-for="{ name, start, cell } in row.cells"
+                :key="name"
                 class="theatre-matrix-cell"
-                :class="{ 'theatre-matrix-self': !cell, 'theatre-matrix-empty': cell && !cell.rapport && !cell.shared, 'theatre-group-start': opensGroup(j) }"
-                :title="cell ? cellTitle(matrix.characters[i], matrix.characters[j], cell.shared, cell.exchanged, cell.rapport) : ''"
+                :class="{ 'theatre-matrix-self': !cell, 'theatre-matrix-empty': cell && !cell.rapport && !cell.shared, 'theatre-group-start': start }"
+                :title="cell ? cellTitle(row.name, name, cell.shared, cell.exchanged, cell.rapport) : ''"
               >
                 <template v-if="cell">
                   <button
@@ -97,7 +135,7 @@ function cellTitle(a: string, b: string, shared: number, exchanged: number, rapp
                     class="theatre-matrix-rapport"
                     @click="emit('openStep', cell.rapport.file, cell.rapport.line)"
                   >{{ cell.rapport.nature }}</button>
-                  <span v-if="cell.shared" class="theatre-matrix-counts">{{ count(cell.shared) }} sc. · {{ count(cell.exchanged) }} répl.</span>
+                  <span v-if="cell.shared" class="theatre-matrix-counts">{{ sharedCounts(cell.shared, cell.exchanged) }}</span>
                 </template>
               </td>
             </tr>

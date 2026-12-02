@@ -1,4 +1,5 @@
 import { nameKey } from './cast';
+import { count, plural } from './plural';
 import { stripNotes } from './notes';
 import { parseDocument } from './parser';
 import { rapportAt, type RapportStep } from './relations';
@@ -53,4 +54,48 @@ export function relationMatrix(input: MatrixInput, upTo: number): { characters: 
     exchanged: exchanged.get(pairKey(a, b)) ?? 0,
   })));
   return { characters: input.characters, cells };
+}
+
+export interface GroupCell {
+  /** Rapports en vigueur d'un membre du groupe de la ligne envers un membre de celui de la colonne. */
+  rapports:  RapportStep[];
+  /** Leurs natures, de la plus fréquente à la plus rare. */
+  natures:   { nature: string; count: number }[];
+  /** Scènes où les deux groupes parlent (deux membres différents, pour un groupe face à lui-même). */
+  shared:    number;
+  /** Répliques où un membre de l'un répond à un membre de l'autre. */
+  exchanged: number;
+}
+
+/** La matrice des relations entre groupes, au même moment : l'intrigue au niveau des camps. */
+export function groupMatrix(input: MatrixInput, groups: { name: string; members: string[] }[], upTo: number): GroupCell[][] {
+  const exchanged = exchangesUpTo(input.sequences, upTo);
+  const scenes    = input.sequences.slice(0, upTo + 1).map((_, i) =>
+    new Set(Object.entries(input.replies).filter(([, r]) => (r[i] ?? 0) > 0).map(([name]) => nameKey(name))));
+  const pairs = (a: string[], b: string[]) => a.flatMap(x => b.filter(y => nameKey(x) !== nameKey(y)).map(y => [x, y] as const));
+
+  return groups.map(row => groups.map(col => {
+    const between  = pairs(row.members, col.members);
+    const rapports = [...new Set(between.flatMap(([a, b]) => rapportAt(input.steps, a, b, upTo) ?? []))];
+    const counts   = new Map<string, { nature: string; count: number }>();
+    for (const r of rapports) {
+      const key = r.nature.toLocaleLowerCase('fr');
+      counts.set(key, { nature: counts.get(key)?.nature ?? r.nature, count: (counts.get(key)?.count ?? 0) + 1 });
+    }
+    const exchangedPairs = new Set(between.map(([a, b]) => pairKey(a, b)));
+    return {
+      rapports,
+      natures:   [...counts.values()].sort((a, b) => b.count - a.count),
+      shared:    scenes.filter(present => between.some(([a, b]) => present.has(nameKey(a)) && present.has(nameKey(b)))).length,
+      exchanged: [...exchangedPairs].reduce((n, key) => n + (exchanged.get(key) ?? 0), 0),
+    };
+  }));
+}
+
+/** Ce que deux personnages, ou deux groupes, ont partagé : en toutes lettres pour l'infobulle, abrégé dans la case. */
+export function sharedText(shared: number, exchanged: number): string {
+  return `${plural(shared, 'scène')} ensemble · ${plural(exchanged, 'réplique échangée', 'répliques échangées')}`;
+}
+export function sharedCounts(shared: number, exchanged: number): string {
+  return `${count(shared)} sc. · ${count(exchanged)} répl.`;
 }
