@@ -28,7 +28,7 @@ const f = useLayoutDraft().fields('namePosition', 'nameCase', 'nameBold', 'dialo
         <label>droite <input type="number" min="0" step="1" v-model.number="f.dialogueRightIndent" /></label>
       </span>
     </div>
-    <label class="theatre-layout-field"><span>Didascalie d'ouverture</span>
+    <label class="theatre-layout-field"><span>Didascalie d’ouverture</span>
       <select v-model="f.openingAside">
         <option value="keep">dans la réplique</option>
         <option value="with-name">accolée au nom</option>

@@ -38,9 +38,9 @@ export function playMarkdown(spec: NewPlaySpec): string {
   if (spec.author) md += `\n*par ${spec.author}*\n`;
   md += '\n---\n\n';
 
-  if (spec.acts === 0) return md + scenesMarkdown(spec.scenes, 'Didascalie d\'ouverture', firstCharacter);
+  if (spec.acts === 0) return md + scenesMarkdown(spec.scenes, 'Didascalie d’ouverture', firstCharacter);
   for (let a = 1; a <= spec.acts; a++) {
-    md += `## Acte ${toRoman(a)}\n\n` + scenesMarkdown(spec.scenes, 'Didascalie', firstCharacter);
+    md += `## Acte ${toRoman(a)}\n\n` + scenesMarkdown(spec.scenes, 'Didascalie d’ouverture', firstCharacter);
   }
   return md;
 }

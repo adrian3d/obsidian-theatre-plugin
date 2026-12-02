@@ -18,7 +18,7 @@ export function exportDoneNotice(format: string, finalPath: string): void {
     f.createEl('button', { text: 'Ouvrir', cls: 'theatre-notice-btn' }, btn => {
       btn.addEventListener('click', () => {
         void shell.openPath(finalPath).then(error => {
-          if (error) new Notice(`Impossible d'ouvrir ${nodePath.basename(finalPath)} : ${error}`);
+          if (error) new Notice(`Impossible d’ouvrir ${nodePath.basename(finalPath)} : ${error}`);
         });
       });
     });

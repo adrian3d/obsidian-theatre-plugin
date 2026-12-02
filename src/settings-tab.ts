@@ -85,7 +85,7 @@ export class TheatreSettingTab extends PluginSettingTab {
     new Setting(this.containerEl)
       .setName('Personnages fixes')
       .setDesc('Proposés dans toutes les pièces (un par ligne). Pour une seule pièce, déclarez plutôt '
-        + 'personnages: dans son en-tête (index.md ou fichier de la pièce).')
+        + 'personnages: dans ses propriétés (index.md ou fichier de la pièce).')
       .addTextArea(t => {
         t.setPlaceholder('HAMLET\nOPHÉLIE\nGERTRUDE')
           .setValue(this.settings.characters.join('\n'))

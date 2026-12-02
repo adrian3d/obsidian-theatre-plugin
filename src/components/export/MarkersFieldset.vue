@@ -45,6 +45,6 @@ const f = useLayoutDraft().fields('numbering', 'notesColumn', 'runningHeads', 'r
         <option value="act-scene-page">acte-scène-page (1-2-7.)</option>
       </select>
     </label>
-    <p v-if="format === 'odt' && f.pageNumberStyle === 'act-scene-page'" class="theatre-layout-hint">L'ODT affiche le numéro de page seul.</p>
+    <p v-if="format === 'odt' && f.pageNumberStyle === 'act-scene-page'" class="theatre-layout-hint">L’ODT affiche le numéro de page seul.</p>
   </fieldset>
 </template>

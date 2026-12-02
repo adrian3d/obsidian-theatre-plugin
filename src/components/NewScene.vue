@@ -56,7 +56,7 @@ function confirm(): void {
     @keydown.enter="confirm"
   />
 
-  <p class="theatre-modal-label">Didascalie d'ouverture</p>
+  <p class="theatre-modal-label">Didascalie d’ouverture</p>
   <input
     type="text"
     placeholder="Ex : Le rideau se lève. La scène est vide."

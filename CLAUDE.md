@@ -102,7 +102,10 @@ Les mêmes mots partout : commandes, fenêtres, vues, notifications, README et g
 - **rapport** : relation qui évolue ; **repère** : l'encadré `> [!rapport]` qui le note dans la scène (« Noter un rapport… ») ;
 - **distribution** : la propriété `personnages:` de la pièce, rien d'autre ; le tableau Bases des fiches est le « tableau des fiches » ;
 - **nom d'une commande** : celle qui ouvre une vue ou une page porte le nom de ce qu'elle ouvre, celui de son onglet
-  (« Statistiques », « Relecture de la pièce ») ; le verbe est réservé à ce qui modifie (« Insérer une note », « Noter un rapport… »).
+  (« Statistiques », « Relecture de la pièce ») ; le verbe est réservé à ce qui modifie (« Insérer une note », « Noter un rapport… ») ;
+  « … » quand la commande demande encore quelque chose avant d'agir (fenêtre, liste de choix) ;
+- **propriétés** (pas « en-tête » ni « frontmatter »), **coffre** (pas « vault »), **Shift** (comme l'affiche Obsidian, pas « Maj ») ;
+- **répl.** pour abréger « réplique » ; apostrophe courbe (’) dans tout texte affiché.
 
 Dans les fichiers : encadré `[!rapport]`, rubrique `## Rapports` des fiches (rapports au lever du rideau) ; la propriété `relations` garde son nom. Les anciens `[!relation]` et `## Relations` ne sont plus lus.
 

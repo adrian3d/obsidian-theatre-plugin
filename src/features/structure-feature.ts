@@ -50,7 +50,7 @@ export const structureFeature: Feature = ctx => {
 
   plugin.addCommand({
     id: 'split-into-files',
-    name: 'Découper en actes/scènes (dossiers + fichiers)',
+    name: 'Découper en actes et scènes',
     checkCallback: (checking: boolean) => {
       const file = app.workspace.getActiveFile();
       if (!file) return false;

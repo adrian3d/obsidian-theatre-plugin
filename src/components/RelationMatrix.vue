@@ -96,7 +96,7 @@ function cellTitle(a: string, b: string, shared: number, exchanged: number, rapp
                     class="theatre-matrix-rapport"
                     @click="emit('openStep', cell.rapport.file, cell.rapport.line)"
                   >{{ cell.rapport.nature }}</button>
-                  <span v-if="cell.shared" class="theatre-matrix-counts">{{ cell.shared }} sc. · {{ cell.exchanged }} rép.</span>
+                  <span v-if="cell.shared" class="theatre-matrix-counts">{{ cell.shared }} sc. · {{ cell.exchanged }} répl.</span>
                 </template>
               </td>
             </tr>

@@ -14,14 +14,14 @@ describe('playMarkdown', () => {
       '---', 'personnages:', '  - ALICE, sa sœur', '  - BOB', '---', '',
       '# Les silences', '', '*par Ana*', '', '---', '',
       '## Acte I', '',
-      '### Scène 1', '', '*[Didascalie]*', '', '**ALICE :** ', '', '',
+      '### Scène 1', '', '*[Didascalie d’ouverture]*', '', '**ALICE :** ', '', '',
     ].join('\n'));
   });
 
   it('sans distribution ni auteur : pas de frontmatter, personnage générique', () => {
     expect(playMarkdown(spec())).toBe([
       '# Les silences', '', '---', '',
-      '## Acte I', '', '### Scène 1', '', '*[Didascalie]*', '', '**PERSONNAGE :** ', '', '',
+      '## Acte I', '', '### Scène 1', '', '*[Didascalie d’ouverture]*', '', '**PERSONNAGE :** ', '', '',
     ].join('\n'));
   });
 
@@ -29,8 +29,8 @@ describe('playMarkdown', () => {
     expect(playMarkdown(spec({ acts: 0, scenes: 2, cast: ['ZOÉ'] }))).toBe([
       '---', 'personnages:', '  - ZOÉ', '---', '',
       '# Les silences', '', '---', '',
-      '### Scène 1', '', '*[Didascalie d\'ouverture]*', '', '**ZOÉ :** ', '',
-      '### Scène 2', '', '*[Didascalie d\'ouverture]*', '', '**ZOÉ :** ', '', '',
+      '### Scène 1', '', '*[Didascalie d’ouverture]*', '', '**ZOÉ :** ', '',
+      '### Scène 2', '', '*[Didascalie d’ouverture]*', '', '**ZOÉ :** ', '', '',
     ].join('\n'));
   });
 

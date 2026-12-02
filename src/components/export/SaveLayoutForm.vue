@@ -6,7 +6,7 @@ const { saved } = defineProps<{ saved: readonly SavedLayout[] }>();
 const name = defineModel<string>('name', { required: true });
 const emit = defineEmits<{ save: [name: string] }>();
 
-const error     = computed(() => isBuiltinName(name.value) ? 'Ce nom est celui d\'un modèle fourni.' : '');
+const error     = computed(() => isBuiltinName(name.value) ? 'Ce nom est celui d’un modèle fourni.' : '');
 const replacing = computed(() => hasSavedName([...saved], name.value));
 const canSave   = computed(() => name.value.trim() !== '' && !error.value);
 

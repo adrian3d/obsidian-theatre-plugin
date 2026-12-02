@@ -310,7 +310,7 @@ describe('ExportDialog', () => {
       await modelName(wrapper).trigger('keydown', { key: 'Enter' });
       await saveButton(wrapper).trigger('click');
 
-      expect(hints(wrapper)).toContain('Ce nom est celui d\'un modèle fourni.');
+      expect(hints(wrapper)).toContain('Ce nom est celui d’un modèle fourni.');
       expect((saveButton(wrapper).element as HTMLButtonElement).disabled).toBe(true);
       expect(onSaveLayouts).not.toHaveBeenCalled();
     });
@@ -321,7 +321,7 @@ describe('ExportDialog', () => {
 
       await modelName(wrapper).setValue('Mon édition');
 
-      expect(hints(wrapper)).not.toContain('Ce nom est celui d\'un modèle fourni.');
+      expect(hints(wrapper)).not.toContain('Ce nom est celui d’un modèle fourni.');
       expect((saveButton(wrapper).element as HTMLButtonElement).disabled).toBe(false);
     });
 
@@ -616,7 +616,7 @@ describe('ExportDialog', () => {
       await checkbox(wrapper, 'Titres en gras').setValue(false);
       await control(wrapper, 'Nom').setValue('inline');
       await quad(wrapper, 'Retrait du texte (mm)', 'droite').setValue('5');
-      await control(wrapper, 'Didascalie d\'ouverture').setValue('own-line');
+      await control(wrapper, 'Didascalie d’ouverture').setValue('own-line');
       await checkbox(wrapper, 'Entre parenthèses').setValue(false);
       await control(wrapper, 'Numérotation').setValue('replies');
       await control(wrapper, 'Acte et scène en cours').setValue('footer');
@@ -680,7 +680,7 @@ describe('ExportDialog', () => {
       const radios = wrapper.findAll('.theatre-option-sub label');
       expect(radios.map(r => r.text())).toEqual([
         'Ordre de la distribution (avec les descriptions)',
-        'Ordre d\'apparition',
+        'Ordre d’apparition',
         'Par nombre de répliques (décroissant)',
       ]);
       expect(radios.map(r => (r.find('input').element as HTMLInputElement).checked)).toEqual([true, false, false]);
@@ -738,7 +738,7 @@ describe('ExportDialog', () => {
 
       await card(wrapper, 'Format anglo-saxon').trigger('click');
 
-      expect(hints(wrapper)).toContain('L\'ODT affiche le numéro de page seul.');
+      expect(hints(wrapper)).toContain('L’ODT affiche le numéro de page seul.');
     });
 
     it('en PDF, n\'affiche aucune de ces deux remarques', async () => {
@@ -748,7 +748,7 @@ describe('ExportDialog', () => {
       await control(wrapper, 'Forme').setValue('act-scene-page');
 
       expect(hints(wrapper)).not.toContain('En ODT, un filet sépare la colonne, sans lignes.');
-      expect(hints(wrapper)).not.toContain('L\'ODT affiche le numéro de page seul.');
+      expect(hints(wrapper)).not.toContain('L’ODT affiche le numéro de page seul.');
     });
 
     it('cache « Avec le titre de la pièce » quand l\'acte et la scène ne sont affichés nulle part', async () => {

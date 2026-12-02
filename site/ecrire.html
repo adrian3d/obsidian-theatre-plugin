@@ -28,7 +28,7 @@
   <main>
     <h1>Écrire au clavier</h1>
     <p class="lede">Répliques, vers et didascalies sans quitter le clavier : le plugin devine la suite.</p>
-    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#mise-en-forme">La pièce mise en forme pendant la frappe</a></li><li><a href="#repliques">Écrire une réplique : **</a></li><li><a href="#entree">Enchaîner sans lever les mains : Entrée et Maj+Entrée</a></li><li><a href="#didascalies">Didascalies : * et *(</a></li><li><a href="#palette">La palette de personnages : Ctrl+Maj+R</a></li><li><a href="#didascalie-raccourci">Encadrer une didascalie : Ctrl+Maj+D</a></li><li><a href="#guillemets">Guillemets français</a></li><li><a href="#raccourcis">Tous les raccourcis d’un coup d’œil</a></li></ul></div>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#mise-en-forme">La pièce mise en forme pendant la frappe</a></li><li><a href="#repliques">Écrire une réplique : **</a></li><li><a href="#entree">Enchaîner sans lever les mains : Entrée et Shift+Entrée</a></li><li><a href="#didascalies">Didascalies : * et *(</a></li><li><a href="#palette">La palette de personnages : Ctrl+Shift+R</a></li><li><a href="#didascalie-raccourci">Encadrer une didascalie : Ctrl+Shift+D</a></li><li><a href="#guillemets">Guillemets français</a></li><li><a href="#raccourcis">Tous les raccourcis d’un coup d’œil</a></li></ul></div>
 <h2 id="mise-en-forme">La pièce mise en forme pendant la frappe<a class="anchor" href="#mise-en-forme" aria-label="Lien vers cette section">#</a></h2>
 
 <p>En Aperçu en direct comme en mode Source, chaque nom de personnage prend sa couleur, les vers sont en retrait sous le nom et les didascalies passent en italique grisé. Le texte reste du Markdown pur : rien n’est ajouté au fichier.</p>
@@ -56,16 +56,16 @@
   <figcaption><b>« mar »</b> trouve MARTHE et UN MARIN ; la dernière ligne crée un nouveau personnage.</figcaption>
 </figure>
 
-<h2 id="entree">Enchaîner sans lever les mains : <kbd>Entrée</kbd> et <kbd>Maj</kbd>+<kbd>Entrée</kbd><a class="anchor" href="#entree" aria-label="Lien vers cette section">#</a></h2>
+<h2 id="entree">Enchaîner sans lever les mains : <kbd>Entrée</kbd> et <kbd>Shift</kbd>+<kbd>Entrée</kbd><a class="anchor" href="#entree" aria-label="Lien vers cette section">#</a></h2>
 
 <table>
   <tr><th>Touche</th><th>Où</th><th>Effet</th></tr>
   <tr><td><kbd>Entrée</kbd></td><td>en fin de réplique ou de didascalie</td><td>Ligne vide, puis <code>**</code> de la réplique suivante, liste des personnages ouverte.</td></tr>
   <tr><td><kbd>Entrée</kbd></td><td>sur un <code>**</code> laissé vide</td><td>Sort des répliques, comme on sort d’une liste à puces.</td></tr>
-  <tr><td><kbd>Maj</kbd>+<kbd>Entrée</kbd></td><td>en fin de réplique</td><td>Ligne suivante <b>dans la même réplique</b> : c’est ainsi qu’on écrit des vers.</td></tr>
+  <tr><td><kbd>Shift</kbd>+<kbd>Entrée</kbd></td><td>en fin de réplique</td><td>Ligne suivante <b>dans la même réplique</b> : c’est ainsi qu’on écrit des vers.</td></tr>
 </table>
 
-<p>Dans l’exemple ci-dessous, PAUL a été choisi avec <kbd>Entrée</kbd>, la première ligne tapée, puis <kbd>Maj</kbd>+<kbd>Entrée</kbd> a ouvert le second vers « Comme on rit des enfants. »</p>
+<p>Dans l’exemple ci-dessous, PAUL a été choisi avec <kbd>Entrée</kbd>, la première ligne tapée, puis <kbd>Shift</kbd>+<kbd>Entrée</kbd> a ouvert le second vers « Comme on rit des enfants. »</p>
 
 <figure>
   <img src="img/07-saisie.webp" width="1096" height="860" alt="Le résultat" loading="lazy">
@@ -88,16 +88,16 @@
   <figcaption><b>Didascalies en ligne</b> déjà présentes dans la pièce, puis les plus courantes.</figcaption>
 </figure>
 
-<h2 id="palette">La palette de personnages : <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd><a class="anchor" href="#palette" aria-label="Lien vers cette section">#</a></h2>
+<h2 id="palette">La palette de personnages : <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd><a class="anchor" href="#palette" aria-label="Lien vers cette section">#</a></h2>
 
-<p>Pour ceux qui préfèrent cliquer : <b>Insérer une réplique</b> ouvre la liste de tous les personnages de la pièce sous forme de boutons, et un champ pour en créer un nouveau.</p>
+<p>Pour ceux qui préfèrent cliquer : <b>Insérer une réplique…</b> ouvre la liste de tous les personnages de la pièce sous forme de boutons, et un champ pour en créer un nouveau.</p>
 
 <figure class="narrow">
-  <img src="img/11-inserer-replique.webp" width="592" height="286" alt="Insérer une réplique" loading="lazy">
-  <figcaption><b>Insérer une réplique.</b> Un clic insère <code>**NOM :** </code> au curseur.</figcaption>
+  <img src="img/11-inserer-replique.webp" width="592" height="286" alt="Insérer une réplique… Un clic insère **NOM :**  au curseur" loading="lazy">
+  <figcaption><b>Insérer une réplique…</b> Un clic insère <code>**NOM :** </code> au curseur.</figcaption>
 </figure>
 
-<h2 id="didascalie-raccourci">Encadrer une didascalie : <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>D</kbd><a class="anchor" href="#didascalie-raccourci" aria-label="Lien vers cette section">#</a></h2>
+<h2 id="didascalie-raccourci">Encadrer une didascalie : <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd><a class="anchor" href="#didascalie-raccourci" aria-label="Lien vers cette section">#</a></h2>
 
 <p><b>Insérer une didascalie</b> met le texte sélectionné entre astérisques. Sans sélection, en fin de ligne, elle saute une ligne et ouvre une didascalie <code>*…*</code>, curseur au milieu ; ailleurs, elle insère <code>**</code> au curseur pour une didascalie dans la phrase.</p>
 

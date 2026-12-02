@@ -24,7 +24,7 @@ describe('RelationMatrix', () => {
     expect(wrapper.find('.theatre-matrix-moment strong').text()).toBe('Acte I › Scène 2');
     const cells = wrapper.findAll('tbody tr')[0].findAll('td');
     expect(cells[1].find('.theatre-matrix-rapport').text()).toBe('rejet');
-    expect(cells[1].find('.theatre-matrix-counts').text()).toBe('2 sc. · 3 rép.');
+    expect(cells[1].find('.theatre-matrix-counts').text()).toBe('2 sc. · 3 répl.');
     expect(cells[0].classes()).toContain('theatre-matrix-self');
   });
 

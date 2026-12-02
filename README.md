@@ -34,7 +34,7 @@ Qui sentirait toujours aussi bon ?
 
 | Élément             | Syntaxe                                         | Résultat                                      |
 |---------------------|-------------------------------------------------|-----------------------------------------------|
-| Distribution        | `personnages:` dans l'en-tête (frontmatter)     | Autocomplétion, liste des personnages à l'export |
+| Distribution        | `personnages:` dans les propriétés              | Autocomplétion, liste des personnages à l'export |
 | Titre               | `# Titre`                                       | Titre de la pièce                             |
 | Acte                | `## Acte I`                                     | Saut de page + titre centré                   |
 | Scène               | `### Scène 1`                                   | Titre de scène                                |
@@ -58,7 +58,7 @@ Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnage
 | `**` en début de ligne | Personnages de **toute la pièce** (toutes ses scènes et sa distribution), le prochain interlocuteur probable en tête ; la recherche porte sur chaque mot, sans tenir compte des accents ; « Nouveau personnage » pour un nom inconnu |
 | `Entrée` en fin de réplique ou de didascalie | Ligne vide puis réplique suivante (autocomplétion ouverte) |
 | `Entrée` sur un `**` laissé vide | Sortir des répliques, comme pour une liste |
-| `Maj+Entrée` en fin de réplique | Vers suivant, dans la même réplique |
+| `Shift+Entrée` en fin de réplique | Vers suivant, dans la même réplique |
 | `*` en début de ligne | Didascalies déjà employées dans la pièce (les plus fréquentes d'abord), puis les courantes (« Un temps. », « Il sort. »…) |
 | `*(` dans une réplique | Didascalies en ligne : « (à part) », « (bas) »… |
 | `Ctrl+clic` sur un nom | Fiche du personnage (éditeur et mode lecture) |
@@ -79,7 +79,7 @@ L'éditeur souligne (infobulle au survol) :
 
 ### 🗂️ Fiches personnages
 
-**Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche (personnage, lieu, accessoire…)… »**, genre « Personnage ».
+**Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche : personnage, lieu, accessoire… »**, genre « Personnage ».
 
 - **Propriétés** : `personnage`, `âge`, `emploi`, `groupe`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview. Le `groupe` (une famille, un camp) range les personnages par blocs dans le tableau de présence, la matrice des relations et le tableau des fiches.
 - **Dans la pièce** : le bloc ` ```theatre-personnage``` ` de la fiche affiche, à jour, ses répliques, ses mots et sa durée, les scènes où il parle (un clic ouvre la scène), sa première et sa dernière apparition, et les personnages avec qui il partage la scène (un clic ouvre leur fiche). Rien n'est écrit dans la fiche : le bloc se recalcule à l'affichage et quand une scène change.
@@ -110,7 +110,7 @@ et reprendre au matin.
 - **Encadrés** `> [!note]`, `> [!todo]`, `> [!question]`… : visibles en lecture, repliables.
 - Commande **« Insérer une note (non exportée) »** : met la sélection en commentaire, ou ouvre un commentaire au curseur.
 - Commande **« Notes de la pièce »** : un onglet rassemble les notes de toutes les scènes, rangées par acte et scène, avec leur genre (note, à faire, question) ; un clic amène à la note.
-- **Fichier hors pièce** : `export: false` dans le frontmatter d'un fichier rangé parmi les scènes (scène coupée, notes d'acte) le sort de la pièce : ni export, ni statistiques, ni relecture. L'index garde son lien.
+- **Fichier hors pièce** : `export: false` dans les propriétés d'un fichier rangé parmi les scènes (scène coupée, notes d'acte) le sort de la pièce : ni export, ni statistiques, ni relecture. L'index garde son lien.
 
 ### 📓 Carnet de la pièce (world building)
 
@@ -122,7 +122,7 @@ Roméo et Juliette/Carnet/Lieux/Vérone.md
 Roméo et Juliette - Carnet/…                  ← pièce en un seul fichier
 ```
 
-- Commande **« Nouvelle fiche (personnage, lieu, accessoire…)… »** : choisir le genre (Personnage, Lieu, Accessoire, Thème, Contexte, Documentation, Mise en scène) et le nom ; la fiche est créée dans son dossier (Personnages, ou celui de son genre dans le carnet), avec ses rubriques et, pour le carnet, la propriété `carnet:` (pour Bases ou Dataview). Elle marche aussi depuis une fiche ou la page du carnet.
+- Commande **« Nouvelle fiche : personnage, lieu, accessoire… »** : choisir le genre (Personnage, Lieu, Accessoire, Thème, Contexte, Documentation, Mise en scène) et le nom ; la fiche est créée dans son dossier (Personnages, ou celui de son genre dans le carnet), avec ses rubriques et, pour le carnet, la propriété `carnet:` (pour Bases ou Dataview). Elle marche aussi depuis une fiche ou la page du carnet.
 - Commande **« Carnet de la pièce »** : la page d'accueil liste les fiches par genre, fiches personnages comprises. Le texte que vous y ajoutez est conservé, comme les liens vers des fiches encore à écrire.
 - Les liens `[[Vérone]]` du texte, les rétroliens et la vue graphe d'Obsidian relient les fiches aux scènes.
 
@@ -188,7 +188,7 @@ Les mots écrits dans vos pièces sont comptés jour par jour, en net (une suppr
 
 ### 📁 Découpage (facultatif)
 
-Commande **« Découper en actes/scènes »** dans la palette (`Ctrl+P`) :
+Commande **« Découper en actes et scènes »** dans la palette (`Ctrl+P`) :
 
 ```
 Roméo et Juliette/
@@ -240,7 +240,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 |----------|-------------|
 | Nouvelle pièce… | Initialiser une nouvelle pièce (titre, auteur, distribution, actes) |
 | Nouvelle scène… | Ajouter une scène dans le dossier courant, à la fin ou après la scène ouverte |
-| Insérer une réplique | Ouvrir la palette de personnages (`Ctrl+Shift+R`) |
+| Insérer une réplique… | Ouvrir la palette de personnages (`Ctrl+Shift+R`) |
 | Insérer une didascalie | Encadrer la sélection ou créer une didascalie (`Ctrl+Shift+D`) |
 | Insérer une scène numérotée | Nouvelle scène au curseur, scènes suivantes renumérotées |
 | Renuméroter les actes et scènes | Titres (et fichiers d'une pièce découpée) |
@@ -264,11 +264,11 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Comparer avec une version… | Différences depuis une version |
 | Insérer une note (non exportée) | Commentaire `%% … %%` sur la sélection ou au curseur |
 | Notes de la pièce | Toutes les notes et choses à faire, par scène |
-| Nouvelle fiche (personnage, lieu, accessoire…)… | Personnage, lieu, accessoire, thème, contexte, documentation, mise en scène |
+| Nouvelle fiche : personnage, lieu, accessoire… | Personnage, lieu, accessoire, thème, contexte, documentation, mise en scène |
 | Carnet de la pièce | Page d'accueil des fiches de travail |
 | Mettre à jour le carnet | Régénérer tout de suite l'accueil du carnet, la page et la carte des relations |
 | Statistiques | Panneau latéral des répliques et de l'objectif d'écriture |
-| Découper en actes/scènes | Éclater la pièce en dossiers et fichiers |
+| Découper en actes et scènes | Éclater la pièce en dossiers et fichiers |
 | Exporter en ODT… / en PDF… | Générer un fichier `.odt` ou `.pdf` |
 | Exporter le texte d'un rôle… | Ses répliques et leurs répliques d'appel, pour le comédien |
 | **Raccourcis** | Récapitulatif de tous les raccourcis du plugin |
@@ -292,7 +292,7 @@ Pré-requis : Obsidian ≥ 1.4.4, **version desktop** (le plugin ne fonctionne p
 
 1. Ouvrir la [dernière release](https://github.com/adrian3d/obsidian-theatre-plugin/releases/latest)
 2. Télécharger les trois fichiers `main.js`, `manifest.json` et `styles.css`
-3. Les placer dans `<votre vault>/.obsidian/plugins/theatre-writer/` (créer le dossier ; `.obsidian` est un dossier caché)
+3. Les placer dans `<votre coffre>/.obsidian/plugins/theatre-writer/` (créer le dossier ; `.obsidian` est un dossier caché)
 4. Redémarrer Obsidian, puis **Paramètres** → **Plugins tiers** → activer **Théâtre Writer**
 
 Pour mettre à jour, remplacer les trois fichiers par ceux de la nouvelle release.
@@ -305,7 +305,7 @@ Pour mettre à jour, remplacer les trois fichiers par ceux de la nouvelle releas
 
 ### Pré-requis
 - [Docker](https://docs.docker.com/get-docker/) avec Compose, et `make` : Node et npm tournent dans un conteneur (`compose.yaml`), rien à installer sur la machine.
-- Un **vault de test** dédié : le découpage et la création de scènes écrivent dans le vault, mieux vaut ne pas développer sur ses vraies pièces.
+- Un **coffre de test** dédié : le découpage et la création de scènes écrivent dans le coffre, mieux vaut ne pas développer sur ses vraies pièces.
 
 ### Mise en place
 
@@ -315,16 +315,16 @@ cd obsidian-theatre-plugin
 make install
 ```
 
-Relier le dépôt au vault de test par un lien symbolique (le nom du dossier doit être l'`id` du manifest, `theatre-writer`) :
+Relier le dépôt au coffre de test par un lien symbolique (le nom du dossier doit être l'`id` du manifest, `theatre-writer`) :
 
 ```bash
-ln -s "$PWD" /chemin/vers/vault-de-test/.obsidian/plugins/theatre-writer
+ln -s "$PWD" /chemin/vers/coffre-de-test/.obsidian/plugins/theatre-writer
 ```
 
 Sous Windows (invite de commandes en administrateur) :
 
 ```bat
-mklink /D "C:\chemin\vers\vault-de-test\.obsidian\plugins\theatre-writer" "C:\chemin\vers\obsidian-theatre-plugin"
+mklink /D "C:\chemin\vers\coffre-de-test\.obsidian\plugins\theatre-writer" "C:\chemin\vers\obsidian-theatre-plugin"
 ```
 
 ### Boucle de développement
@@ -333,7 +333,7 @@ mklink /D "C:\chemin\vers\vault-de-test\.obsidian\plugins\theatre-writer" "C:\ch
 make dev
 ```
 
-`make dev` (`npm run dev` dans le conteneur) recompile `main.js` à chaque modification ; `Ctrl+C` pour l'arrêter. Pour qu'Obsidian recharge le plugin sans redémarrer, installer dans le vault de test le plugin [Hot-Reload](https://github.com/pjeby/hot-reload) : il recharge automatiquement tout plugin dont le dossier contient un `.git`, ce qui est le cas du dépôt relié par le lien symbolique.
+`make dev` (`npm run dev` dans le conteneur) recompile `main.js` à chaque modification ; `Ctrl+C` pour l'arrêter. Pour qu'Obsidian recharge le plugin sans redémarrer, installer dans le coffre de test le plugin [Hot-Reload](https://github.com/pjeby/hot-reload) : il recharge automatiquement tout plugin dont le dossier contient un `.git`, ce qui est le cas du dépôt relié par le lien symbolique.
 
 Sans Hot-Reload : désactiver puis réactiver le plugin dans les paramètres, ou `Ctrl+R` pour recharger Obsidian.
 

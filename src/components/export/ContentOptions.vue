@@ -36,7 +36,7 @@ const role          = defineModel<string | null>('role', { default: null });
         </label>
         <label class="theatre-option-label">
           <input type="radio" value="appearance" v-model="order" />
-          Ordre d'apparition
+          Ordre d’apparition
         </label>
         <label class="theatre-option-label">
           <input type="radio" value="lines" v-model="order" />

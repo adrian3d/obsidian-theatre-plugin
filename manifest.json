@@ -3,7 +3,7 @@
   "name": "Théâtre Writer",
   "version": "1.2.1",
   "minAppVersion": "1.4.4",
-  "description": "Écriture de pièces de théâtre : formatage, autocomplétion, statistiques, découpage en fichiers, export ODT.",
+  "description": "Écriture de pièces de théâtre : mise en forme, autocomplétion, personnages et relations, carnet, versions, statistiques, export ODT et PDF.",
   "author": "Adrian Vaucoret",
   "authorUrl": "",
   "isDesktopOnly": true

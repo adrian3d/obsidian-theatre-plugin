@@ -28,7 +28,7 @@ export const replyFeature: Feature = ctx => {
 
   plugin.addCommand({
     id: 'insert-character-line',
-    name: 'Insérer une réplique',
+    name: 'Insérer une réplique…',
     hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'r' }],
     editorCallback: (editor: Editor, view) => void openInsertCharacter(ctx, editor, view.file),
   });

@@ -56,7 +56,7 @@ describe('nameIssueMessage', () => {
 
   it('signale un personnage absent de la distribution', () => {
     expect(nameIssueMessage('LAERTE', { kind: 'not-in-cast' })).toBe(
-      'LAERTE n’est pas dans la distribution (personnages: dans l’en-tête de la pièce).',
+      'LAERTE n’est pas dans la distribution (propriété personnages: de la pièce).',
     );
   });
 });

@@ -34,5 +34,5 @@ export function nameIssueMessage(name: string, issue: NameIssue): string {
     return `Faute de frappe ? Personnage proche : ${issue.suggestion}. `
       + 'Clic droit → « Renommer le personnage » pour corriger dans toute la pièce.';
   }
-  return `${name} n’est pas dans la distribution (personnages: dans l’en-tête de la pièce).`;
+  return `${name} n’est pas dans la distribution (propriété personnages: de la pièce).`;
 }

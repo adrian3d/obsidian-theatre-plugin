@@ -15,7 +15,7 @@ export class NewSceneModal extends VueModal {
 
   protected props() {
     return {
-      folderLabel:        this.folder.path || '(racine du vault)',
+      folderLabel:        this.folder.path || '(racine du coffre)',
       suggestedName:      suggestSceneName(this.folder),
       afterLabel:         this.after?.file.basename ?? null,
       suggestedNameAfter: this.after ? `Scène ${this.after.number}` : null,
