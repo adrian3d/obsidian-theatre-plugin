@@ -14,7 +14,7 @@ export const viewFeature: Feature = ({ plugin, app, host }) => {
   plugin.registerView(PRESENCE_VIEW_TYPE, leaf => new PresenceView(leaf, host));
 
   for (const [id, name, type] of [
-    ['read-play', 'Relire la pièce entière', READER_VIEW_TYPE],
+    ['read-play', 'Relecture de la pièce', READER_VIEW_TYPE],
     ['presence-table', 'Tableau de présence', PRESENCE_VIEW_TYPE],
   ] as const) {
     plugin.addCommand({
@@ -31,10 +31,10 @@ export const viewFeature: Feature = ({ plugin, app, host }) => {
 
   plugin.addCommand({
     id: 'show-stats',
-    name: 'Afficher les statistiques',
+    name: 'Statistiques',
     callback: () => void activateStatsView(app),
   });
-  plugin.addRibbonIcon('scroll-text', 'Théâtre Writer', () => void activateStatsView(app));
+  plugin.addRibbonIcon('scroll-text', 'Statistiques', () => void activateStatsView(app));
 
   const refreshStatsSoon = debounce(() => void refreshStatsViews(app), STATS_TYPING_DELAY, true);
   plugin.registerEvent(app.workspace.on('active-leaf-change', () => {

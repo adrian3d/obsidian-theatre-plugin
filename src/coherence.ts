@@ -1,5 +1,5 @@
 import { nameKey } from './cast';
-import { LINK_KINDS, type FixedLink, type RelationStep } from './relations';
+import { LINK_KINDS, type FixedLink, type RapportStep } from './relations';
 
 /**
  * Cohérence des personnages, signalée sans être imposée : la pièce peut vouloir ce qui paraît incohérent
@@ -31,7 +31,7 @@ export interface CoherenceInput {
   replies:    Record<string, number[]>;
   links:      FixedLink[];
   /** Rapports dans l'ordre de la pièce. */
-  steps:      RelationStep[];
+  steps:      RapportStep[];
   /** Âge déclaré dans la fiche, par `nameKey`. */
   ages:       Record<string, number>;
   /** Fiche de chaque personnage, par `nameKey`. */
@@ -231,8 +231,8 @@ function relationIssues(input: CoherenceInput): Issue[] {
   }
 
   // Bascule sans rencontre, et deux rapports différents dans la même scène.
-  const lastOf = new Map<string, RelationStep>();
-  const inScene = new Map<string, RelationStep[]>();
+  const lastOf = new Map<string, RapportStep>();
+  const inScene = new Map<string, RapportStep[]>();
   for (const s of input.steps) {
     const directions = s.mutual ? [[s.from, s.to], [s.to, s.from]] : [[s.from, s.to]];
     for (const [x, y] of directions) {

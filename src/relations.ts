@@ -3,7 +3,7 @@ import { nameKey } from './cast';
 /**
  * Relations entre personnages, en deux sortes :
  * - les liens, fixes (parenté, statut), en propriétés de la fiche ;
- * - les rapports, qui évoluent, en repères `> [!relation] A → B : nature` placés dans la scène où ils changent.
+ * - les rapports, qui évoluent, en repères `> [!rapport] A → B : nature` placés dans la scène où ils changent.
  */
 
 export interface Rapport {
@@ -15,12 +15,12 @@ export interface Rapport {
   note:   string;
 }
 
-export interface RelationMarker extends Rapport {
+export interface RapportMarker extends Rapport {
   line: number;
 }
 
 /** Un rapport à un moment de la pièce ; `scene` -1 : au lever du rideau (fiche). */
-export interface RelationStep extends Rapport {
+export interface RapportStep extends Rapport {
   scene:      number;
   sceneTitle: string;
   file:       string;
@@ -29,14 +29,14 @@ export interface RelationStep extends Rapport {
   absent?:    string[];
 }
 
-const MARKER_RE   = /^\s*>\s*\[!relation\][+-]?\s*(.+?)\s*(<->|↔|->|→|<-|←)\s*(.+?)\s*:\s*(.+?)\s*$/i;
+const MARKER_RE   = /^\s*>\s*\[!rapport\][+-]?\s*(.+?)\s*(<->|↔|->|→|<-|←)\s*(.+?)\s*:\s*(.+?)\s*$/i;
 const CALLOUT_RE  = /^\s*>\s*\[!/;
 const QUOTE_RE    = /^\s*>\s?(.*)$/;
 const INITIAL_RE  = /^\s*[-*]\s+\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]\s*\(([^)]+)\)\s*(?::\s*(.*))?$/;
 
-export function findRelationMarkers(text: string): RelationMarker[] {
-  const markers: RelationMarker[] = [];
-  let current: RelationMarker | null = null;
+export function findRapportMarkers(text: string): RapportMarker[] {
+  const markers: RapportMarker[] = [];
+  let current: RapportMarker | null = null;
   text.split('\n').forEach((line, i) => {
     const m = line.match(MARKER_RE);
     if (m) {
@@ -59,18 +59,18 @@ export function findRelationMarkers(text: string): RelationMarker[] {
   return markers;
 }
 
-export function relationMarker(r: Rapport): string {
-  const head = `> [!relation] ${r.from} ${r.mutual ? '↔' : '→'} ${r.to} : ${r.nature}`;
+export function rapportMarker(r: Rapport): string {
+  const head = `> [!rapport] ${r.from} ${r.mutual ? '↔' : '→'} ${r.to} : ${r.nature}`;
   return r.note.trim() ? `${head}\n> ${r.note.trim()}` : head;
 }
 
 /** Liens fixes de la fiche : propriété, libellé et propriété réciproque dans la fiche de l'autre. */
 export const LINK_KINDS: Record<string, { label: string; inverse: string }> = {
-  parents:   { label: 'Parents',   inverse: 'enfants' },
-  enfants:   { label: 'Enfants',   inverse: 'parents' },
-  conjoint:  { label: 'Conjoint',  inverse: 'conjoint' },
-  fratrie:   { label: 'Fratrie',   inverse: 'fratrie' },
-  relations: { label: 'Relations', inverse: 'relations' },
+  parents:   { label: 'Parents',      inverse: 'enfants' },
+  enfants:   { label: 'Enfants',      inverse: 'parents' },
+  conjoint:  { label: 'Conjoint',     inverse: 'conjoint' },
+  fratrie:   { label: 'Fratrie',      inverse: 'fratrie' },
+  relations: { label: 'Autres liens', inverse: 'relations' },
 };
 
 const LINK_RE = /^\s*\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]\s*$/;
@@ -111,9 +111,9 @@ export function linkTargets(value: unknown): string[] {
   });
 }
 
-/** Rapports au lever du rideau : `- [[NOM]] (nature) : phrase` dans la rubrique « Relations » de la fiche. */
+/** Rapports au lever du rideau : `- [[NOM]] (nature) : phrase` dans la rubrique « Rapports » de la fiche. */
 export function initialRapports(sheet: string, character: string): Rapport[] {
-  const section = sheet.split(/^## /m).find(part => /^Relations\s*$/m.test(part.split('\n')[0]));
+  const section = sheet.split(/^## /m).find(part => /^Rapports\s*$/m.test(part.split('\n')[0]));
   if (!section) return [];
   return section.split('\n').flatMap(line => {
     const m = line.match(INITIAL_RE);
@@ -124,8 +124,8 @@ export function initialRapports(sheet: string, character: string): Rapport[] {
 const same = (a: string, b: string) => nameKey(a) === nameKey(b);
 
 /** Le rapport `a` → `b` qui vaut à la scène `scene` : le dernier repère jusque-là, dans ce sens ou mutuel. */
-export function rapportAt(steps: RelationStep[], a: string, b: string, scene: number): RelationStep | null {
-  let found: RelationStep | null = null;
+export function rapportAt(steps: RapportStep[], a: string, b: string, scene: number): RapportStep | null {
+  let found: RapportStep | null = null;
   for (const s of steps) {
     if (s.scene > scene) break;
     const forward = same(s.from, a) && same(s.to, b);
@@ -136,8 +136,8 @@ export function rapportAt(steps: RelationStep[], a: string, b: string, scene: nu
 }
 
 /** La frise d'un personnage : ses rapports, partenaire par partenaire, dans l'ordre de la pièce. */
-export function timelineOf(steps: RelationStep[], name: string): { partner: string; steps: RelationStep[] }[] {
-  const byPartner = new Map<string, { partner: string; steps: RelationStep[] }>();
+export function timelineOf(steps: RapportStep[], name: string): { partner: string; steps: RapportStep[] }[] {
+  const byPartner = new Map<string, { partner: string; steps: RapportStep[] }>();
   for (const s of steps) {
     const partner = same(s.from, name) ? s.to : same(s.to, name) ? s.from : null;
     if (!partner) continue;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { relationMatrix, speakerSequence } from '../../src/relation-matrix';
 import { relationCanvas } from '../../src/relation-canvas';
-import type { RelationStep } from '../../src/relations';
+import type { RapportStep } from '../../src/relations';
 
-const step = (scene: number, from: string, to: string, nature: string, mutual = false): RelationStep =>
+const step = (scene: number, from: string, to: string, nature: string, mutual = false): RapportStep =>
   ({ scene, sceneTitle: `S${scene}`, from, to, mutual, nature, note: '', file: `S${scene}.md`, line: 2, absent: [] });
 
 const INPUT = {

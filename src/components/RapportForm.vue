@@ -28,16 +28,16 @@ function confirm(): void {
 </script>
 
 <template>
-  <h3>Évolution d’une relation</h3>
+  <h3>Noter un rapport</h3>
   <p class="theatre-save-hint">Un repère dans la scène, à l’endroit où le rapport change : jamais exporté.</p>
 
   <div class="theatre-relation-row">
     <select class="dropdown" v-model="from">
       <option v-for="name in ordered" :key="name" :value="name">{{ name }}</option>
     </select>
-    <span class="theatre-relation-direction">
+    <span class="theatre-rapport-direction">
       <button type="button" :class="{ 'is-selected': !mutual }" @click="mutual = false">→</button>
-      <button type="button" class="theatre-relation-mutual" :class="{ 'is-selected': mutual }" @click="mutual = true">↔</button>
+      <button type="button" class="theatre-rapport-mutual" :class="{ 'is-selected': mutual }" @click="mutual = true">↔</button>
     </span>
     <select class="dropdown" v-model="to">
       <option v-for="name in ordered" :key="name" :value="name">{{ name }}</option>
@@ -45,16 +45,16 @@ function confirm(): void {
   </div>
 
   <p class="theatre-modal-label">Rapport</p>
-  <input type="text" list="theatre-relation-natures" placeholder="Ex : méfiance, amour, trahison…" class="theatre-input-full" v-model="nature" @keydown.enter="confirm" />
-  <datalist id="theatre-relation-natures">
+  <input type="text" list="theatre-rapport-natures" placeholder="Ex : méfiance, amour, trahison…" class="theatre-input-full" v-model="nature" @keydown.enter="confirm" />
+  <datalist id="theatre-rapport-natures">
     <option v-for="n in natures" :key="n" :value="n" />
   </datalist>
 
   <p class="theatre-modal-label">En une phrase (facultatif)</p>
-  <input type="text" class="theatre-input-full theatre-relation-note" v-model="note" @keydown.enter="confirm" />
+  <input type="text" class="theatre-input-full theatre-rapport-note" v-model="note" @keydown.enter="confirm" />
 
   <div class="theatre-btn-row">
     <button class="theatre-cancel-btn" @click="emit('cancel')">Annuler</button>
-    <button class="theatre-confirm-btn" :disabled="!valid" @click="confirm">Marquer →</button>
+    <button class="theatre-confirm-btn" :disabled="!valid" @click="confirm">Noter →</button>
   </div>
 </template>

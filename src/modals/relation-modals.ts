@@ -1,11 +1,11 @@
 import { Notice, type App, type Editor, type TFile } from 'obsidian';
-import { insertRelationMarker } from '../editor-commands';
+import { insertRapportMarker } from '../editor-commands';
 import { LINK_CHOICES, addFixedLink } from '../relation-ops';
 import { newKinshipErrors } from '../coherence-query';
 import { ConfirmModal } from './confirm-modal';
 import type { Rapport } from '../relations';
 import { VueModal } from '../ui/vue-modal';
-import RelationMarkerForm from '../components/RelationMarkerForm.vue';
+import RapportForm from '../components/RapportForm.vue';
 import AddLinkForm, { type AddLinkSpec } from '../components/AddLinkForm.vue';
 
 export interface MarkerChoices {
@@ -15,17 +15,17 @@ export interface MarkerChoices {
   initialFrom:     string;
 }
 
-export class RelationMarkerModal extends VueModal {
+export class RapportModal extends VueModal {
   constructor(app: App, private editor: Editor, private choices: MarkerChoices) {
     super(app);
   }
 
-  protected component() { return RelationMarkerForm; }
+  protected component() { return RapportForm; }
 
   protected props() {
     return {
       ...this.choices,
-      onConfirm: (rapport: Rapport) => { insertRelationMarker(this.editor, rapport); this.close(); },
+      onConfirm: (rapport: Rapport) => { insertRapportMarker(this.editor, rapport); this.close(); },
       onCancel:  () => this.close(),
     };
   }

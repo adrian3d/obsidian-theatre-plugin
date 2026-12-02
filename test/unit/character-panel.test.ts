@@ -7,14 +7,14 @@ import { CharacterPanelView } from '../../src/character-panel-view';
 import { Signal } from '../../src/signal';
 import { DEFAULT_SETTINGS } from '../../src/types';
 
-const S1 = '### Scène 1\n\n**HAMLET :** Être.\n\n**OPHÉLIE :** Non.\n\n> [!relation] HAMLET → OPHÉLIE : rejet';
+const S1 = '### Scène 1\n\n**HAMLET :** Être.\n\n**OPHÉLIE :** Non.\n\n> [!rapport] HAMLET → OPHÉLIE : rejet';
 const S2 = '---\nstatut: brouillon\n---\n### Scène 2\n\n**HAMLET :** Encore.\n\n*Il sort.*';
 
 const play = () => FakeApp.with({
   'H/index.md': '---\npersonnages:\n  - HAMLET, prince de Danemark\n  - OPHÉLIE\n---\n# Hamlet\n',
   'H/Acte I/Scène 1.md': S1,
   'H/Acte I/Scène 2.md': S2,
-  'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\nâge: 30\nemploi: jeune premier\ngroupe: \n---\n# HAMLET\n\n## Relations\n\n- [[OPHÉLIE]] (amour)\n',
+  'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\nâge: 30\nemploi: jeune premier\ngroupe: \n---\n# HAMLET\n\n## Rapports\n\n- [[OPHÉLIE]] (amour)\n',
 });
 
 describe('loadPanelContext', () => {

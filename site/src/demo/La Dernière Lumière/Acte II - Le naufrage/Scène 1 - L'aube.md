@@ -16,7 +16,7 @@
 
 **MARTHE :** Une machine ne l'aurait pas rallumé.
 
-> [!relation] MARTHE → ANSELME : colère
+> [!rapport] MARTHE → ANSELME : colère
 
 **CLAIRE :** Arrêtez. Tous les deux. *(Montrant le marin.)* Il vous entend.
 

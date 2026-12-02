@@ -28,14 +28,14 @@
   <main>
     <h1>Relations entre personnages</h1>
     <p class="lede">Les liens qui ne changent pas, les rapports qui évoluent de scène en scène, et quatre façons de les voir.</p>
-    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#liens">Les liens : une seule commande, deux fiches</a></li><li><a href="#rapports">Les rapports : un repère à l’endroit où ils changent</a></li><li><a href="#fiche">Dans la fiche : la frise des rapports</a></li><li><a href="#page">La page « Relations »</a></li><li><a href="#matrice">La matrice des relations</a></li><li><a href="#canvas">La carte Canvas</a></li><li><a href="#bases">La distribution dans Bases</a></li><li><a href="#arbre">L’arbre généalogique (Breadcrumbs)</a></li><li><a href="#coherence">Vérifier la cohérence</a></li></ul></div>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#liens">Les liens : une seule commande, deux fiches</a></li><li><a href="#rapports">Les rapports : un repère à l’endroit où ils changent</a></li><li><a href="#fiche">Dans la fiche : la frise des rapports</a></li><li><a href="#page">La page « Relations »</a></li><li><a href="#matrice">La matrice des relations</a></li><li><a href="#canvas">La carte Canvas</a></li><li><a href="#bases">Le tableau des fiches dans Bases</a></li><li><a href="#arbre">L’arbre généalogique (Breadcrumbs)</a></li><li><a href="#coherence">Vérifier la cohérence</a></li></ul></div>
 <p>Le plugin distingue deux sortes de relations, écrites à deux endroits différents :</p>
 
 <table>
   <tr><th></th><th>Les liens</th><th>Les rapports</th></tr>
   <tr><td>Nature</td><td>Ce qui ne change pas : parenté, mariage, fratrie.</td><td>Ce qui évolue : amour, méfiance, colère, estime…</td></tr>
-  <tr><td>Où</td><td>Propriétés de la fiche : <code>parents</code>, <code>enfants</code>, <code>conjoint</code>, <code>fratrie</code>, <code>relations</code>.</td><td>Un encadré <code>&gt; [!relation]</code> dans la scène où le rapport change ; l’état initial dans la rubrique « Relations » de la fiche.</td></tr>
-  <tr><td>Commande</td><td><b>Ajouter un lien entre personnages…</b></td><td><b>Marquer une évolution de relation…</b></td></tr>
+  <tr><td>Où</td><td>Propriétés de la fiche : <code>parents</code>, <code>enfants</code>, <code>conjoint</code>, <code>fratrie</code>, <code>relations</code>.</td><td>Un encadré <code>&gt; [!rapport]</code> dans la scène où le rapport change ; l’état initial dans la rubrique « Rapports » de la fiche.</td></tr>
+  <tr><td>Commande</td><td><b>Ajouter un lien entre personnages…</b></td><td><b>Noter un rapport…</b></td></tr>
 </table>
 
 <h2 id="liens">Les liens : une seule commande, deux fiches<a class="anchor" href="#liens" aria-label="Lien vers cette section">#</a></h2>
@@ -49,7 +49,7 @@
 
 <h2 id="rapports">Les rapports : un repère à l’endroit où ils changent<a class="anchor" href="#rapports" aria-label="Lien vers cette section">#</a></h2>
 
-<p>Placez le curseur là où le rapport bascule, puis <b>Marquer une évolution de relation…</b> Les personnages de la scène sont proposés en premier ; <kbd>→</kbd> pour un rapport à sens unique, <kbd>↔</kbd> pour un rapport mutuel.</p>
+<p>Placez le curseur là où le rapport bascule, puis <b>Noter un rapport…</b> Les personnages de la scène sont proposés en premier ; <kbd>→</kbd> pour un rapport à sens unique, <kbd>↔</kbd> pour un rapport mutuel.</p>
 
 <figure class="narrow">
   <img src="img/19-marquer-relation.webp" width="592" height="384" alt="Scène 3, la nuit : ROSE s’inquiète pour MARTHE" loading="lazy">
@@ -58,7 +58,7 @@
 
 <p>Le plugin insère un encadré, jamais exporté :</p>
 
-<pre><code>&gt; [!relation] ROSE → MARTHE : inquiétude
+<pre><code>&gt; [!rapport] ROSE → MARTHE : inquiétude
 &gt; Elle a compté les éclipses de la lumière.</code></pre>
 
 <figure>
@@ -66,16 +66,16 @@
   <figcaption><b>Deux repères dans la scène 3.</b> Celui qu’on vient d’insérer (curseur dedans, il s’affiche en source) et « MARTHE ↔ PAUL : confiance », replié en cartouche.</figcaption>
 </figure>
 
-<p>On peut aussi l’écrire au clavier : dès <code>&gt; [</code>, le plugin propose <code>[!relation]</code>, puis à chaque étape ce qui vient ensuite. Les personnages, ceux de la scène en premier. La flèche, une fois le nom écrit : <code>→</code> son rapport envers l’autre, <code>↔</code> mutuel, <code>←</code> celui de l’autre envers lui. Le second personnage, suivi des deux-points. Enfin le rapport : ceux que la pièce emploie déjà, du plus fréquent au plus rare, puis des rapports courants. <kbd>Entrée</kbd> ou <kbd>Tab</kbd> choisit, et la suggestion suivante s’ouvre aussitôt.</p>
+<p>On peut aussi l’écrire au clavier : dès <code>&gt; [</code>, le plugin propose <code>[!rapport]</code>, puis à chaque étape ce qui vient ensuite. Les personnages, ceux de la scène en premier. La flèche, une fois le nom écrit : <code>→</code> son rapport envers l’autre, <code>↔</code> mutuel, <code>←</code> celui de l’autre envers lui. Le second personnage, suivi des deux-points. Enfin le rapport : ceux que la pièce emploie déjà, du plus fréquent au plus rare, puis des rapports courants. <kbd>Entrée</kbd> ou <kbd>Tab</kbd> choisit, et la suggestion suivante s’ouvre aussitôt.</p>
 
 <figure class="narrow">
   <img src="img/50-saisie-relation.webp" width="660" height="185" alt="Le rapport en cours de saisie : « co » propose « colère » et « confiance », chacun déjà employé une fois dans la pièce" loading="lazy">
   <figcaption><b>Le rapport en cours de saisie :</b> « co » propose « colère » et « confiance », chacun déjà employé une fois dans la pièce.</figcaption>
 </figure>
 
-<p>Le repère est daté par sa place : il reste juste si l’on déplace ou renumérote les scènes. L’état au lever du rideau s’écrit dans la rubrique « Relations » de la fiche :</p>
+<p>Le repère est daté par sa place : il reste juste si l’on déplace ou renumérote les scènes. L’état au lever du rideau s’écrit dans la rubrique « Rapports » de la fiche :</p>
 
-<pre><code><span class="h">## Relations</span>
+<pre><code><span class="h">## Rapports</span>
 
 - [[ANSELME]] (méfiance) : il veut automatiser le phare.
 - [[ROSE]] (amitié) : la seule visite qu'elle accepte.</code></pre>
@@ -115,20 +115,20 @@
   <figcaption><b>La carte générée</b>, avant tout réarrangement. Les flèches dans les deux sens entre ANSELME et MARTHE gagnent à être écartées à la main.</figcaption>
 </figure>
 
-<h2 id="bases">La distribution dans Bases<a class="anchor" href="#bases" aria-label="Lien vers cette section">#</a></h2>
+<h2 id="bases">Le tableau des fiches dans Bases<a class="anchor" href="#bases" aria-label="Lien vers cette section">#</a></h2>
 
-<p><b>Distribution de la pièce (Bases)</b> crée une fois <code>Carnet/Distribution.base</code> : toutes les fiches en tableau groupé par <code>groupe</code>, modifiables sur place (âge, emploi, groupe, liens), et en cartes. Ensuite, la base est à vous : ajoutez des colonnes, des filtres, des vues.</p>
+<p><b>Tableau des fiches (Bases)</b> crée une fois <code>Carnet/Fiches personnages.base</code> : toutes les fiches en tableau groupé par <code>groupe</code>, modifiables sur place (âge, emploi, groupe, liens), et en cartes. Ensuite, la base est à vous : ajoutez des colonnes, des filtres, des vues.</p>
 
-<p>Une distribution créée avant l’arrivée des groupes ne l’est pas : choisissez <b>Groupe</b> → <code>groupe</code> dans la barre de la vue, ou supprimez le fichier pour que la commande le recrée.</p>
+<p>Une base créée avant l’arrivée des groupes, sous l’ancien nom <code>Distribution.base</code>, n’est pas groupée : choisissez <b>Groupe</b> → <code>groupe</code> dans la barre de la vue, ou supprimez le fichier pour que la commande en crée une nouvelle.</p>
 
 <figure>
-  <img src="img/24-distribution-bases.webp" width="1396" height="370" alt="La distribution en tableau, groupée par groupe, propriétés éditables directement dans les cellules" loading="lazy">
-  <figcaption><b>La distribution en tableau</b>, groupée par groupe, propriétés éditables directement dans les cellules.</figcaption>
+  <img src="img/24-distribution-bases.webp" width="1396" height="370" alt="Le tableau des fiches, groupé par groupe, propriétés éditables directement dans les cellules" loading="lazy">
+  <figcaption><b>Le tableau des fiches</b>, groupé par groupe, propriétés éditables directement dans les cellules.</figcaption>
 </figure>
 
 <div class="callout warn">
   <span class="label">Plugins du cœur</span>
-  <p>Canvas et Bases sont des plugins du cœur d’Obsidian. Les commandes de carte et de distribution n’apparaissent que s’ils sont activés dans <b>Paramètres</b> → <b>Modules principaux</b>.</p>
+  <p>Canvas et Bases sont des plugins du cœur d’Obsidian. Les commandes de la carte et du tableau des fiches n’apparaissent que s’ils sont activés dans <b>Paramètres</b> → <b>Modules principaux</b>.</p>
 </div>
 
 <h2 id="arbre">L’arbre généalogique (Breadcrumbs)<a class="anchor" href="#arbre" aria-label="Lien vers cette section">#</a></h2>
@@ -153,7 +153,7 @@
 
 <h2 id="coherence">Vérifier la cohérence<a class="anchor" href="#coherence" aria-label="Lien vers cette section">#</a></h2>
 
-<p>Une famille mal nouée, un rapport jamais joué, un personnage oublié en route : <b>Vérifier la cohérence de la pièce</b> rassemble tout ce qui cloche dans un onglet, rangé par domaine. Rien n’est corrigé de force, une pièce peut vouloir ce qui paraît incohérent (Œdipe épouse sa mère) : <b>Incohérent</b> signale une impossibilité, <b>À vérifier</b> un point à regarder.</p>
+<p>Une famille mal nouée, un rapport jamais joué, un personnage oublié en route : <b>Cohérence de la pièce</b> rassemble tout ce qui cloche dans un onglet, rangé par domaine. Rien n’est corrigé de force, une pièce peut vouloir ce qui paraît incohérent (Œdipe épouse sa mère) : <b>Incohérent</b> signale une impossibilité, <b>À vérifier</b> un point à regarder.</p>
 
 <figure>
   <img src="img/48-coherence.webp" width="1388" height="328" alt="La cohérence de La Dernière Lumière, après avoir déclaré par erreur PAUL frère de MARTHE, sa mère" loading="lazy">

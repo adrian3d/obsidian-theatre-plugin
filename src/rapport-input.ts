@@ -1,7 +1,7 @@
 import { fold, nameKey } from './cast';
 
-/** Où en est la saisie d'un repère `> [!relation] A → B : nature`, et ce qui reste à compléter. */
-export type RelationInput =
+/** Où en est la saisie d'un repère `> [!rapport] A → B : nature`, et ce qui reste à compléter. */
+export type RapportInput =
   | { stage: 'callout'; start: number; query: string }
   | { stage: 'from'; start: number; query: string }
   | { stage: 'arrow'; start: number; query: string; from: string }
@@ -9,19 +9,19 @@ export type RelationInput =
   | { stage: 'nature'; start: number; query: string; from: string; to: string };
 
 const CALLOUT_RE = /^(\s*>\s*)(\[!?[a-zA-Z]*)$/;
-const HEAD_RE    = /^\s*>\s*\[!relation\][+-]?\s+/i;
+const HEAD_RE    = /^\s*>\s*\[!rapport\][+-]?\s+/i;
 const ARROW_RE   = /^(.+?)\s*(<->|↔|->|→|<-|←)\s*/;
 /** Ce qu'on tape pour une flèche : `-`, `->`, `<`, `<-`, `<->`, ou déjà la flèche. */
 const PARTIAL_ARROW_RE = /^[<>\-→↔←]{0,3}$/;
 
 const known = (names: string[], text: string) => names.find(n => nameKey(n) === nameKey(text.trim())) ?? null;
 
-/** La saisie en cours, d'après le texte de la ligne avant le curseur ; null hors d'un repère de relation. */
-export function relationInputAt(before: string, names: string[]): RelationInput | null {
+/** La saisie en cours, d'après le texte de la ligne avant le curseur ; null hors d'un repère de rapport. */
+export function rapportInputAt(before: string, names: string[]): RapportInput | null {
   const callout = before.match(CALLOUT_RE);
   if (callout) {
     const typed = callout[2].replace(/^\[!?/, '').toLowerCase();
-    return 'relation'.startsWith(typed) ? { stage: 'callout', start: callout[1].length, query: typed } : null;
+    return 'rapport'.startsWith(typed) ? { stage: 'callout', start: callout[1].length, query: typed } : null;
   }
 
   const head = before.match(HEAD_RE);

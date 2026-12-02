@@ -1,10 +1,10 @@
 import { nameKey } from './cast';
 import type { RelationsData } from './relations-query';
-import { characterLinks, type RelationStep } from './relations';
+import { characterLinks, type RapportStep } from './relations';
 
 const HEADER = [
   '> [!info] Page tenue à jour par Théâtre Writer',
-  '> Elle est réécrite à chaque mise à jour : écrivez dans les fiches (liens, rubrique « Relations ») et dans les scènes (repères `[!relation]`).',
+  '> Elle est réécrite à chaque mise à jour : écrivez dans les fiches (liens, rubrique « Rapports ») et dans les scènes (repères `[!rapport]`).',
 ];
 
 function linksSection(data: RelationsData, sheetLink: (name: string) => string): string[] {
@@ -17,8 +17,8 @@ function linksSection(data: RelationsData, sheetLink: (name: string) => string):
 }
 
 /** Les rapports groupés par paire de personnages, dans l'ordre où chaque paire apparaît. */
-function pairs(steps: RelationStep[]): { a: string; b: string; steps: RelationStep[] }[] {
-  const byPair = new Map<string, { a: string; b: string; steps: RelationStep[] }>();
+function pairs(steps: RapportStep[]): { a: string; b: string; steps: RapportStep[] }[] {
+  const byPair = new Map<string, { a: string; b: string; steps: RapportStep[] }>();
   for (const s of steps) {
     const key = [nameKey(s.from), nameKey(s.to)].sort().join('\u0000');
     if (!byPair.has(key)) byPair.set(key, { a: s.from, b: s.to, steps: [] });
@@ -27,7 +27,7 @@ function pairs(steps: RelationStep[]): { a: string; b: string; steps: RelationSt
   return [...byPair.values()];
 }
 
-function stepLine(s: RelationStep, sceneLink: (path: string, label: string) => string): string {
+function stepLine(s: RapportStep, sceneLink: (path: string, label: string) => string): string {
   const where   = s.scene < 0 ? s.sceneTitle : sceneLink(s.file, s.sceneTitle);
   const note    = s.note ? ` — ${s.note}` : '';
   const warning = s.absent?.length ? ` ⚠ ${s.absent.join(', ')} ne parle pas dans cette scène` : '';

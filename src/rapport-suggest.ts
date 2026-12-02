@@ -4,13 +4,13 @@ import {
   TFile,
 } from 'obsidian';
 import type { TheatreHost } from './host';
-import { rankCharacters, rankNatures, relationInputAt, type RelationInput } from './relation-input';
+import { rankCharacters, rankNatures, rapportInputAt, type RapportInput } from './rapport-input';
 import { loadRelations } from './relations-query';
 import { characterStats, sceneAt } from './stats';
 
 type CastHost = Pick<TheatreHost, 'characters'>;
 
-type RelationSuggestion =
+type RapportSuggestion =
   | { kind: 'callout' }
   | { kind: 'name'; name: string; inScene: boolean; then: 'arrow' | 'nature' }
   | { kind: 'arrow'; arrow: string; label: string }
@@ -25,9 +25,9 @@ const ARROWS = [
 /** Les rapports se relisent dans toute la pièce : pas à chaque frappe. */
 const NATURES_TTL = 5000;
 
-/** Saisie d'un repère `> [!relation] A → B : nature`, étape par étape. */
-export class RelationSuggest extends EditorSuggest<RelationSuggestion> {
-  private input: RelationInput | null = null;
+/** Saisie d'un repère `> [!rapport] A → B : nature`, étape par étape. */
+export class RapportSuggest extends EditorSuggest<RapportSuggestion> {
+  private input: RapportInput | null = null;
   /** Personnages de la pièce, lus en proposant le premier nom : de quoi savoir s'il est complet. */
   private names: { file: string; list: string[] } = { file: '', list: [] };
   private natures: { play: string; at: number; used: Map<string, number> } | null = null;
@@ -42,12 +42,12 @@ export class RelationSuggest extends EditorSuggest<RelationSuggestion> {
     if (!file || !/^\s*>/.test(before)) return null;
     // Avant toute lecture de la pièce (repère collé), le nom de la ligne fait foi.
     const names = this.names.file === file.path ? this.names.list : this.lineNames(before);
-    this.input = relationInputAt(before, names);
+    this.input = rapportInputAt(before, names);
     if (!this.input) return null;
     return { start: { line: cursor.line, ch: this.input.start }, end: cursor, query: this.input.query };
   }
 
-  async getSuggestions(ctx: EditorSuggestContext): Promise<RelationSuggestion[]> {
+  async getSuggestions(ctx: EditorSuggestContext): Promise<RapportSuggestion[]> {
     const input = this.input;
     if (!input || !ctx.file) return [];
     if (input.stage === 'callout') return [{ kind: 'callout' }];
@@ -67,11 +67,11 @@ export class RelationSuggest extends EditorSuggest<RelationSuggestion> {
       .map(c => ({ kind: 'name', ...c, then: input.stage === 'from' ? 'arrow' : 'nature' }));
   }
 
-  renderSuggestion(s: RelationSuggestion, el: HTMLElement): void {
+  renderSuggestion(s: RapportSuggestion, el: HTMLElement): void {
     el.addClass('theatre-suggest-item');
     switch (s.kind) {
       case 'callout':
-        el.createSpan({ text: '[!relation]' });
+        el.createSpan({ text: '[!rapport]' });
         el.createSpan({ cls: 'theatre-suggest-hint', text: 'rapport entre deux personnages' });
         break;
       case 'name':
@@ -89,7 +89,7 @@ export class RelationSuggest extends EditorSuggest<RelationSuggestion> {
     }
   }
 
-  selectSuggestion(s: RelationSuggestion): void {
+  selectSuggestion(s: RapportSuggestion): void {
     if (!this.context) return;
     const { editor, start, end } = this.context;
     const rest = editor.getLine(end.line).slice(end.ch);
@@ -97,7 +97,7 @@ export class RelationSuggest extends EditorSuggest<RelationSuggestion> {
     let swallow = 0;
     switch (s.kind) {
       case 'callout':
-        insertion = '[!relation] ';
+        insertion = '[!rapport] ';
         swallow = rest.match(/^\]?\s?/)?.[0].length ?? 0;
         break;
       case 'name':
@@ -116,7 +116,7 @@ export class RelationSuggest extends EditorSuggest<RelationSuggestion> {
 
   /** Les noms écrits dans la ligne, pour reconnaître la fin du premier : celui qui précède la flèche en cours. */
   private lineNames(before: string): string[] {
-    const head = before.match(/^\s*>\s*\[!relation\][+-]?\s+(.+?)\s+\S{0,3}$/i);
+    const head = before.match(/^\s*>\s*\[!rapport\][+-]?\s+(.+?)\s+\S{0,3}$/i);
     return head ? [head[1]] : [];
   }
 

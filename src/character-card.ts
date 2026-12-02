@@ -1,6 +1,6 @@
 import { nameKey } from './cast';
 import { ACT_RE, CHARACTER_RE, SCENE_RE, TITLE_RE, classifyLine, continuesReplique, frontmatterLineCount } from './parser';
-import { characterLinks, rapportAt, timelineOf, type FixedLink, type RelationStep } from './relations';
+import { characterLinks, rapportAt, timelineOf, type FixedLink, type RapportStep } from './relations';
 
 export interface Reply {
   name:  string;
@@ -63,7 +63,7 @@ export interface CardInput {
   rows:    { name: string; hue: number | null; replies: number[]; total: number }[];
   cast:    { name: string; description: string }[];
   links:   FixedLink[];
-  steps:   RelationStep[];
+  steps:   RapportStep[];
   /** Par `nameKey` du personnage. */
   sheets:  Record<string, SheetInfo>;
   /** `line` null : la scène occupe tout son fichier (pièce découpée). */
@@ -74,9 +74,9 @@ export interface CardInput {
 export interface CardRapport {
   partner: string;
   /** Son rapport envers le partenaire, en vigueur à la scène. */
-  toward:  RelationStep | null;
+  toward:  RapportStep | null;
   /** Celui du partenaire envers lui ; null s'il est mutuel (déjà dans `toward`). */
-  from:    RelationStep | null;
+  from:    RapportStep | null;
 }
 
 export interface CharacterCard {

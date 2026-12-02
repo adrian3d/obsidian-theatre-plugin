@@ -4,7 +4,7 @@ import type { Feature } from './feature';
 export const helpFeature: Feature = ({ plugin, app }) => {
   plugin.addCommand({
     id: 'show-shortcuts',
-    name: 'Afficher les raccourcis',
+    name: 'Raccourcis',
     callback: () => new ShortcutsModal(app).open(),
   });
 };

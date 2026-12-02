@@ -19,7 +19,7 @@ export class RelationMatrixView extends PlayFileView {
   }
 
   getViewType()    { return RELATION_MATRIX_VIEW_TYPE; }
-  getDisplayText() { return this.title ? `Relations — ${this.title}` : 'Matrice des relations'; }
+  getDisplayText() { return this.title ? `Matrice — ${this.title}` : 'Matrice des relations'; }
   getIcon()        { return 'network'; }
 
   protected async openPlay(): Promise<void> {

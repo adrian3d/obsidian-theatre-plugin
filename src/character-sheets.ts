@@ -19,7 +19,7 @@ function sheetTemplate(name: string, description: string): string {
     '',
     PRESENCE_BLOCK,
     '',
-    '## Relations',
+    '## Rapports',
     '',
   ].join('\n');
 }

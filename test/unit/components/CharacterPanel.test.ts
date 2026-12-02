@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import CharacterPanel from '../../../src/components/CharacterPanel.vue';
 import type { CharacterCard } from '../../../src/character-card';
-import type { RelationStep } from '../../../src/relations';
+import type { RapportStep } from '../../../src/relations';
 
-const step = (from: string, to: string, nature: string, mutual = false): RelationStep =>
+const step = (from: string, to: string, nature: string, mutual = false): RapportStep =>
   ({ scene: 1, sceneTitle: 'I › 2', from, to, mutual, nature, note: 'Au couvent.', file: 'S2.md', line: 7 });
 
 const CARD: CharacterCard = {

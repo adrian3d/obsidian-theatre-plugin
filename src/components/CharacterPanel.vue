@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { CharacterCard } from '../character-card';
-import type { RelationStep } from '../relations';
+import type { RapportStep } from '../relations';
 
 const { card, message } = defineProps<{
   card:    CharacterCard | null;
@@ -20,7 +20,7 @@ const stats = computed(() => card && `${plural(card.replies, 'réplique')} · ${
 const moment = computed(() => (card?.scene ? 'Rapports dans cette scène' : 'Rapports au lever du rideau'));
 const hue = computed(() => (card?.hue != null ? { '--theatre-hue': String(card.hue) } : {}));
 
-const stepTitle = (step: RelationStep) => step.sceneTitle + (step.note ? ` — ${step.note}` : '');
+const stepTitle = (step: RapportStep) => step.sceneTitle + (step.note ? ` — ${step.note}` : '');
 </script>
 
 <template>

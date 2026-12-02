@@ -69,7 +69,7 @@ describe('CharacterPresence', () => {
 });
 
 describe('CharacterPresence : relations', () => {
-  const step = (over: Partial<import('../../../src/relations').RelationStep>) => ({
+  const step = (over: Partial<import('../../../src/relations').RapportStep>) => ({
     scene: 0, sceneTitle: 'Acte I › Scène 1', from: 'HAMLET', to: 'OPHÉLIE', mutual: false, nature: 'amour', note: '', file: 'S1.md', line: 3, absent: [], ...over,
   });
 

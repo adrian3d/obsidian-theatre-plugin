@@ -159,19 +159,19 @@ describe('renameInCastValue', () => {
   });
 });
 
-describe('renameInContent : repères de relation', () => {
-  it('renomme toujours les noms d’un repère [!relation], même sans « aussi dans le texte »', () => {
-    const text = '**HAMLET :** Va.\n> [!relation] HAMLET → OPHÉLIE : rejet\n> HAMLET la repousse.';
+describe('renameInContent : repères de rapport', () => {
+  it('renomme toujours les noms d’un repère [!rapport], même sans « aussi dans le texte »', () => {
+    const text = '**HAMLET :** Va.\n> [!rapport] HAMLET → OPHÉLIE : rejet\n> HAMLET la repousse.';
 
     const result = renameInContent(text, 'HAMLET', 'LE PRINCE', false);
 
-    expect(result.content).toBe('**LE PRINCE :** Va.\n> [!relation] LE PRINCE → OPHÉLIE : rejet\n> HAMLET la repousse.');
+    expect(result.content).toBe('**LE PRINCE :** Va.\n> [!rapport] LE PRINCE → OPHÉLIE : rejet\n> HAMLET la repousse.');
     expect([result.labels, result.mentions, result.markers]).toEqual([1, 0, 1]);
   });
 
   it('renomme les deux côtés d’un repère, et seulement le mot entier', () => {
-    const result = renameInContent('> [!relation] OPHÉLIE ↔ HAMLET : amour\n> [!relation] HAMLETTE → HAMLET : jalousie', 'HAMLET', 'LE PRINCE', false);
-    expect(result.content).toBe('> [!relation] OPHÉLIE ↔ LE PRINCE : amour\n> [!relation] HAMLETTE → LE PRINCE : jalousie');
+    const result = renameInContent('> [!rapport] OPHÉLIE ↔ HAMLET : amour\n> [!rapport] HAMLETTE → HAMLET : jalousie', 'HAMLET', 'LE PRINCE', false);
+    expect(result.content).toBe('> [!rapport] OPHÉLIE ↔ LE PRINCE : amour\n> [!rapport] HAMLETTE → LE PRINCE : jalousie');
     expect(result.markers).toBe(2);
   });
 });

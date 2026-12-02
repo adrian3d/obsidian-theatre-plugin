@@ -1,5 +1,5 @@
 import { nameKey } from './cast';
-import { LINK_KINDS, type FixedLink, type RelationStep } from './relations';
+import { LINK_KINDS, type FixedLink, type RapportStep } from './relations';
 
 export interface CanvasNode {
   id:     string;
@@ -31,7 +31,7 @@ export interface CanvasData {
 
 export interface CanvasInput {
   characters: string[];
-  steps:      RelationStep[];
+  steps:      RapportStep[];
   links:      FixedLink[];
   /** Fiche de chaque personnage qui en a une. */
   sheets:     Record<string, string>;
@@ -60,7 +60,7 @@ function placeNodes(names: string[], sheets: Record<string, string>, previous: C
 }
 
 /** Une flèche par rapport (dans son sens, ou dans les deux s'il est mutuel), étiquetée de son évolution jusqu'au moment choisi. */
-function rapportEdges(steps: RelationStep[], upTo: number, canonical: (name: string) => string): CanvasEdge[] {
+function rapportEdges(steps: RapportStep[], upTo: number, canonical: (name: string) => string): CanvasEdge[] {
   const chains = new Map<string, { from: string; to: string; mutual: boolean; natures: string[] }>();
   for (const s of steps.filter(s => s.scene <= upTo)) {
     const [from, to] = s.mutual ? [s.from, s.to].sort((a, b) => nameKey(a).localeCompare(nameKey(b))) : [s.from, s.to];

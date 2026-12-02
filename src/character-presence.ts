@@ -5,7 +5,7 @@ import { loadPresence, type PlayScene, type PresenceData } from './presence-quer
 import { buildRelations } from './relations-query';
 import { buildCoherence } from './coherence-query';
 import type { Issue } from './coherence';
-import { characterLinks, timelineOf, type RelationStep } from './relations';
+import { characterLinks, timelineOf, type RapportStep } from './relations';
 import { formatDuration } from './stats';
 
 export interface CharacterScene {
@@ -67,7 +67,7 @@ export interface CharacterPresence {
   /** Liens fixes, rangés par propriété (parents, conjoint…). */
   links:    { kind: string; label: string; names: string[] }[];
   /** Rapports au fil de la pièce, partenaire par partenaire. */
-  timeline: { partner: string; steps: RelationStep[] }[];
+  timeline: { partner: string; steps: RapportStep[] }[];
   /** Signalements de cohérence qui le concernent. */
   issues:   Issue[];
   /** Scènes de la pièce, pour ouvrir celle où il parle. */

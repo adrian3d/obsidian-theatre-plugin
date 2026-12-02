@@ -7,7 +7,7 @@ export const coherenceFeature: Feature = ({ plugin, app }) => {
 
   plugin.addCommand({
     id: 'play-coherence',
-    name: 'Vérifier la cohérence de la pièce',
+    name: 'Cohérence de la pièce',
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;

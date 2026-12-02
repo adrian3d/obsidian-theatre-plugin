@@ -68,7 +68,7 @@ Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnage
 
 > Sur macOS, `Ctrl` est remplacé par `⌘`. Ces comportements ne s'appliquent qu'aux documents de théâtre (au moins deux répliques, une distribution, ou une scène d'une pièce découpée) : une note ordinaire contenant un `**Note :**` n'est pas affectée.
 
-La commande **« Afficher les raccourcis »** (palette `Ctrl+P`) ouvre un récapitulatif de tous ces raccourcis directement dans Obsidian.
+La commande **« Raccourcis »** (palette `Ctrl+P`) ouvre un récapitulatif de tous ces raccourcis directement dans Obsidian.
 
 ### 🔍 Vérifications
 
@@ -81,7 +81,7 @@ L'éditeur souligne (infobulle au survol) :
 
 **Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche (personnage, lieu, accessoire…)… »**, genre « Personnage ».
 
-- **Propriétés** : `personnage`, `âge`, `emploi`, `groupe`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview. Le `groupe` (une famille, un camp) range les personnages par blocs dans le tableau de présence, la matrice des relations et la distribution.
+- **Propriétés** : `personnage`, `âge`, `emploi`, `groupe`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview. Le `groupe` (une famille, un camp) range les personnages par blocs dans le tableau de présence, la matrice des relations et le tableau des fiches.
 - **Dans la pièce** : le bloc ` ```theatre-personnage``` ` de la fiche affiche, à jour, ses répliques, ses mots et sa durée, les scènes où il parle (un clic ouvre la scène), sa première et sa dernière apparition, et les personnages avec qui il partage la scène (un clic ouvre leur fiche). Rien n'est écrit dans la fiche : le bloc se recalcule à l'affichage et quand une scène change.
 - Commande **« Créer et compléter les fiches personnages »** : une fiche pour chaque personnage de la distribution ou des répliques qui n'en a pas, et le bloc « Dans la pièce » ajouté aux fiches écrites avant lui.
 - Commande **« Panneau du personnage »** : un panneau latéral qui suit le curseur et montre le personnage de la réplique en cours (description, âge, emploi, groupe, liens), ses rapports en vigueur dans la scène, dans les deux sens, et ses trois répliques précédentes ; chaque élément est cliquable.
@@ -123,7 +123,7 @@ Roméo et Juliette - Carnet/…                  ← pièce en un seul fichier
 ```
 
 - Commande **« Nouvelle fiche (personnage, lieu, accessoire…)… »** : choisir le genre (Personnage, Lieu, Accessoire, Thème, Contexte, Documentation, Mise en scène) et le nom ; la fiche est créée dans son dossier (Personnages, ou celui de son genre dans le carnet), avec ses rubriques et, pour le carnet, la propriété `carnet:` (pour Bases ou Dataview). Elle marche aussi depuis une fiche ou la page du carnet.
-- Commande **« Ouvrir le carnet de la pièce »** : la page d'accueil liste les fiches par genre, fiches personnages comprises. Le texte que vous y ajoutez est conservé, comme les liens vers des fiches encore à écrire.
+- Commande **« Carnet de la pièce »** : la page d'accueil liste les fiches par genre, fiches personnages comprises. Le texte que vous y ajoutez est conservé, comme les liens vers des fiches encore à écrire.
 - Les liens `[[Vérone]]` du texte, les rétroliens et la vue graphe d'Obsidian relient les fiches aux scènes.
 
 ### 🔗 Relations entre personnages
@@ -134,11 +134,11 @@ Deux sortes de relations, à deux endroits :
 - **Les rapports**, qui évoluent (amour, méfiance, trahison…), sont notés dans la scène où ils changent, par un encadré jamais exporté :
 
   ```markdown
-  > [!relation] HAMLET → OPHÉLIE : rejet
+  > [!rapport] HAMLET → OPHÉLIE : rejet
   > Il la repousse pour la protéger.
   ```
 
-  `→` pour un sens, `↔` pour un rapport mutuel. Commande **« Marquer une évolution de relation… »** : les personnages de la scène d'abord, les rapports déjà employés proposés. Au clavier, l'autocomplétion suit la saisie dès `> [` : `[!relation]`, les personnages (ceux de la scène d'abord), la flèche, puis les rapports de la pièce par fréquence et des rapports courants. Le repère est daté par sa place : il reste juste si l'on déplace ou renumérote les scènes. L'état au lever du rideau s'écrit dans la rubrique « Relations » de la fiche : `- [[OPHÉLIE]] (amour) : il l'aime.`
+  `→` pour un sens, `↔` pour un rapport mutuel. Commande **« Noter un rapport… »** : les personnages de la scène d'abord, les rapports déjà employés proposés. Au clavier, l'autocomplétion suit la saisie dès `> [` : `[!rapport]`, les personnages (ceux de la scène d'abord), la flèche, puis les rapports de la pièce par fréquence et des rapports courants. Le repère est daté par sa place : il reste juste si l'on déplace ou renumérote les scènes. L'état au lever du rideau s'écrit dans la rubrique « Rapports » de la fiche : `- [[OPHÉLIE]] (amour) : il l'aime.` Les versions précédentes écrivaient `[!relation]` et `## Relations` : ces anciens noms ne sont plus lus, remplacez-les par `[!rapport]` et `## Rapports`.
 
 Ce que le plugin en tire :
 
@@ -146,16 +146,16 @@ Ce que le plugin en tire :
 - **« Relations de la pièce »** : une page du carnet avec les liens et la chronologie de chaque paire. Une fois créée, elle se met à jour toute seule quand une fiche ou une scène change ; la carte Canvas et la page d'accueil du carnet aussi.
 - **« Matrice des relations »** : les personnages en lignes et en colonnes ; un curseur choisit le moment (du lever du rideau à la dernière scène) et chaque case donne le rapport en vigueur, les scènes partagées et les répliques échangées jusque-là. Les personnages d'un même groupe sont côte à côte.
 - **« Carte des relations (Canvas) »** : `Carnet/Relations.canvas`, fiches en cartes, rapports en flèches étiquetées de leur évolution (« amour → rejet »), liens par le bas des cartes. Les cartes déplacées à la main gardent leur place. Depuis la matrice, « Carte à ce moment » dessine la carte du moment choisi.
-- **« Distribution de la pièce (Bases) »** : `Carnet/Distribution.base`, toutes les fiches en tableau groupé par `groupe`, modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter.
+- **« Tableau des fiches (Bases) »** : `Carnet/Fiches personnages.base`, toutes les fiches en tableau groupé par `groupe`, modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter ; une base déjà créée sous son ancien nom, `Distribution.base`, reste celle qu'on ouvre.
 
-- **« Vérifier la cohérence de la pièce »** : un onglet qui rassemble, sans rien imposer, ce qui cloche. *Parenté* : son propre parent ou ancêtre, enfant et frère ou sœur de son parent, parent plus jeune que son enfant (propriété `âge`) sont incohérents ; parent à peine plus âgé, conjoints de la même famille, plus de deux parents sont à vérifier. *Liens et rapports* : lien écrit dans une seule fiche (bouton pour compléter l'autre), rapport entre personnages qui ne se croisent jamais, repère qui cite un muet de la scène, bascule sans rencontre, deux rapports dans la même scène. *Présence* : partenaires fréquents sans lien noté, personnage qui disparaît dans le dernier tiers, rôle muet jamais nommé. « Ajouter un lien… » vérifie la parenté avant d'écrire et demande confirmation.
+- **« Cohérence de la pièce »** : un onglet qui rassemble, sans rien imposer, ce qui cloche. *Parenté* : son propre parent ou ancêtre, enfant et frère ou sœur de son parent, parent plus jeune que son enfant (propriété `âge`) sont incohérents ; parent à peine plus âgé, conjoints de la même famille, plus de deux parents sont à vérifier. *Liens et rapports* : lien écrit dans une seule fiche (bouton pour compléter l'autre), rapport entre personnages qui ne se croisent jamais, repère qui cite un muet de la scène, bascule sans rencontre, deux rapports dans la même scène. *Présence* : partenaires fréquents sans lien noté, personnage qui disparaît dans le dernier tiers, rôle muet jamais nommé. « Ajouter un lien… » vérifie la parenté avant d'écrire et demande confirmation.
 - **« Arbre généalogique (Breadcrumbs) »** : avec le plugin communautaire [Breadcrumbs](https://github.com/SkepticMystic/breadcrumbs), `Carnet/Arbre généalogique.md` montre chaque famille en arbre, tenu à jour. La première fois, Théâtre Writer propose d'apprendre à Breadcrumbs les champs de parenté des fiches (`parents`, `enfants`, `conjoint`, `fratrie`) et leurs réciproques ; rien n'est retiré de ses réglages.
 
 Canvas et Bases sont des plugins du cœur d'Obsidian, Breadcrumbs un plugin communautaire : leurs commandes ne paraissent que s'ils sont activés.
 
 ### 🪪 Renommer un personnage
 
-Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (le nom suggéré par la vérification est prérempli). Le renommage porte sur toutes les scènes de la pièce, sur sa distribution et, en option, sur le nom cité dans le texte (mot entier, même casse). Renommer vers un nom existant fusionne les deux personnages. La fiche suit : elle est renommée (fichier, titre, propriété `personnage`, liens des autres fiches et du carnet), ou versée dans la fiche du nom existant en cas de fusion. Les repères `[!relation]` sont toujours renommés.
+Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (le nom suggéré par la vérification est prérempli). Le renommage porte sur toutes les scènes de la pièce, sur sa distribution et, en option, sur le nom cité dans le texte (mot entier, même casse). Renommer vers un nom existant fusionne les deux personnages. La fiche suit : elle est renommée (fichier, titre, propriété `personnage`, liens des autres fiches et du carnet), ou versée dans la fiche du nom existant en cas de fusion. Les repères `[!rapport]` sont toujours renommés.
 
 ### 🔢 Numérotation
 
@@ -167,7 +167,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 
 - **« Scène suivante »** / **« Scène précédente »**, en édition comme en lecture (raccourcis à choisir dans *Paramètres → Raccourcis*).
 - **« Aller à la scène… »** : liste des actes et scènes de la pièce.
-- **« Relire la pièce entière »** : toutes les scènes d'une pièce découpée dans une seule vue, mise à jour à chaque modification, avec un bouton *Modifier* par scène.
+- **« Relecture de la pièce »** : toutes les scènes d'une pièce découpée dans une seule vue, mise à jour à chaque modification, avec un bouton *Modifier* par scène.
 
 ### 📊 Statistiques
 
@@ -246,18 +246,18 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Renuméroter les actes et scènes | Titres (et fichiers d'une pièce découpée) |
 | Scène suivante / Scène précédente | Se déplacer de scène en scène |
 | Aller à la scène… | Choisir une scène de la pièce |
-| Relire la pièce entière | Vue continue de toutes les scènes |
+| Relecture de la pièce | Vue continue de toutes les scènes |
 | Renommer un personnage… | Dans toute la pièce |
 | Fiche du personnage… | Celui de la réplique sous le curseur, sinon au choix |
 | Créer et compléter les fiches personnages | Fiches manquantes créées, bloc « Dans la pièce » ajouté aux anciennes |
 | Panneau du personnage | Le personnage qui parle sous le curseur, ses rapports dans la scène, ses dernières répliques |
 | Ajouter un lien entre personnages… | Parenté, mariage, fratrie : écrit dans les deux fiches |
-| Marquer une évolution de relation… | Repère `[!relation]` au curseur |
+| Noter un rapport… | Repère `[!rapport]` au curseur |
 | Relations de la pièce | Page des liens et de la chronologie des rapports |
 | Matrice des relations | Rapports au moment choisi, scènes partagées, répliques échangées |
 | Carte des relations (Canvas) | Carte générée dans le carnet |
-| Distribution de la pièce (Bases) | Tableau des fiches modifiable sur place |
-| Vérifier la cohérence de la pièce | Parenté, liens, rapports et présence : ce qui cloche |
+| Tableau des fiches (Bases) | Fiches personnages en tableau, modifiable sur place |
+| Cohérence de la pièce | Parenté, liens, rapports et présence : ce qui cloche |
 | Arbre généalogique (Breadcrumbs) | Familles en arbre, si Breadcrumbs est installé |
 | Tableau de présence | Scènes × personnages |
 | Enregistrer une version de la pièce… | Figer la pièce sous un nom |
@@ -265,13 +265,13 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Insérer une note (non exportée) | Commentaire `%% … %%` sur la sélection ou au curseur |
 | Notes de la pièce | Toutes les notes et choses à faire, par scène |
 | Nouvelle fiche (personnage, lieu, accessoire…)… | Personnage, lieu, accessoire, thème, contexte, documentation, mise en scène |
-| Ouvrir le carnet de la pièce | Page d'accueil des fiches de travail |
+| Carnet de la pièce | Page d'accueil des fiches de travail |
 | Mettre à jour le carnet | Régénérer tout de suite l'accueil du carnet, la page et la carte des relations |
-| Afficher les statistiques | Ouvrir le panneau latéral des répliques et de l'objectif d'écriture |
+| Statistiques | Panneau latéral des répliques et de l'objectif d'écriture |
 | Découper en actes/scènes | Éclater la pièce en dossiers et fichiers |
 | Exporter en ODT… / en PDF… | Générer un fichier `.odt` ou `.pdf` |
 | Exporter le texte d'un rôle… | Ses répliques et leurs répliques d'appel, pour le comédien |
-| **Afficher les raccourcis** | Récapitulatif de tous les raccourcis du plugin |
+| **Raccourcis** | Récapitulatif de tous les raccourcis du plugin |
 
 ---
 

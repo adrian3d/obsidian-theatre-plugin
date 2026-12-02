@@ -57,7 +57,7 @@ En s'enfermant avec elle.
 
 **CLAIRE :** *(souriant)* C'est mon métier.
 
-> [!relation] PAUL → CLAIRE : amour
+> [!rapport] PAUL → CLAIRE : amour
 > Il ne le dit pas encore, mais il reste.
 
 *ANSELME entre sans frapper, le chapeau à la main.*
@@ -92,7 +92,7 @@ En s'enfermant avec elle.
 
 **ROSE :** Je parle comme une vieille qui a froid.
 
-> [!relation] ROSE → MARTHE : inquiétude
+> [!rapport] ROSE → MARTHE : inquiétude
 > Elle a compté les éclipses de la lumière.
 
 
@@ -102,7 +102,7 @@ En s'enfermant avec elle.
 
 **MARTHE :** Alors il verra la lumière. Tiens la manivelle. Ne la lâche pas, quoi qu'il arrive.
 
-> [!relation] MARTHE ↔ PAUL : confiance
+> [!rapport] MARTHE ↔ PAUL : confiance
 > Pour la première fois, elle lui confie la lumière.
 
 *Ils tournent ensemble. Noir.*
@@ -127,7 +127,7 @@ En s'enfermant avec elle.
 
 **MARTHE :** Une machine ne l'aurait pas rallumé.
 
-> [!relation] MARTHE → ANSELME : colère
+> [!rapport] MARTHE → ANSELME : colère
 
 **CLAIRE :** Arrêtez. Tous les deux. *(Montrant le marin.)* Il vous entend.
 
@@ -157,7 +157,7 @@ En s'enfermant avec elle.
 
 **PAUL :** Après, c'est moi qui monterai les marches.
 
-> [!relation] MARTHE ↔ ANSELME : estime
+> [!rapport] MARTHE ↔ ANSELME : estime
 > Elle comprend qu'il a plaidé pour elle.
 
 **MARTHE :** *(un temps, puis elle lui tend la plume)* Alors écris. Ton père chantait. Toi, tu écriras.

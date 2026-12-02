@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { CharacterPresence, CharacterSummary } from '../character-presence';
-import type { RelationStep } from '../relations';
+import type { RapportStep } from '../relations';
 
 const { summary, message, links = [], timeline = [], issues = [] } = defineProps<{
   summary:   CharacterSummary | null;
@@ -17,12 +17,12 @@ const emit = defineEmits<{
 }>();
 
 /** → : son rapport envers l'autre ; ← : celui de l'autre envers lui ; ↔ : mutuel. */
-function arrow(step: RelationStep): string {
+function arrow(step: RapportStep): string {
   if (step.mutual) return '↔';
   return summary && step.from.toLocaleUpperCase('fr') === summary.name.toLocaleUpperCase('fr') ? '→' : '←';
 }
 
-function stepTitle(step: RelationStep): string {
+function stepTitle(step: RapportStep): string {
   const where  = step.sceneTitle + (step.note ? ` — ${step.note}` : '');
   const absent = step.absent?.length ? ` ⚠ ${step.absent.join(', ')} ne parle pas dans cette scène` : '';
   return where + absent;

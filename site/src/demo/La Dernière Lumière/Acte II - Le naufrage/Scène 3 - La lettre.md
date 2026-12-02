@@ -14,7 +14,7 @@
 
 **PAUL :** Après, c'est moi qui monterai les marches.
 
-> [!relation] MARTHE ↔ ANSELME : estime
+> [!rapport] MARTHE ↔ ANSELME : estime
 > Elle comprend qu'il a plaidé pour elle.
 
 **MARTHE :** *(un temps, puis elle lui tend la plume)* Alors écris. Ton père chantait. Toi, tu écriras.

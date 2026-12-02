@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import RelationMarkerForm from '../../../src/components/RelationMarkerForm.vue';
+import RapportForm from '../../../src/components/RapportForm.vue';
 import AddLinkForm from '../../../src/components/AddLinkForm.vue';
 import { LINK_CHOICES } from '../../../src/relation-ops';
 
-describe('RelationMarkerForm', () => {
-  const mountForm = (onConfirm = vi.fn()) => mount(RelationMarkerForm, {
+describe('RapportForm', () => {
+  const mountForm = (onConfirm = vi.fn()) => mount(RapportForm, {
     props: { characters: ['HAMLET', 'OPHÉLIE', 'GERTRUDE'], sceneCharacters: ['OPHÉLIE', 'HAMLET'], natures: ['amour', 'rejet'], initialFrom: 'HAMLET', onConfirm },
   });
 
@@ -26,9 +26,9 @@ describe('RelationMarkerForm', () => {
     const wrapper = mountForm(onConfirm);
 
     await wrapper.findAll('select')[1].setValue('OPHÉLIE');
-    await wrapper.find('button.theatre-relation-mutual').trigger('click');
+    await wrapper.find('button.theatre-rapport-mutual').trigger('click');
     await wrapper.find('input[list]').setValue('  désarroi ');
-    await wrapper.find('input.theatre-relation-note').setValue(' Ils se perdent. ');
+    await wrapper.find('input.theatre-rapport-note').setValue(' Ils se perdent. ');
     await wrapper.find('.theatre-confirm-btn').trigger('click');
 
     expect(onConfirm).toHaveBeenCalledWith({ from: 'HAMLET', to: 'OPHÉLIE', mutual: true, nature: 'désarroi', note: 'Ils se perdent.' });

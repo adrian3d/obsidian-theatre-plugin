@@ -18,4 +18,4 @@ Seul rescapé du naufrage. Il ne dit pas un mot.
 ```theatre-personnage
 ```
 
-## Relations
+## Rapports

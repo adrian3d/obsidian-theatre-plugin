@@ -8,7 +8,7 @@ properties:
     displayName: Âge
 views:
   - type: table
-    name: Distribution
+    name: Tableau
     groupBy:
       property: groupe
       direction: ASC
@@ -24,7 +24,7 @@ views:
       - fratrie
       - relations
   - type: cards
-    name: Fiches
+    name: Cartes
     order:
       - file.name
       - emploi

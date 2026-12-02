@@ -94,6 +94,18 @@ champs d'emplacement avec un chemin fictif (`/home/camille/…`).
 Les fichiers de `site/src/demo/` évoluent avec les captures (nouvelle scène, version…) : les y recopier si une capture
 en dépend.
 
+## Vocabulaire de l'interface
+
+Les mêmes mots partout : commandes, fenêtres, vues, notifications, README et guide.
+- **relations** : l'ensemble des liens et des rapports (matrice, carte, page Relations), jamais un lien ou un rapport précis ;
+- **lien** : relation fixe, propriété de la fiche (`parents`, `enfants`, `conjoint`, `fratrie` ; `relations` s'affiche « Autres liens ») ;
+- **rapport** : relation qui évolue ; **repère** : l'encadré `> [!rapport]` qui le note dans la scène (« Noter un rapport… ») ;
+- **distribution** : la propriété `personnages:` de la pièce, rien d'autre ; le tableau Bases des fiches est le « tableau des fiches » ;
+- **nom d'une commande** : celle qui ouvre une vue ou une page porte le nom de ce qu'elle ouvre, celui de son onglet
+  (« Statistiques », « Relecture de la pièce ») ; le verbe est réservé à ce qui modifie (« Insérer une note », « Noter un rapport… »).
+
+Dans les fichiers : encadré `[!rapport]`, rubrique `## Rapports` des fiches (rapports au lever du rideau) ; la propriété `relations` garde son nom. Les anciens `[!relation]` et `## Relations` ne sont plus lus.
+
 ## Format Markdown de la pièce
 
 ```markdown
@@ -167,7 +179,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/character-panel-query.ts` / `src/character-panel-view.ts` | Contexte de la pièce pour le panneau (`loadPanelContext`) ; vue latérale `CharacterPanel.vue` qui suit le curseur par `editorActivity` |
 | `src/signal.ts` | `Signal` : événement partagé sans dépendance (`host.editorActivity`, émis par l'extension d'éditeur à chaque frappe ou mouvement du curseur) |
 | `src/character-block.ts` | Bloc ` ```theatre-personnage``` ` des fiches : `MarkdownRenderChild` montant `CharacterPresence.vue`, recalculé quand une scène change, sans écrire dans la fiche |
-| `src/relations.ts` | *Pur.* Relations : repères `> [!relation] A → B : nature` (`findRelationMarkers`, `relationMarker`), liens fixes de la fiche (`LINK_KINDS`, `linkTargets`, `characterLinks`), rapports au lever du rideau (`initialRapports`), `rapportAt`, `timelineOf` |
+| `src/relations.ts` | *Pur.* Relations : repères `> [!rapport] A → B : nature` (`findRapportMarkers`, `rapportMarker`), liens fixes de la fiche (`LINK_KINDS`, `linkTargets`, `characterLinks`), rapports au lever du rideau (`initialRapports`), `rapportAt`, `timelineOf` |
 | `src/relations-query.ts` | Relations d'une pièce (`buildRelations` sur la présence déjà calculée, `loadRelations`, `loadRelationMatrix`) : liens des fiches, rapports des fiches puis des scènes dans l'ordre, personnages muets signalés |
 | `src/relation-ops.ts` | `addFixedLink` : lien écrit dans les deux fiches (`LINK_CHOICES`, propriété et sa réciproque) |
 | `src/relations-page.ts` | *Pur.* Page « Relations » du carnet (liens, chronologie par paire) |
@@ -179,7 +191,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/carnet-sync.ts` | Pages générées du carnet (`Carnet.md`, `Relations.md`, `Relations.canvas`) remises à jour quand la pièce change, seulement si elles existent ; branché sur `metadataCache.on('changed')` dans `carnet-feature.ts`, au calme |
 | `src/relation-canvas-file.ts` / `src/relation-matrix-view.ts` | Écriture de `Carnet/Relations.canvas` (`updateRelationCanvas`, moment choisi retenu le temps de la session) ; vue `PlayFileView` de la matrice (`RelationMatrix.vue`) |
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
-| `src/relation-input.ts` / `src/relation-suggest.ts` | Autocomplétion d'un repère `> [!relation] A → B : nature`, étape par étape : analyse pure de la ligne (`relationInputAt`, `rankCharacters`, `rankNatures`), puis `EditorSuggest` |
+| `src/rapport-input.ts` / `src/rapport-suggest.ts` | Autocomplétion d'un repère `> [!rapport] A → B : nature`, étape par étape : analyse pure de la ligne (`rapportInputAt`, `rankCharacters`, `rankNatures`), puis `EditorSuggest` |
 | `src/presence-view.ts` | Coquille `PlayFileView` du tableau de présence montant `PresenceTable.vue` |
 | `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
 | `src/version-view.ts` | Coquille `VueView` de comparaison montant `VersionDiff.vue` |
@@ -195,7 +207,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/modals/` | Coquilles `VueModal`, une par fichier : insertion de réplique, export, nouvelle pièce, nouvelle scène, renommage, version, raccourcis ; `VaultFolderModal` (choix d'un dossier) |
 | `src/components/*.vue` | UI Vue : `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `VersionDiff` |
 | `src/stats-view.ts` | Coquille `VueView` montant `StatsPanel.vue`, données par `LiveQuery` |
-| `src/reader-view.ts` | Coquille `PlayFileView` « Relire la pièce entière » montant `PlayReader.vue` (rendu Markdown d'Obsidian) |
+| `src/reader-view.ts` | Coquille `PlayFileView` « Relecture de la pièce » montant `PlayReader.vue` (rendu Markdown d'Obsidian) |
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
 | `src/character-suggest.ts` | Autocomplétion des noms de personnages dans l'éditeur |
 | `src/main.ts` | Point d'entrée : réglages, services partagés, enregistrement des fonctionnalités |
@@ -225,7 +237,7 @@ Une pièce sans actes donne ses scènes directement à la racine du dossier. Dan
 fichier `Pièce.md`, les dossiers annexes sont `Pièce - Personnages/`, `Pièce - Versions/` et `Pièce - Carnet/` à côté
 (`sideFolderPath`). Depuis un fichier d'un dossier annexe, `resolvePlayFrom()` retrouve la pièce (`sidePlay()` : null hors d'un dossier annexe).
 
-Relations : les **liens** fixes sont des propriétés de la fiche (`parents`, `enfants`, `conjoint`, `fratrie`, `relations`) ; les **rapports** qui évoluent sont des encadrés `> [!relation] A → B : nature` dans la scène où ils changent (encadrés, donc exclus de l'export), datés par leur place. Renommer un personnage renomme sa fiche (`renameCharacterSheet`, fusion si la cible existe) et toujours les repères. Les commandes qui s'appuient sur un plugin du cœur (Bases, Canvas) passent par `corePluginEnabled()`, sur un plugin communautaire par une passerelle qui vérifie ce qu'il expose (`breadcrumbs-bridge.ts`) ; toucher aux réglages d'un autre plugin demande l'accord de l'auteur. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
+Relations : les **liens** fixes sont des propriétés de la fiche (`parents`, `enfants`, `conjoint`, `fratrie`, `relations`) ; les **rapports** qui évoluent sont des encadrés `> [!rapport] A → B : nature` dans la scène où ils changent (encadrés, donc exclus de l'export), datés par leur place. Renommer un personnage renomme sa fiche (`renameCharacterSheet`, fusion si la cible existe) et toujours les repères. Les commandes qui s'appuient sur un plugin du cœur (Bases, Canvas) passent par `corePluginEnabled()`, sur un plugin communautaire par une passerelle qui vérifie ce qu'il expose (`breadcrumbs-bridge.ts`) ; toucher aux réglages d'un autre plugin demande l'accord de l'auteur. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
 
 **Règle d'or** : l'assemblage (export ODT, stats, relecture, personnages…) se fait **toujours par scan physique** des dossiers, jamais en suivant les liens de `index.md`. Ajouter une scène = créer le fichier dans le bon dossier, c'est tout ; les liens de l'index ne servent qu'à la navigation et sont régénérés depuis le scan.
 
@@ -292,14 +304,14 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `renumber` | — | Renuméroter actes et scènes (titres, ou fichiers d'une pièce découpée) |
 | `next-scene` / `previous-scene` | — | Scène suivante / précédente (édition et lecture) |
 | `go-to-scene` | — | Aller à la scène… |
-| `read-play` | — | Relire la pièce entière (`reader-view.ts`) |
+| `read-play` | — | Relecture de la pièce (`reader-view.ts`) |
 | `rename-character` | — | Renommer un personnage dans toute la pièce (aussi au clic droit sur une réplique) |
 | `character-sheet` | — | Fiche du personnage (aussi Ctrl/⌘+clic sur un nom et clic droit) |
 | `complete-character-sheets` | — | Créer les fiches manquantes, ajouter le bloc « Dans la pièce » aux anciennes |
 | `character-panel` | — | Panneau latéral du personnage sous le curseur (`character-panel-view.ts`) |
-| `add-link` / `mark-relation` | — | Lien fixe dans les deux fiches / repère `[!relation]` au curseur (`relation-feature.ts`) |
+| `add-link` / `mark-relation` | — | Lien fixe dans les deux fiches / « Noter un rapport… » : repère `[!rapport]` au curseur (`relation-feature.ts`) |
 | `play-relations` / `relation-matrix` / `relation-canvas` | — | Page « Relations » du carnet / matrice avec curseur / carte Canvas (si Canvas est actif) |
-| `open-distribution` | — | `Carnet/Distribution.base`, créé une fois (si Bases est actif) |
+| `open-distribution` | — | Tableau des fiches : `Carnet/Fiches personnages.base`, créé une fois (si Bases est actif) ; une `Distribution.base` déjà créée reste celle qu'on ouvre |
 | `play-coherence` | — | Onglet « Cohérence de la pièce » (`coherence-view.ts`) |
 | `family-tree` | — | `Carnet/Arbre généalogique.md`, arbres dessinés par Breadcrumbs (si ce plugin communautaire est actif) |
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
@@ -307,11 +319,11 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |
 | `new-carnet-sheet` / `open-carnet` | — | Nouvelle fiche, personnage compris (`SHEET_CHOICES`) / page d'accueil du carnet (`carnet.ts`) |
 | `refresh-carnet` | — | Régénère aussitôt les pages du carnet (`refreshCarnetPages(…, true)` : accueil créé s'il manque) |
-| `show-stats` | — | Afficher le panneau statistiques |
+| `show-stats` | — | Panneau latéral des statistiques |
 | `split-into-files` | — | Découper la pièce en dossiers/fichiers |
 | `export-odt` / `export-pdf` | — | Exporter en ODT / en PDF |
 | `export-role` | — | Export PDF du texte d'un rôle, le personnage sous le curseur choisi d'avance |
-| `show-shortcuts` | — | Afficher les raccourcis |
+| `show-shortcuts` | — | Fenêtre des raccourcis |
 
 ## Export ODT et PDF
 

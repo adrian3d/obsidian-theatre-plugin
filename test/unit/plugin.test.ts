@@ -41,30 +41,30 @@ describe('TheatreWriterPlugin', () => {
       ['insert-note', 'Insérer une note (non exportée)', null],
       ['play-notes', 'Notes de la pièce', null],
       ['new-carnet-sheet', 'Nouvelle fiche (personnage, lieu, accessoire…)…', null],
-      ['open-carnet', 'Ouvrir le carnet de la pièce', null],
+      ['open-carnet', 'Carnet de la pièce', null],
       ['refresh-carnet', 'Mettre à jour le carnet', null],
       ['play-relations', 'Relations de la pièce', null],
-      ['open-distribution', 'Distribution de la pièce (Bases)', null],
-      ['read-play', 'Relire la pièce entière', null],
+      ['open-distribution', 'Tableau des fiches (Bases)', null],
+      ['read-play', 'Relecture de la pièce', null],
       ['presence-table', 'Tableau de présence', null],
       ['rename-character', 'Renommer un personnage…', null],
       ['character-sheet', 'Fiche du personnage…', null],
       ['complete-character-sheets', 'Créer et compléter les fiches personnages', null],
       ['character-panel', 'Panneau du personnage', null],
-      ['mark-relation', 'Marquer une évolution de relation…', null],
+      ['mark-relation', 'Noter un rapport…', null],
       ['add-link', 'Ajouter un lien entre personnages…', null],
       ['relation-matrix', 'Matrice des relations', null],
       ['relation-canvas', 'Carte des relations (Canvas)', null],
       ['family-tree', 'Arbre généalogique (Breadcrumbs)', null],
-      ['play-coherence', 'Vérifier la cohérence de la pièce', null],
+      ['play-coherence', 'Cohérence de la pièce', null],
       ['save-version', 'Enregistrer une version de la pièce…', null],
       ['compare-version', 'Comparer avec une version…', null],
-      ['show-stats', 'Afficher les statistiques', null],
+      ['show-stats', 'Statistiques', null],
       ['split-into-files', 'Découper en actes/scènes (dossiers + fichiers)', null],
       ['export-odt', 'Exporter en ODT…', null],
       ['export-pdf', 'Exporter en PDF…', null],
       ['export-role', 'Exporter le texte d’un rôle…', null],
-      ['show-shortcuts', 'Afficher les raccourcis', null],
+      ['show-shortcuts', 'Raccourcis', null],
     ].sort(byId));
   });
 
@@ -152,7 +152,7 @@ describe('Fiche du personnage…', () => {
 });
 
 describe('plugins facultatifs', () => {
-  it('« Distribution de la pièce (Bases) » n’est proposée que si Bases est actif', async () => {
+  it('« Tableau des fiches (Bases) » n’est proposée que si Bases est actif', async () => {
     const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n' });
     app.workspace.activeFile = app.file('P/Pièce.md') as never;
 

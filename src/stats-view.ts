@@ -20,7 +20,7 @@ export class TheatreStatsView extends VueView {
   }
 
   getViewType()    { return STATS_VIEW_TYPE; }
-  getDisplayText() { return 'Théâtre – Stats'; }
+  getDisplayText() { return 'Statistiques'; }
   getIcon()        { return 'bar-chart-2'; }
 
   async onOpen(): Promise<void> {

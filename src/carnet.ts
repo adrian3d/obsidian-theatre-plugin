@@ -25,7 +25,7 @@ export const CARNET_SHEETS: CarnetSheet[] = [
 /** Les fiches personnages vivent dans le dossier Personnages, mais se créent depuis la même fenêtre. */
 export const CHARACTER_SHEET = 'personnage';
 
-/** Genres proposés par « Nouvelle fiche du carnet… » : les personnages d'abord, puis le carnet. */
+/** Genres proposés par « Nouvelle fiche… » : les personnages d'abord, puis le carnet. */
 export const SHEET_CHOICES: { id: string; label: string }[] = [
   { id: CHARACTER_SHEET, label: 'Personnage' },
   ...CARNET_SHEETS.map(({ id, label }) => ({ id, label })),
@@ -133,7 +133,7 @@ export async function openCarnet(app: App, from: TFile): Promise<void> {
 const BASE_COLUMNS = ['file.name', 'personnage', 'âge', 'emploi', 'groupe', 'parents', 'enfants', 'conjoint', 'fratrie', 'relations'];
 
 /** Vue Bases des fiches personnages : un tableau modifiable sur place, et des cartes. */
-export function distributionBase(sheetsFolder: string): string {
+export function sheetsBase(sheetsFolder: string): string {
   return [
     'filters:',
     '  and:',
@@ -145,14 +145,14 @@ export function distributionBase(sheetsFolder: string): string {
     '    displayName: Âge',
     'views:',
     '  - type: table',
-    '    name: Distribution',
+    '    name: Tableau',
     '    groupBy:',
     '      property: groupe',
     '      direction: ASC',
     '    order:',
     ...BASE_COLUMNS.map(c => `      - ${c}`),
     '  - type: cards',
-    '    name: Fiches',
+    '    name: Cartes',
     '    order:',
     '      - file.name',
     '      - emploi',
@@ -161,14 +161,21 @@ export function distributionBase(sheetsFolder: string): string {
   ].join('\n');
 }
 
-/** Ouvre la distribution dans Bases ; le fichier n'est créé qu'une fois, l'auteur peut ensuite le modifier. */
-export async function openDistribution(app: App, from: TFile): Promise<void> {
+const SHEETS_BASE = 'Fiches personnages.base';
+/** Nom donné à la base avant que « distribution » soit réservé à `personnages:` : une base déjà créée reste celle qu'on ouvre. */
+const FORMER_SHEETS_BASE = 'Distribution.base';
+
+/** Ouvre le tableau des fiches dans Bases ; le fichier n'est créé qu'une fois, l'auteur peut ensuite le modifier. */
+export async function openSheetsBase(app: App, from: TFile): Promise<void> {
   const play   = resolvePlayFrom(app, from);
   const carnet = sideFolderPath(play, 'Carnet');
   await ensureFolder(app, carnet);
-  const path     = normalizePath(`${carnet}/Distribution.base`);
-  const existing = app.vault.getAbstractFileByPath(path);
-  const base     = existing instanceof TFile ? existing : await app.vault.create(path, distributionBase(sideFolderPath(play, 'Personnages')));
+  const existing = [SHEETS_BASE, FORMER_SHEETS_BASE]
+    .map(name => app.vault.getAbstractFileByPath(normalizePath(`${carnet}/${name}`)))
+    .find(file => file instanceof TFile);
+  const base = existing instanceof TFile
+    ? existing
+    : await app.vault.create(normalizePath(`${carnet}/${SHEETS_BASE}`), sheetsBase(sideFolderPath(play, 'Personnages')));
   await app.workspace.getLeaf().openFile(base);
 }
 

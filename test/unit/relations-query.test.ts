@@ -6,9 +6,9 @@ describe('loadRelations', () => {
   it('pièce découpée : liens des fiches, rapports au lever du rideau, puis repères des scènes dans l’ordre', async () => {
     const app = FakeApp.with({
       'H/index.md': '---\npersonnages:\n  - HAMLET\n  - OPHÉLIE\n  - GERTRUDE\n---\n# Hamlet\n',
-      'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n> [!relation] HAMLET ↔ HORATIO : amitié',
-      'H/Acte I/Scène 2.md': '---\nstatut: brouillon\n---\n### Scène 2\n\n**OPHÉLIE :** Non.\n\n> [!relation] HAMLET → OPHÉLIE : rejet\n> Au couvent.',
-      'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\nparents:\n  - "[[GERTRUDE]]"\n---\n# HAMLET\n\n## Relations\n\n- [[OPHÉLIE]] (amour) : il l’aime.\n',
+      'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n> [!rapport] HAMLET ↔ HORATIO : amitié',
+      'H/Acte I/Scène 2.md': '---\nstatut: brouillon\n---\n### Scène 2\n\n**OPHÉLIE :** Non.\n\n> [!rapport] HAMLET → OPHÉLIE : rejet\n> Au couvent.',
+      'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\nparents:\n  - "[[GERTRUDE]]"\n---\n# HAMLET\n\n## Rapports\n\n- [[OPHÉLIE]] (amour) : il l’aime.\n',
       'H/Personnages/GERTRUDE.md': '---\nenfants: "[[HAMLET]]"\n---\n# GERTRUDE\n',
     });
 
@@ -31,7 +31,7 @@ describe('loadRelations', () => {
 
   it('fichier seul : chaque repère est rangé dans la scène qui le précède', async () => {
     const app = FakeApp.with({
-      'Pièce.md': '# Pièce\n\n### Scène 1\n\n**A :** a\n\n> [!relation] A → B : crainte\n\n### Scène 2\n\n> [!relation] B → A : mépris\n',
+      'Pièce.md': '# Pièce\n\n### Scène 1\n\n**A :** a\n\n> [!rapport] A → B : crainte\n\n### Scène 2\n\n> [!rapport] B → A : mépris\n',
     });
 
     const data = await loadRelations(app as never, app.file('Pièce.md') as never);
@@ -42,7 +42,7 @@ describe('loadRelations', () => {
   it('depuis une fiche, retrouve la pièce', async () => {
     const app = FakeApp.with({
       'H/index.md': '# H\n',
-      'H/Scène 1.md': '### Scène 1\n\n> [!relation] A → B : x',
+      'H/Scène 1.md': '### Scène 1\n\n> [!rapport] A → B : x',
       'H/Personnages/A.md': '# A\n',
     });
     const data = await loadRelations(app as never, app.file('H/Personnages/A.md') as never);

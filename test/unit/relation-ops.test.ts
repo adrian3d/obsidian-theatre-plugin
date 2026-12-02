@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
 import { FakeEditor } from '../obsidian/fake-editor';
-import { insertRelationMarker } from '../../src/editor-commands';
+import { insertRapportMarker } from '../../src/editor-commands';
 import { LINK_CHOICES, addFixedLink } from '../../src/relation-ops';
 
-describe('insertRelationMarker', () => {
+describe('insertRapportMarker', () => {
   const rapport = { from: 'HAMLET', to: 'OPHÉLIE', mutual: false, nature: 'rejet', note: 'Au couvent.' };
 
   it('sur une ligne vide, écrit le repère à sa place', () => {
     const editor = FakeEditor.at('**HAMLET :** Va.\n\n|');
-    insertRelationMarker(editor as never, rapport);
-    expect(editor.marked()).toBe('**HAMLET :** Va.\n\n> [!relation] HAMLET → OPHÉLIE : rejet\n> Au couvent.\n|');
+    insertRapportMarker(editor as never, rapport);
+    expect(editor.marked()).toBe('**HAMLET :** Va.\n\n> [!rapport] HAMLET → OPHÉLIE : rejet\n> Au couvent.\n|');
   });
 
   it('au milieu d’un texte, l’ajoute après la ligne, séparé par une ligne vide', () => {
     const editor = FakeEditor.at('**HAMLET :** Va|.\n**OPHÉLIE :** Non.');
-    insertRelationMarker(editor as never, { ...rapport, note: '' });
-    expect(editor.getValue()).toBe('**HAMLET :** Va.\n\n> [!relation] HAMLET → OPHÉLIE : rejet\n\n**OPHÉLIE :** Non.');
+    insertRapportMarker(editor as never, { ...rapport, note: '' });
+    expect(editor.getValue()).toBe('**HAMLET :** Va.\n\n> [!rapport] HAMLET → OPHÉLIE : rejet\n\n**OPHÉLIE :** Non.');
   });
 });
 

@@ -1,7 +1,7 @@
 import { nameKey } from './cast';
 import { stripNotes } from './notes';
 import { parseDocument } from './parser';
-import { rapportAt, type RelationStep } from './relations';
+import { rapportAt, type RapportStep } from './relations';
 
 /** Qui parle, dans l'ordre des répliques d'une scène (les notes de l'auteur ne comptent pas). */
 export function speakerSequence(content: string): string[] {
@@ -10,7 +10,7 @@ export function speakerSequence(content: string): string[] {
 
 export interface MatrixInput {
   characters: string[];
-  steps:      RelationStep[];
+  steps:      RapportStep[];
   /** Répliques de chaque personnage, scène par scène. */
   replies:    Record<string, number[]>;
   /** Ordre des répliques de chaque scène. */
@@ -19,7 +19,7 @@ export interface MatrixInput {
 
 export interface MatrixCell {
   /** Rapport de la ligne envers la colonne, en vigueur au moment choisi. */
-  rapport:   RelationStep | null;
+  rapport:   RapportStep | null;
   /** Scènes où les deux parlent, jusqu'au moment choisi. */
   shared:    number;
   /** Répliques où l'un répond à l'autre, jusqu'au moment choisi. */

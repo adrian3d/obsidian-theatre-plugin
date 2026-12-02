@@ -20,7 +20,7 @@ describe('openCharacterSheet', () => {
       '# hamlet', '', '> prince de Danemark', '',
       '## Portrait', '', '',
       '## Dans la pièce', '', '```theatre-personnage', '```', '',
-      '## Relations', '',
+      '## Rapports', '',
     ].join('\n'));
     expect(app.metadataCache.getFileCache(app.file('Hamlet/Personnages/hamlet.md'))?.frontmatter)
       .toEqual({ personnage: 'hamlet', 'âge': null, emploi: null, groupe: null, relations: [] });
@@ -34,7 +34,7 @@ describe('openCharacterSheet', () => {
     await openCharacterSheet(app as never, app.file('Théâtre/Farce.md') as never, 'M. DUPONT/FILS');
 
     expect(app.vault.text('Théâtre/Farce - Personnages/M. DUPONT-FILS.md')).toBe(
-      '---\npersonnage: M. DUPONT/FILS\nâge: \nemploi: \ngroupe: \nrelations: []\n---\n# M. DUPONT/FILS\n\n## Portrait\n\n\n## Dans la pièce\n\n```theatre-personnage\n```\n\n## Relations\n',
+      '---\npersonnage: M. DUPONT/FILS\nâge: \nemploi: \ngroupe: \nrelations: []\n---\n# M. DUPONT/FILS\n\n## Portrait\n\n\n## Dans la pièce\n\n```theatre-personnage\n```\n\n## Rapports\n',
     );
   });
 
@@ -85,8 +85,8 @@ describe('CharacterPickerModal', () => {
 
 describe('withPresenceBlock', () => {
   it('ajoute le bloc sous « ## Dans la pièce » d’une ancienne fiche', () => {
-    expect(withPresenceBlock('# HAMLET\n\n## Dans la pièce\n\nMes notes.\n\n## Relations\n'))
-      .toBe('# HAMLET\n\n## Dans la pièce\n\n```theatre-personnage\n```\n\nMes notes.\n\n## Relations\n');
+    expect(withPresenceBlock('# HAMLET\n\n## Dans la pièce\n\nMes notes.\n\n## Rapports\n'))
+      .toBe('# HAMLET\n\n## Dans la pièce\n\n```theatre-personnage\n```\n\nMes notes.\n\n## Rapports\n');
   });
 
   it('ajoute la rubrique à la fin d’une fiche qui ne l’a pas', () => {

@@ -1,5 +1,5 @@
 import { Notice, TFile, debounce, type TAbstractFile } from 'obsidian';
-import { openCarnet, openDistribution, openRelationsPage } from '../carnet';
+import { openCarnet, openRelationsPage, openSheetsBase } from '../carnet';
 import { carnetToRefresh, refreshCarnetPages } from '../carnet-sync';
 import { NewCarnetSheetModal } from '../modals/new-carnet-sheet-modal';
 import { activeMarkdownFile, corePluginEnabled, type Feature } from './feature';
@@ -40,11 +40,11 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
 
   plugin.addCommand({
     id: 'open-distribution',
-    name: 'Distribution de la pièce (Bases)',
+    name: 'Tableau des fiches (Bases)',
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file || !corePluginEnabled(app, 'bases')) return false;
-      if (!checking) void openDistribution(app, file);
+      if (!checking) void openSheetsBase(app, file);
       return true;
     },
   });
@@ -77,7 +77,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
 
   plugin.addCommand({
     id: 'open-carnet',
-    name: 'Ouvrir le carnet de la pièce',
+    name: 'Carnet de la pièce',
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;

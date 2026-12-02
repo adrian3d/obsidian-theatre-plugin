@@ -20,7 +20,7 @@ export function carnetToRefresh(app: App, file: TFile): string | null {
 }
 
 /**
- * Remet à jour les pages générées du carnet après un changement dans la pièce (fiche, lien, repère de relation) :
+ * Remet à jour les pages générées du carnet après un changement dans la pièce (fiche, lien, repère de rapport) :
  * seulement celles que l'auteur a déjà créées, sans les ouvrir. `force` crée aussi la page d'accueil qui manque.
  * Renvoie les pages réécrites.
  */

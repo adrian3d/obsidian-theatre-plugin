@@ -20,7 +20,7 @@ Veuve d'un gardien, elle a repris la lumière à la mort de son mari. Taiseuse, 
 ```theatre-personnage
 ```
 
-## Relations
+## Rapports
 
 - [[ANSELME]] (méfiance) : il veut automatiser le phare.
 - [[ROSE]] (amitié) : la seule visite qu'elle accepte.

@@ -1,28 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import {
-  LINK_KINDS, characterLinks, findRelationMarkers, initialRapports, linkTargets, rapportAt, relationMarker, timelineOf,
-  type RelationStep,
+  LINK_KINDS, characterLinks, findRapportMarkers, initialRapports, linkTargets, rapportAt, rapportMarker, timelineOf,
+  type RapportStep,
 } from '../../src/relations';
 
-describe('findRelationMarkers', () => {
+describe('findRapportMarkers', () => {
   it('lit un repère : qui, vers qui, quel rapport, et la phrase qui suit', () => {
-    const text = '**HAMLET :** Va.\n> [!relation] HAMLET → OPHÉLIE : rejet\n> Il la repousse,\n> pour la protéger.\n\nSuite.';
+    const text = '**HAMLET :** Va.\n> [!rapport] HAMLET → OPHÉLIE : rejet\n> Il la repousse,\n> pour la protéger.\n\nSuite.';
 
-    expect(findRelationMarkers(text)).toEqual([
+    expect(findRapportMarkers(text)).toEqual([
       { line: 1, from: 'HAMLET', to: 'OPHÉLIE', mutual: false, nature: 'rejet', note: 'Il la repousse, pour la protéger.' },
     ]);
   });
 
   it('comprend ↔ et <-> pour un rapport mutuel, ->, et ← qui inverse le sens', () => {
     const text = [
-      '> [!relation] HAMLET ↔ HORATIO : amitié',
-      '> [!relation] HAMLET <-> LAERTE : rivalité',
-      '> [!relation] POLONIUS -> HAMLET : méfiance',
-      '> [!relation] HAMLET ← CLAUDIUS : haine',
-      '> [!RELATION]- LE SPECTRE → HAMLET : commandement',
+      '> [!rapport] HAMLET ↔ HORATIO : amitié',
+      '> [!rapport] HAMLET <-> LAERTE : rivalité',
+      '> [!rapport] POLONIUS -> HAMLET : méfiance',
+      '> [!rapport] HAMLET ← CLAUDIUS : haine',
+      '> [!RAPPORT]- LE SPECTRE → HAMLET : commandement',
     ].join('\n');
 
-    expect(findRelationMarkers(text).map(m => [m.from, m.to, m.mutual, m.nature])).toEqual([
+    expect(findRapportMarkers(text).map(m => [m.from, m.to, m.mutual, m.nature])).toEqual([
       ['HAMLET', 'HORATIO', true, 'amitié'],
       ['HAMLET', 'LAERTE', true, 'rivalité'],
       ['POLONIUS', 'HAMLET', false, 'méfiance'],
@@ -32,14 +32,14 @@ describe('findRelationMarkers', () => {
   });
 
   it('ignore un encadré mal formé et les autres encadrés', () => {
-    expect(findRelationMarkers('> [!relation] HAMLET aime OPHÉLIE\n> [!note] HAMLET → OPHÉLIE : x')).toEqual([]);
+    expect(findRapportMarkers('> [!rapport] HAMLET aime OPHÉLIE\n> [!note] HAMLET → OPHÉLIE : x')).toEqual([]);
   });
 
   it('écrit un repère dans le format qu’il sait relire', () => {
-    const marker = relationMarker({ from: 'HAMLET', to: 'OPHÉLIE', mutual: false, nature: 'rejet', note: 'Il la repousse.' });
-    expect(marker).toBe('> [!relation] HAMLET → OPHÉLIE : rejet\n> Il la repousse.');
-    expect(findRelationMarkers(marker)[0]).toMatchObject({ from: 'HAMLET', to: 'OPHÉLIE', nature: 'rejet', note: 'Il la repousse.' });
-    expect(relationMarker({ from: 'A', to: 'B', mutual: true, nature: 'amitié', note: '' })).toBe('> [!relation] A ↔ B : amitié');
+    const marker = rapportMarker({ from: 'HAMLET', to: 'OPHÉLIE', mutual: false, nature: 'rejet', note: 'Il la repousse.' });
+    expect(marker).toBe('> [!rapport] HAMLET → OPHÉLIE : rejet\n> Il la repousse.');
+    expect(findRapportMarkers(marker)[0]).toMatchObject({ from: 'HAMLET', to: 'OPHÉLIE', nature: 'rejet', note: 'Il la repousse.' });
+    expect(rapportMarker({ from: 'A', to: 'B', mutual: true, nature: 'amitié', note: '' })).toBe('> [!rapport] A ↔ B : amitié');
   });
 });
 
@@ -56,8 +56,8 @@ describe('liens de la fiche', () => {
     expect(linkTargets(null)).toEqual([]);
   });
 
-  it('lit les rapports au lever du rideau dans la rubrique « Relations » de la fiche', () => {
-    const sheet = '# HAMLET\n\n## Relations\n\n- [[OPHÉLIE]] (amour) : il l’aime.\n- [[GERTRUDE]] (reproche)\n- Une note libre.\n\n## Autre\n\n- [[X]] (y)';
+  it('lit les rapports au lever du rideau dans la rubrique « Rapports » de la fiche', () => {
+    const sheet = '# HAMLET\n\n## Rapports\n\n- [[OPHÉLIE]] (amour) : il l’aime.\n- [[GERTRUDE]] (reproche)\n- Une note libre.\n\n## Autre\n\n- [[X]] (y)';
     expect(initialRapports(sheet, 'HAMLET')).toEqual([
       { from: 'HAMLET', to: 'OPHÉLIE', mutual: false, nature: 'amour', note: 'il l’aime.' },
       { from: 'HAMLET', to: 'GERTRUDE', mutual: false, nature: 'reproche', note: '' },
@@ -65,7 +65,7 @@ describe('liens de la fiche', () => {
   });
 });
 
-const step = (scene: number, from: string, to: string, nature: string, mutual = false): RelationStep =>
+const step = (scene: number, from: string, to: string, nature: string, mutual = false): RapportStep =>
   ({ scene, sceneTitle: scene < 0 ? 'Au lever du rideau' : `Scène ${scene + 1}`, from, to, mutual, nature, note: '', file: '', line: null });
 
 describe('chronologie', () => {
@@ -104,7 +104,7 @@ describe('characterLinks', () => {
     ];
     expect(characterLinks(links, 'hamlet')).toEqual([
       { kind: 'parents', label: 'Parents', names: ['GERTRUDE', 'CLAUDIUS'] },
-      { kind: 'relations', label: 'Relations', names: ['OPHÉLIE'] },
+      { kind: 'relations', label: 'Autres liens', names: ['OPHÉLIE'] },
     ]);
   });
 });

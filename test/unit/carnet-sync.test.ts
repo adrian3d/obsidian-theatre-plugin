@@ -63,8 +63,8 @@ describe('refreshCarnetPages', () => {
   it('la carte garde le moment choisi dans la matrice', async () => {
     const app = FakeApp.with({
       'D/index.md': '# La danse\n',
-      'D/Scène 1.md': '### Scène 1\n\n**A :** a\n\n> [!relation] A → B : amour',
-      'D/Scène 2.md': '### Scène 2\n\n**B :** b\n\n> [!relation] A → B : rejet',
+      'D/Scène 1.md': '### Scène 1\n\n**A :** a\n\n> [!rapport] A → B : amour',
+      'D/Scène 2.md': '### Scène 2\n\n**B :** b\n\n> [!rapport] A → B : rejet',
     });
     const scene = app.file('D/Scène 1.md');
     await updateRelationCanvas(app as never, scene as never, 0);

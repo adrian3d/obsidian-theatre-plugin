@@ -3,7 +3,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { groupBlocks, hasGroups } from '../groups';
 import { relationMatrix } from '../relation-matrix';
 import type { MatrixData } from '../relations-query';
-import type { RelationStep } from '../relations';
+import type { RapportStep } from '../relations';
 
 const { data, canvas = false } = defineProps<{ data: MatrixData | null; canvas?: boolean }>();
 const emit = defineEmits<{
@@ -30,11 +30,11 @@ const starts  = computed(() => {
 });
 const opensGroup = (i: number) => grouped.value && starts.value.some(b => b.start === i && i > 0);
 
-function arrow(step: RelationStep): string {
+function arrow(step: RapportStep): string {
   return step.mutual ? '↔' : '→';
 }
 
-function cellTitle(a: string, b: string, shared: number, exchanged: number, rapport: RelationStep | null): string {
+function cellTitle(a: string, b: string, shared: number, exchanged: number, rapport: RapportStep | null): string {
   const r = rapport ? `${rapport.from} ${arrow(rapport)} ${rapport.to} : ${rapport.nature} (${rapport.sceneTitle})` : `${a} → ${b} : aucun rapport noté`;
   return `${r}\n${shared} scène(s) ensemble · ${exchanged} réplique(s) échangée(s)`;
 }

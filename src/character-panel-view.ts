@@ -35,7 +35,7 @@ export class CharacterPanelView extends VueView {
   }
 
   getViewType()    { return CHARACTER_PANEL_VIEW_TYPE; }
-  getDisplayText() { return 'Personnage'; }
+  getDisplayText() { return 'Panneau du personnage'; }
   getIcon()        { return 'user'; }
 
   async onOpen(): Promise<void> {

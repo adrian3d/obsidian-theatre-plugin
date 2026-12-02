@@ -20,6 +20,6 @@ Il compte les marches au lieu de chanter. Partagé entre la fidélité à sa mè
 ```theatre-personnage
 ```
 
-## Relations
+## Rapports
 
 - [[CLAIRE]] (admiration) : il apprend ses vers par cœur.

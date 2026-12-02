@@ -18,6 +18,6 @@ Maire de Kerlan depuis vingt ans. Il croit au progrès, et il a peur de la mer.
 ```theatre-personnage
 ```
 
-## Relations
+## Rapports
 
 - [[MARTHE]] (estime) : il la respecte, sans le lui dire.

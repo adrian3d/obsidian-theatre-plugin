@@ -2,7 +2,7 @@ import type { App, TFile } from 'obsidian';
 import { editorContent, playTitle, resolvePlayFrom, type PlayInfo } from './assembler';
 import { playSheets } from './play-sheets';
 import { loadPresence, type PlayScene, type PresenceResult } from './presence-query';
-import { LINK_KINDS, findRelationMarkers, initialRapports, linkTargets, type FixedLink, type RelationStep } from './relations';
+import { LINK_KINDS, findRapportMarkers, initialRapports, linkTargets, type FixedLink, type RapportStep } from './relations';
 import { nameKey } from './cast';
 import { speakerSequence } from './relation-matrix';
 
@@ -15,7 +15,7 @@ export interface RelationsData {
   scenes:     { title: string; file: string; line: number | null }[];
   links:      FixedLink[];
   /** Rapports dans l'ordre de la pièce, ceux du lever du rideau d'abord. */
-  steps:      RelationStep[];
+  steps:      RapportStep[];
 }
 
 export const CURTAIN = 'Au lever du rideau';
@@ -33,13 +33,13 @@ function sceneIndex(scenes: PlayScene[], file: TFile, line: number): number {
   return index;
 }
 
-async function sceneSteps(app: App, play: PlayInfo, presence: PresenceResult): Promise<RelationStep[]> {
+async function sceneSteps(app: App, play: PlayInfo, presence: PresenceResult): Promise<RapportStep[]> {
   const { data, scenes } = presence;
   const speaks = (name: string, scene: number) =>
     (data.rows.find(r => nameKey(r.name) === nameKey(name))?.replies[scene] ?? 0) > 0;
-  const steps: RelationStep[] = [];
+  const steps: RapportStep[] = [];
   for (const file of play.files) {
-    for (const m of findRelationMarkers(await read(app, file))) {
+    for (const m of findRapportMarkers(await read(app, file))) {
       const scene  = sceneIndex(scenes, file, m.line);
       const absent = scene < 0 ? [] : [m.from, m.to].filter(n => !speaks(n, scene));
       steps.push({ ...m, scene, sceneTitle: scene < 0 ? CURTAIN : data.scenes[scene].title, file: file.path, absent });
@@ -48,9 +48,9 @@ async function sceneSteps(app: App, play: PlayInfo, presence: PresenceResult): P
   return steps;
 }
 
-async function sheetRelations(app: App, play: PlayInfo): Promise<{ links: FixedLink[]; steps: RelationStep[] }> {
+async function sheetRelations(app: App, play: PlayInfo): Promise<{ links: FixedLink[]; steps: RapportStep[] }> {
   const links: FixedLink[] = [];
-  const steps: RelationStep[] = [];
+  const steps: RapportStep[] = [];
   for (const { character, file, frontmatter } of playSheets(app, play)) {
     for (const kind of Object.keys(LINK_KINDS)) {
       for (const to of linkTargets(frontmatter[kind])) links.push({ from: character, to, kind });

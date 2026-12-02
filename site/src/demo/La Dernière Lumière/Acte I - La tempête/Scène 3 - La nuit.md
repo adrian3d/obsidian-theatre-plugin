@@ -12,7 +12,7 @@
 
 **ROSE :** Je parle comme une vieille qui a froid.
 
-> [!relation] ROSE → MARTHE : inquiétude
+> [!rapport] ROSE → MARTHE : inquiétude
 > Elle a compté les éclipses de la lumière.
 
 
@@ -22,7 +22,7 @@
 
 **MARTHE :** Alors il verra la lumière. Tiens la manivelle. Ne la lâche pas, quoi qu'il arrive.
 
-> [!relation] MARTHE ↔ PAUL : confiance
+> [!rapport] MARTHE ↔ PAUL : confiance
 > Pour la première fois, elle lui confie la lumière.
 
 *Ils tournent ensemble. Noir.*

@@ -5,11 +5,11 @@ export interface RenameResult {
   content: string;
   labels: number;
   mentions: number;
-  /** Noms réécrits dans les repères `> [!relation] A → B : nature`. */
+  /** Noms réécrits dans les repères `> [!rapport] A → B : nature`. */
   markers: number;
 }
 
-const RELATION_MARKER_RE = /^\s*>\s*\[!relation\]/i;
+const RAPPORT_MARKER_RE = /^\s*>\s*\[!rapport\]/i;
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -25,8 +25,8 @@ export function renameInContent(content: string, from: string, to: string, alsoI
 
   for (let i = frontmatterLineCount(lines); i < lines.length; i++) {
     const line = lines[i];
-    // Un repère de relation nomme les personnages : il suit toujours le renommage, comme une étiquette.
-    if (RELATION_MARKER_RE.test(line)) {
+    // Un repère de rapport nomme les personnages : il suit toujours le renommage, comme une étiquette.
+    if (RAPPORT_MARKER_RE.test(line)) {
       lines[i] = line.replace(word, () => { markers++; return to; });
       continue;
     }

@@ -64,8 +64,8 @@ describe('Shortcuts', () => {
     const rows = wrapper.findAll('table.theatre-shortcuts-table')[2].findAll('tr');
     expect(rows.map(r => r.find('kbd').text())).toEqual([
       'nouvelle pièce', 'nouvelle scène', 'insérer une scène', 'renuméroter', 'scène suivante',
-      'aller à la scène', 'relire', 'renommer', 'fiche', 'compléter', 'panneau', 'évolution', 'lien', 'matrice', 'carte', 'relations',
-      'distribution', 'arbre', 'cohérence', 'présence', 'version', 'note', 'notes de la pièce',
+      'aller à la scène', 'relecture', 'renommer', 'fiche', 'compléter', 'panneau', 'rapport', 'lien', 'matrice', 'carte', 'relations',
+      'bases', 'arbre', 'cohérence', 'présence', 'version', 'note', 'notes de la pièce',
       'nouvelle fiche', 'carnet', 'mettre à jour', 'statistiques', 'découper', 'exporter', 'rôle', 'raccourcis',
     ]);
     expect(rows[30].find('.theatre-shortcuts-label').text()).toBe('Afficher cette fenêtre');

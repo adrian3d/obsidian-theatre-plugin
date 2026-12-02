@@ -83,9 +83,9 @@ describe('loadCharacterPresence : relations', () => {
   it('ajoute ses liens et la frise de ses rapports, avec les repères qui citent un personnage muet dans la scène', async () => {
     const app = FakeApp.with({
       'H/index.md': '# Hamlet\n',
-      'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n> [!relation] HAMLET → OPHÉLIE : rejet',
-      'H/Acte I/Scène 2.md': '### Scène 2\n\n**OPHÉLIE :** Non.\n\n> [!relation] OPHÉLIE → HAMLET : désarroi',
-      'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\nparents: "[[GERTRUDE]]"\n---\n# HAMLET\n\n## Relations\n\n- [[OPHÉLIE]] (amour)\n',
+      'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n> [!rapport] HAMLET → OPHÉLIE : rejet',
+      'H/Acte I/Scène 2.md': '### Scène 2\n\n**OPHÉLIE :** Non.\n\n> [!rapport] OPHÉLIE → HAMLET : désarroi',
+      'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\nparents: "[[GERTRUDE]]"\n---\n# HAMLET\n\n## Rapports\n\n- [[OPHÉLIE]] (amour)\n',
     });
 
     const result = await loadCharacterPresence(app as never, app.file('H/Personnages/HAMLET.md') as never, '', 130);

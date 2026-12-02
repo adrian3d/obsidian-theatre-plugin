@@ -1,7 +1,7 @@
 # Relations — La Dernière Lumière
 
 > [!info] Page tenue à jour par Théâtre Writer
-> Elle est réécrite à chaque mise à jour : écrivez dans les fiches (liens, rubrique « Relations ») et dans les scènes (repères `[!relation]`).
+> Elle est réécrite à chaque mise à jour : écrivez dans les fiches (liens, rubrique « Rapports ») et dans les scènes (repères `[!rapport]`).
 
 ## Liens
 
@@ -15,7 +15,7 @@
 - Au lever du rideau : ANSELME → MARTHE : estime — il la respecte, sans le lui dire.
 - Au lever du rideau : MARTHE → ANSELME : méfiance — il veut automatiser le phare.
 - [[Scène 1 - L'aube|Acte II - Le naufrage › Scène 1 - L'aube]] : MARTHE → ANSELME : colère
-- [[Scène 3 - La lettre|Acte II - Le naufrage › Scène 2 - La lettre]] : MARTHE ↔ ANSELME : estime — Elle comprend qu'il a plaidé pour elle. ⚠ ANSELME ne parle pas dans cette scène
+- [[Scène 3 - La lettre|Acte II - Le naufrage › Scène 3 - La lettre]] : MARTHE ↔ ANSELME : estime — Elle comprend qu'il a plaidé pour elle. ⚠ ANSELME ne parle pas dans cette scène
 
 ### MARTHE et ROSE
 

@@ -965,8 +965,8 @@
   margin: 0.8em 0;
 }
 .theatre-relation-row .dropdown { flex: 1 1 0; min-width: 0; }
-.theatre-relation-direction { display: flex; gap: 2px; }
-.theatre-relation-direction button.is-selected {
+.theatre-rapport-direction { display: flex; gap: 2px; }
+.theatre-rapport-direction button.is-selected {
   background: var(--interactive-accent);
   color: var(--text-on-accent);
 }
@@ -1131,6 +1131,6 @@
 /* Le rendu Markdown d'Obsidian décale chaque élément de liste (`margin-inline-start`), même sans puce. */
 .markdown-rendered .theatre-sheet-presence li { margin-inline-start: 0; }
 
-/* ---- Saisie d'un repère de relation ---- */
+/* ---- Saisie d'un repère de rapport ---- */
 
 .theatre-suggest-arrow { font-size: 1.15em; min-width: 1.5em; }

@@ -2,14 +2,14 @@ import { MarkdownView, type App, type Editor, type TFile } from 'obsidian';
 import { resolvePlayFrom } from '../assembler';
 import { nameKey } from '../cast';
 import type { TheatreHost } from '../host';
-import { AddLinkModal, RelationMarkerModal } from '../modals/relation-modals';
+import { AddLinkModal, RapportModal } from '../modals/relation-modals';
 import { CHARACTER_RE } from '../parser';
 import { loadRelations } from '../relations-query';
 import { characterStats, sceneAt } from '../stats';
 import { RELATION_MATRIX_VIEW_TYPE, RelationMatrixView } from '../relation-matrix-view';
 import { writeRelationCanvas } from '../relation-canvas-file';
 import { activeMarkdownFile, corePluginEnabled, type Feature } from './feature';
-import { RelationSuggest } from '../relation-suggest';
+import { RapportSuggest } from '../rapport-suggest';
 import { breadcrumbsPlugin, teachKinship } from '../breadcrumbs-bridge';
 import { missingKinship } from '../breadcrumbs';
 import { syncFamilyTreePage } from '../family-tree-page';
@@ -17,7 +17,7 @@ import { ConfirmModal } from '../modals/confirm-modal';
 
 /** Relations entre personnages : liens fixes dans les fiches, rapports qui évoluent dans les scènes. */
 export const relationFeature: Feature = ({ plugin, app, host }) => {
-  plugin.registerEditorSuggest(new RelationSuggest(app, host));
+  plugin.registerEditorSuggest(new RapportSuggest(app, host));
   plugin.registerView(RELATION_MATRIX_VIEW_TYPE, leaf => new RelationMatrixView(leaf, () => corePluginEnabled(app, 'canvas')));
 
   plugin.addCommand({
@@ -55,7 +55,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
 
   plugin.addCommand({
     id: 'mark-relation',
-    name: 'Marquer une évolution de relation…',
+    name: 'Noter un rapport…',
     editorCallback: (editor: Editor, view) => { if (view.file) void openMarker(app, host, editor, view.file); },
   });
 
@@ -107,7 +107,7 @@ async function knownNatures(app: App, file: TFile): Promise<string[]> {
 
 async function openMarker(app: App, host: TheatreHost, editor: Editor, file: TFile): Promise<void> {
   const { sceneCharacters, speaker } = sceneContext(editor);
-  new RelationMarkerModal(app, editor, {
+  new RapportModal(app, editor, {
     characters:  await playCharacters(app, host, file),
     sceneCharacters,
     natures:     await knownNatures(app, file),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkCoherence, stageMentions, type CoherenceInput } from '../../src/coherence';
-import type { RelationStep } from '../../src/relations';
+import type { RapportStep } from '../../src/relations';
 
 const link = (from: string, kind: string, to: string) => ({ from, kind, to });
 
@@ -77,7 +77,7 @@ describe('parenté', () => {
   });
 });
 
-const step = (scene: number, from: string, to: string, nature: string, extra: Partial<RelationStep> = {}): RelationStep =>
+const step = (scene: number, from: string, to: string, nature: string, extra: Partial<RapportStep> = {}): RapportStep =>
   ({ scene, sceneTitle: scene < 0 ? 'Au lever du rideau' : `S${scene + 1}`, from, to, mutual: false, nature, note: '', file: `S${scene + 1}.md`, line: 3, absent: [], ...extra });
 
 describe('liens et rapports', () => {

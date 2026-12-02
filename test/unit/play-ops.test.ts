@@ -292,7 +292,7 @@ describe('renameCharacterInPlay', () => {
   it('renomme la fiche du personnage : fichier, titre, propriété, et les liens des autres fiches et du carnet', async () => {
     const app = FakeApp.with({
       'P/index.md': '# P\n',
-      'P/Acte I/Scène 1.md': '**HAMLET :** Être.\n\n> [!relation] OPHÉLIE → HAMLET : amour',
+      'P/Acte I/Scène 1.md': '**HAMLET :** Être.\n\n> [!rapport] OPHÉLIE → HAMLET : amour',
       'P/Personnages/HAMLET.md': '---\npersonnage: HAMLET\n---\n# HAMLET\n\nMes notes.',
       'P/Personnages/OPHÉLIE.md': '---\nrelations:\n  - "[[HAMLET]]"\n---\n# OPHÉLIE\n\n- [[HAMLET]] (amour) : tout.\n- [[HAMLET|le prince]]',
       'P/Carnet/Carnet.md': '## Personnages\n\n- [[HAMLET]]\n- [[HAMLETTE]]\n',
@@ -306,7 +306,7 @@ describe('renameCharacterInPlay', () => {
     expect(app.vault.text('P/Personnages/LE PRINCE.md')).toBe('---\npersonnage: LE PRINCE\n---\n# LE PRINCE\n\nMes notes.');
     expect(app.vault.text('P/Personnages/OPHÉLIE.md')).toBe('---\nrelations:\n  - "[[LE PRINCE]]"\n---\n# OPHÉLIE\n\n- [[LE PRINCE]] (amour) : tout.\n- [[LE PRINCE|le prince]]');
     expect(app.vault.text('P/Carnet/Carnet.md')).toBe('## Personnages\n\n- [[LE PRINCE]]\n- [[HAMLETTE]]\n');
-    expect(app.vault.text('P/Acte I/Scène 1.md')).toBe('**LE PRINCE :** Être.\n\n> [!relation] OPHÉLIE → LE PRINCE : amour');
+    expect(app.vault.text('P/Acte I/Scène 1.md')).toBe('**LE PRINCE :** Être.\n\n> [!rapport] OPHÉLIE → LE PRINCE : amour');
   });
 
   it('fusionne la fiche dans celle du nom existant, sans rien perdre', async () => {

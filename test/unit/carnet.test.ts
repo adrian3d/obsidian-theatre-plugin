@@ -114,7 +114,7 @@ describe('page « Relations »', () => {
   it('« Ouvrir le carnet » écrit la page des relations, liée aux fiches et aux scènes', async () => {
     const app = FakeApp.with({
       'Hamlet/index.md': '# Hamlet\n',
-      'Hamlet/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n> [!relation] HAMLET → OPHÉLIE : rejet',
+      'Hamlet/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n> [!rapport] HAMLET → OPHÉLIE : rejet',
       'Hamlet/Personnages/HAMLET.md': '---\nparents: "[[GERTRUDE]]"\n---\n# HAMLET\n',
     });
 
@@ -126,10 +126,10 @@ describe('page « Relations »', () => {
   });
 });
 
-describe('distribution dans Bases', () => {
-  it('écrit Carnet/Distribution.base : les fiches du dossier Personnages, en tableau groupé par groupe et en cartes', async () => {
-    const { distributionBase } = await import('../../src/carnet');
-    expect(distributionBase('Hamlet/Personnages')).toBe([
+describe('tableau des fiches dans Bases', () => {
+  it('écrit Carnet/Fiches personnages.base : les fiches du dossier Personnages, en tableau groupé par groupe et en cartes', async () => {
+    const { sheetsBase } = await import('../../src/carnet');
+    expect(sheetsBase('Hamlet/Personnages')).toBe([
       'filters:',
       '  and:',
       '    - file.inFolder("Hamlet/Personnages")',
@@ -140,7 +140,7 @@ describe('distribution dans Bases', () => {
       '    displayName: Âge',
       'views:',
       '  - type: table',
-      '    name: Distribution',
+      '    name: Tableau',
       '    groupBy:',
       '      property: groupe',
       '      direction: ASC',
@@ -156,7 +156,7 @@ describe('distribution dans Bases', () => {
       '      - fratrie',
       '      - relations',
       '  - type: cards',
-      '    name: Fiches',
+      '    name: Cartes',
       '    order:',
       '      - file.name',
       '      - emploi',
@@ -166,15 +166,26 @@ describe('distribution dans Bases', () => {
   });
 
   it('la crée une fois, puis respecte les changements de l’auteur', async () => {
-    const { openDistribution } = await import('../../src/carnet');
+    const { openSheetsBase } = await import('../../src/carnet');
     const app = split();
 
-    await openDistribution(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never);
-    app.vault.put('Hamlet/Carnet/Distribution.base', 'views: []\n');
-    await openDistribution(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never);
+    await openSheetsBase(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never);
+    app.vault.put('Hamlet/Carnet/Fiches personnages.base', 'views: []\n');
+    await openSheetsBase(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never);
 
-    expect(app.vault.text('Hamlet/Carnet/Distribution.base')).toBe('views: []\n');
+    expect(app.vault.text('Hamlet/Carnet/Fiches personnages.base')).toBe('views: []\n');
+    expect(app.workspace.getActiveFile()?.path).toBe('Hamlet/Carnet/Fiches personnages.base');
+  });
+
+  it('ouvre la base déjà créée sous son ancien nom, Distribution.base, sans en créer une autre', async () => {
+    const { openSheetsBase } = await import('../../src/carnet');
+    const app = split();
+    app.vault.put('Hamlet/Carnet/Distribution.base', 'views: []\n');
+
+    await openSheetsBase(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never);
+
     expect(app.workspace.getActiveFile()?.path).toBe('Hamlet/Carnet/Distribution.base');
+    expect(app.paths().filter(p => p.endsWith('.base'))).toEqual(['Hamlet/Carnet/Distribution.base']);
   });
 });
 
@@ -183,7 +194,7 @@ describe('carte des relations', () => {
     const { writeRelationCanvas } = await import('../../src/relation-canvas-file');
     const app = FakeApp.with({
       'Hamlet/index.md': '# Hamlet\n',
-      'Hamlet/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n**OPHÉLIE :** Non.\n\n> [!relation] HAMLET → OPHÉLIE : rejet',
+      'Hamlet/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n**OPHÉLIE :** Non.\n\n> [!rapport] HAMLET → OPHÉLIE : rejet',
       'Hamlet/Personnages/HAMLET.md': '# HAMLET\n',
     });
 

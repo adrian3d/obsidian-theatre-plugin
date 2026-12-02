@@ -12,7 +12,7 @@
 
 **CLAIRE :** *(souriant)* C'est mon métier.
 
-> [!relation] PAUL → CLAIRE : amour
+> [!rapport] PAUL → CLAIRE : amour
 > Il ne le dit pas encore, mais il reste.
 
 *ANSELME entre sans frapper, le chapeau à la main.*

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { characterCard, repliesIn, sceneAtPosition, speakerAt, type CardInput } from '../../src/character-card';
-import type { RelationStep } from '../../src/relations';
+import type { RapportStep } from '../../src/relations';
 
 describe('speakerAt', () => {
   const lines = ['### Scène 1', '', '**HAMLET :** Être,', 'ou ne pas être.', '', '*Il sort.*', '', '### Scène 2', '', '*Seule.*', '**OPHÉLIE :** Hélas.'];
@@ -33,7 +33,7 @@ describe('repliesIn', () => {
   });
 });
 
-const step = (scene: number, from: string, to: string, nature: string, mutual = false): RelationStep =>
+const step = (scene: number, from: string, to: string, nature: string, mutual = false): RapportStep =>
   ({ scene, sceneTitle: `S${scene + 1}`, from, to, mutual, nature, note: '', file: 'f.md', line: scene, absent: [] });
 
 const INPUT: CardInput = {

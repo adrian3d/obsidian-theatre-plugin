@@ -12,7 +12,7 @@ const KIND_LABELS: Record<string, string> = {
   question: 'Question',
   warning:  'Attention',
   idea:     'Idée',
-  relation: 'Relation',
+  rapport:  'Rapport',
 };
 
 const heading = computed(() => {
