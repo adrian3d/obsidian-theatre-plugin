@@ -2,6 +2,8 @@ import type { App, TFile } from 'obsidian';
 import { sidePlay } from './assembler';
 import { nameKey } from './cast';
 import { loadPresence, type PlayScene, type PresenceData } from './presence-query';
+import { buildRelations } from './relations-query';
+import { characterLinks, timelineOf, type RelationStep } from './relations';
 import { formatDuration } from './stats';
 
 export interface CharacterScene {
@@ -60,6 +62,10 @@ export function summarizeCharacter(data: PresenceData, name: string, wordsPerMin
 
 export interface CharacterPresence {
   summary:  CharacterSummary | null;
+  /** Liens fixes, rangés par propriété (parents, conjoint…). */
+  links:    { kind: string; label: string; names: string[] }[];
+  /** Rapports au fil de la pièce, partenaire par partenaire. */
+  timeline: { partner: string; steps: RelationStep[] }[];
   /** Scènes de la pièce, pour ouvrir celle où il parle. */
   scenes:   PlayScene[];
   /** Préfixe des chemins de la pièce découpée, pour suivre ses modifications. */
@@ -77,8 +83,16 @@ function sheetCharacter(app: App, sheet: TFile, name: string): string {
 export async function loadCharacterPresence(app: App, sheet: TFile, name: string, wordsPerMinute: number): Promise<CharacterPresence> {
   const play = sidePlay(app, sheet);
   const anchor = play && (play.castFile ?? play.files[0]);
-  if (!anchor) return { summary: null, scenes: [], scope: '', message: 'Cette fiche n’est rangée avec aucune pièce.' };
+  if (!anchor) return { summary: null, links: [], timeline: [], scenes: [], scope: '', message: 'Cette fiche n’est rangée avec aucune pièce.' };
 
-  const { data, scenes, scope } = await loadPresence(app, anchor, false);
-  return { summary: summarizeCharacter(data, sheetCharacter(app, sheet, name), wordsPerMinute), scenes, scope };
+  const presence  = await loadPresence(app, anchor, false);
+  const summary   = summarizeCharacter(presence.data, sheetCharacter(app, sheet, name), wordsPerMinute);
+  const relations = await buildRelations(app, play, presence, '');
+  return {
+    summary,
+    links:    characterLinks(relations.links, summary.name),
+    timeline: timelineOf(relations.steps, summary.name),
+    scenes:   presence.scenes,
+    scope:    presence.scope,
+  };
 }

@@ -39,7 +39,7 @@ describe('fiches du carnet', () => {
     expect(file.path).toBe('Hamlet/Carnet/Lieux/Le quai.md');
     expect(app.vault.text('Hamlet/Carnet/Carnet.md')).toBe([
       '# Carnet — Hamlet', '',
-      'Fiches de travail de la pièce : rien de ce dossier n’est exporté.', '',
+      'Fiches de travail de la pièce : rien de ce dossier n’est exporté. Voir aussi [[Relations]].', '',
       '## Personnages', '', '- [[HAMLET]]', '',
       '## Lieux', '', '- [[Le quai]]', '',
       '## Accessoires', '',
@@ -107,5 +107,21 @@ describe('resolvePlayFrom', () => {
     await createCarnetSheet(app as never, app.file('Phèdre.md') as never, CARNET_SHEETS[0], 'Trézène');
 
     expect(resolvePlayFrom(app as never, app.file('Phèdre - Carnet/Lieux/Trézène.md') as never).files.map(f => f.path)).toEqual(['Phèdre.md']);
+  });
+});
+
+describe('page « Relations »', () => {
+  it('« Ouvrir le carnet » écrit la page des relations, liée aux fiches et aux scènes', async () => {
+    const app = FakeApp.with({
+      'Hamlet/index.md': '# Hamlet\n',
+      'Hamlet/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n> [!relation] HAMLET → OPHÉLIE : rejet',
+      'Hamlet/Personnages/HAMLET.md': '---\nparents: "[[GERTRUDE]]"\n---\n# HAMLET\n',
+    });
+
+    await openCarnet(app as never, app.file('Hamlet/index.md') as never);
+
+    const page = app.vault.text('Hamlet/Carnet/Relations.md');
+    expect(page).toContain('- [[HAMLET]] — Parents : [[GERTRUDE]]');
+    expect(page).toContain('### HAMLET et OPHÉLIE\n\n- [[Scène 1|Acte I › Scène 1]] : HAMLET → OPHÉLIE : rejet');
   });
 });

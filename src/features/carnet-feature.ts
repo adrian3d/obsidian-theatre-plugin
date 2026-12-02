@@ -1,4 +1,4 @@
-import { openCarnet } from '../carnet';
+import { openCarnet, openRelationsPage } from '../carnet';
 import { NewCarnetSheetModal } from '../modals/new-carnet-sheet-modal';
 import { activeMarkdownFile, type Feature } from './feature';
 
@@ -16,6 +16,17 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
   });
 
   plugin.addCommand({
+    id: 'play-relations',
+    name: 'Relations de la pièce',
+    checkCallback: (checking: boolean) => {
+      const file = activeMarkdownFile(app);
+      if (!file) return false;
+      if (!checking) void openRelationsPage(app, file);
+      return true;
+    },
+  });
+
+  plugin.addCommand({
     id: 'open-carnet',
     name: 'Ouvrir le carnet de la pièce',
     checkCallback: (checking: boolean) => {
@@ -26,3 +37,4 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     },
   });
 };
+

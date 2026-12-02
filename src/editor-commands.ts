@@ -1,4 +1,5 @@
 import type { Editor } from 'obsidian';
+import { relationMarker, type Rapport } from './relations';
 import { applyLineEdits, firstSceneNumber, nextSceneHeading, renumberHeadings, usesContinuousNumbering } from './numbering';
 
 /** Remplace uniquement la portion qui change : une seule étape d'annulation, curseur et défilement préservés ailleurs. */
@@ -79,4 +80,19 @@ export function insertNote(editor: Editor): void {
   const cursor = editor.getCursor();
   editor.replaceRange('%%  %%', cursor);
   editor.setCursor({ line: cursor.line, ch: cursor.ch + 3 });
+}
+
+/** Repère de relation au curseur : sur la ligne vide, sinon sous la ligne, séparé du texte par des lignes vides. */
+export function insertRelationMarker(editor: Editor, rapport: Rapport): void {
+  const marker = relationMarker(rapport);
+  const height = marker.split('\n').length;
+  const { line } = editor.getCursor();
+  const text = editor.getLine(line);
+  if (text.trim() === '') {
+    editor.setLine(line, `${marker}\n`);
+    editor.setCursor({ line: line + height, ch: 0 });
+    return;
+  }
+  editor.replaceRange(`\n\n${marker}\n`, { line, ch: text.length });
+  editor.setCursor({ line: line + 1 + height, ch: 0 });
 }

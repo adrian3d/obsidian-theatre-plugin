@@ -1,0 +1,83 @@
+import { MarkdownView, type App, type Editor, type TFile } from 'obsidian';
+import { resolvePlayFrom } from '../assembler';
+import { nameKey } from '../cast';
+import type { TheatreHost } from '../host';
+import { AddLinkModal, RelationMarkerModal } from '../modals/relation-modals';
+import { CHARACTER_RE } from '../parser';
+import { loadRelations } from '../relations-query';
+import { characterStats, sceneAt } from '../stats';
+import { activeMarkdownFile, type Feature } from './feature';
+
+/** Relations entre personnages : liens fixes dans les fiches, rapports qui évoluent dans les scènes. */
+export const relationFeature: Feature = ({ plugin, app, host }) => {
+  plugin.addCommand({
+    id: 'mark-relation',
+    name: 'Marquer une évolution de relation…',
+    editorCallback: (editor: Editor, view) => { if (view.file) void openMarker(app, host, editor, view.file); },
+  });
+
+  plugin.addCommand({
+    id: 'add-link',
+    name: 'Ajouter un lien entre personnages…',
+    checkCallback: (checking: boolean) => {
+      const file = activeMarkdownFile(app);
+      if (!file) return false;
+      if (!checking) void openAddLink(app, host, file);
+      return true;
+    },
+  });
+};
+
+/** Les personnages de la pièce, quel que soit le fichier ouvert (scène, fiche, carnet). */
+async function playCharacters(app: App, host: Pick<TheatreHost, 'characters'>, file: TFile): Promise<string[]> {
+  const play   = resolvePlayFrom(app, file);
+  const anchor = play.files.includes(file) ? file : play.castFile ?? play.files[0];
+  return (await host.characters.playCast(anchor)).names;
+}
+
+function replyName(line: string): string {
+  return line.trim().match(CHARACTER_RE)?.[1].trim() ?? '';
+}
+
+/** Personnages qui parlent dans la scène du curseur, et celui de la réplique la plus proche au-dessus. */
+function sceneContext(editor: Editor): { sceneCharacters: string[]; speaker: string } {
+  const lines  = editor.getValue().split('\n');
+  const cursor = editor.getCursor().line;
+  const span   = sceneAt(lines, cursor);
+  const sceneCharacters = [...characterStats(lines.slice(span.from, span.to).join('\n')).keys()];
+  for (let i = cursor; i >= span.from; i--) {
+    const name = replyName(lines[i]);
+    if (name) return { sceneCharacters, speaker: name };
+  }
+  return { sceneCharacters, speaker: sceneCharacters[0] ?? '' };
+}
+
+/** Rapports déjà employés, du plus fréquent au plus rare. */
+async function knownNatures(app: App, file: TFile): Promise<string[]> {
+  const counts = new Map<string, { nature: string; n: number }>();
+  for (const s of (await loadRelations(app, file)).steps) {
+    const key = s.nature.toLocaleLowerCase('fr');
+    counts.set(key, { nature: s.nature, n: (counts.get(key)?.n ?? 0) + 1 });
+  }
+  return [...counts.values()].sort((a, b) => b.n - a.n || a.nature.localeCompare(b.nature, 'fr')).map(c => c.nature);
+}
+
+async function openMarker(app: App, host: TheatreHost, editor: Editor, file: TFile): Promise<void> {
+  const { sceneCharacters, speaker } = sceneContext(editor);
+  new RelationMarkerModal(app, editor, {
+    characters:  await playCharacters(app, host, file),
+    sceneCharacters,
+    natures:     await knownNatures(app, file),
+    initialFrom: speaker,
+  }).open();
+}
+
+async function openAddLink(app: App, host: TheatreHost, file: TFile): Promise<void> {
+  const characters = await playCharacters(app, host, file);
+  const declared   = app.metadataCache.getFileCache(file)?.frontmatter?.personnage;
+  const view       = app.workspace.getActiveViewOfType(MarkdownView);
+  const onLine     = view?.file === file ? replyName(view.editor.getLine(view.editor.getCursor().line)) : '';
+  const initial    = typeof declared === 'string' && declared ? declared : onLine;
+  const known      = characters.find(c => nameKey(c) === nameKey(initial)) ?? initial;
+  new AddLinkModal(app, file, known && !characters.includes(known) ? [known, ...characters] : characters, known).open();
+}

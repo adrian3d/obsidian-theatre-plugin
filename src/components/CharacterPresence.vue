@@ -1,9 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { CharacterSummary } from '../character-presence';
+import type { CharacterPresence, CharacterSummary } from '../character-presence';
+import type { RelationStep } from '../relations';
 
-const { summary, message } = defineProps<{ summary: CharacterSummary | null; message: string | null }>();
-const emit = defineEmits<{ openScene: [index: number]; openCharacter: [name: string] }>();
+const { summary, message, links = [], timeline = [] } = defineProps<{
+  summary:   CharacterSummary | null;
+  message:   string | null;
+  links?:    CharacterPresence['links'];
+  timeline?: CharacterPresence['timeline'];
+}>();
+const emit = defineEmits<{
+  openScene:     [index: number];
+  openCharacter: [name: string];
+  openStep:      [file: string, line: number | null];
+}>();
+
+/** → : son rapport envers l'autre ; ← : celui de l'autre envers lui ; ↔ : mutuel. */
+function arrow(step: RelationStep): string {
+  if (step.mutual) return '↔';
+  return summary && step.from.toLocaleUpperCase('fr') === summary.name.toLocaleUpperCase('fr') ? '→' : '←';
+}
+
+function stepTitle(step: RelationStep): string {
+  const where  = step.sceneTitle + (step.note ? ` — ${step.note}` : '');
+  const absent = step.absent?.length ? ` ⚠ ${step.absent.join(', ')} ne parle pas dans cette scène` : '';
+  return where + absent;
+}
 
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const fr     = (n: number) => n.toLocaleString('fr-FR');
@@ -49,6 +71,33 @@ const span = computed(() => {
           @click="emit('openCharacter', partner.name)"
         >{{ partner.name }} ({{ plural(partner.scenes, 'scène') }})</button>
       </p>
+
+      <p v-for="link in links" :key="link.kind" class="theatre-sheet-links">
+        <span class="theatre-sheet-label">{{ link.label }}</span>
+        <button
+          v-for="name in link.names"
+          :key="name"
+          type="button"
+          class="theatre-sheet-partner"
+          @click="emit('openCharacter', name)"
+        >{{ name }}</button>
+      </p>
+
+      <div v-if="timeline.length" class="theatre-sheet-timeline">
+        <span class="theatre-sheet-label">Au fil de la pièce</span>
+        <div v-for="line in timeline" :key="line.partner" class="theatre-sheet-rapport">
+          <button type="button" class="theatre-sheet-rapport-partner" @click="emit('openCharacter', line.partner)">{{ line.partner }}</button>
+          <button
+            v-for="(step, i) in line.steps"
+            :key="i"
+            type="button"
+            class="theatre-sheet-step"
+            :class="{ 'theatre-sheet-step-warning': step.absent?.length }"
+            :title="stepTitle(step)"
+            @click="emit('openStep', step.file, step.line)"
+          >{{ arrow(step) }} {{ step.nature }}</button>
+        </div>
+      </div>
     </template>
   </div>
 </template>

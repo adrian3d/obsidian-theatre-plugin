@@ -67,3 +67,40 @@ describe('CharacterPresence', () => {
     expect(wrapper.find('.theatre-sheet-summary').exists()).toBe(false);
   });
 });
+
+describe('CharacterPresence : relations', () => {
+  const step = (over: Partial<import('../../../src/relations').RelationStep>) => ({
+    scene: 0, sceneTitle: 'Acte I › Scène 1', from: 'HAMLET', to: 'OPHÉLIE', mutual: false, nature: 'amour', note: '', file: 'S1.md', line: 3, absent: [], ...over,
+  });
+
+  it('affiche les liens par propriété ; un clic ouvre la fiche', async () => {
+    const onOpenCharacter = vi.fn();
+    const wrapper = mount(CharacterPresence, { props: { summary: HAMLET, message: null, onOpenCharacter, links: [{ kind: 'parents', label: 'Parents', names: ['GERTRUDE', 'CLAUDIUS'] }] } });
+
+    const line = wrapper.find('.theatre-sheet-links');
+    await line.findAll('button')[0].trigger('click');
+
+    expect([line.find('.theatre-sheet-label').text(), ...line.findAll('button').map(b => b.text())]).toEqual(['Parents', 'GERTRUDE', 'CLAUDIUS']);
+    expect(onOpenCharacter).toHaveBeenCalledWith('GERTRUDE');
+  });
+
+  it('dessine la frise : sens du rapport, nature, scène en infobulle, alerte si un personnage ne parle pas ; un clic ouvre le repère', async () => {
+    const onOpenStep = vi.fn();
+    const timeline = [{ partner: 'OPHÉLIE', steps: [
+      step({ scene: -1, sceneTitle: 'Au lever du rideau', file: 'HAMLET.md', line: null }),
+      step({ nature: 'rejet', note: 'Au couvent.', absent: ['OPHÉLIE'] }),
+      step({ from: 'OPHÉLIE', to: 'HAMLET', nature: 'désarroi', line: 9 }),
+      step({ mutual: true, nature: 'deuil' }),
+    ] }];
+    const wrapper = mount(CharacterPresence, { props: { summary: HAMLET, message: null, timeline, onOpenStep } });
+
+    const steps = wrapper.findAll('.theatre-sheet-step');
+    await steps[2].trigger('click');
+
+    expect(wrapper.find('.theatre-sheet-rapport-partner').text()).toBe('OPHÉLIE');
+    expect(steps.map(s => s.text())).toEqual(['→ amour', '→ rejet', '← désarroi', '↔ deuil']);
+    expect(steps[1].attributes('title')).toBe('Acte I › Scène 1 — Au couvent. ⚠ OPHÉLIE ne parle pas dans cette scène');
+    expect(steps[1].classes()).toContain('theatre-sheet-step-warning');
+    expect(onOpenStep).toHaveBeenCalledWith('S1.md', 9);
+  });
+});

@@ -1,7 +1,9 @@
 import { TFile, TFolder, normalizePath, type App } from 'obsidian';
-import { ensureFolder, playTitle, resolvePlayFrom, sideFolderPath, sortedMdFiles, type PlayInfo } from './assembler';
+import { ensureFolder, playTitle, resolvePlayFrom, safeFilename, sideFolderPath, sortedMdFiles, type PlayInfo } from './assembler';
 import { rebuildIndex, type IndexSection } from './index-content';
 import { freeNotePath } from './new-play';
+import { loadRelations } from './relations-query';
+import { relationsPage } from './relations-page';
 
 /** Genre de fiche du carnet : son dossier et les rubriques de son modèle. */
 export interface CarnetSheet {
@@ -41,7 +43,7 @@ export function sheetMarkdown(sheet: CarnetSheet, name: string): string {
 function homeTemplate(title: string): string {
   return [
     `# ${HOME_NAME} — ${title}`, '',
-    'Fiches de travail de la pièce : rien de ce dossier n’est exporté.', '',
+    'Fiches de travail de la pièce : rien de ce dossier n’est exporté. Voir aussi [[Relations]].', '',
     '## Personnages', '',
     ...CARNET_SHEETS.flatMap(s => [`## ${s.folder}`, '']),
   ].join('\n');
@@ -98,8 +100,36 @@ export async function createCarnetSheet(app: App, from: TFile, sheet: CarnetShee
   return file;
 }
 
-/** Ouvre la page du carnet de la pièce, créée au premier accès, listes de fiches à jour. */
+/** Page « Relations » du carnet, réécrite d'après les fiches et les repères des scènes. */
+export async function syncRelationsPage(app: App, from: TFile): Promise<TFile> {
+  const play = resolvePlayFrom(app, from);
+  const carnet = sideFolderPath(play, 'Carnet');
+  await ensureFolder(app, carnet);
+  const path = normalizePath(`${carnet}/Relations.md`);
+  const sheets = sideFolderPath(play, 'Personnages');
+  const linkTo = (target: string, label?: string) => {
+    const file = app.vault.getAbstractFileByPath(target);
+    const text = file instanceof TFile ? app.metadataCache.fileToLinktext(file, path, true) : target.split('/').pop()!.replace(/\.md$/, '');
+    return label && label !== text ? `[[${text}|${label}]]` : `[[${text}]]`;
+  };
+  const content = relationsPage(
+    await loadRelations(app, from),
+    (scene, label) => linkTo(scene, label),
+    name => linkTo(normalizePath(`${sheets}/${safeFilename(name)}.md`)),
+  );
+  const existing = app.vault.getAbstractFileByPath(path);
+  if (!(existing instanceof TFile)) return app.vault.create(path, content);
+  if ((await app.vault.read(existing)) !== content) await app.vault.modify(existing, content);
+  return existing;
+}
+
+/** Ouvre la page du carnet de la pièce, créée au premier accès, listes de fiches et relations à jour. */
 export async function openCarnet(app: App, from: TFile): Promise<void> {
   const home = await syncCarnetHome(app, resolvePlayFrom(app, from));
+  await syncRelationsPage(app, from);
   await app.workspace.getLeaf().openFile(home);
+}
+
+export async function openRelationsPage(app: App, from: TFile): Promise<void> {
+  await app.workspace.getLeaf().openFile(await syncRelationsPage(app, from));
 }

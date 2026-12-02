@@ -952,3 +952,46 @@
   padding: 1px 8px;
   font-size: 0.85em;
 }
+
+/* ---- Relations ---- */
+
+.theatre-relation-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0.8em 0;
+}
+.theatre-relation-row .dropdown { flex: 1 1 0; min-width: 0; }
+.theatre-relation-direction { display: flex; gap: 2px; }
+.theatre-relation-direction button.is-selected {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.theatre-sheet-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0.4em 0 0;
+}
+.theatre-sheet-timeline { margin: 0.6em 0 0; }
+.theatre-sheet-rapport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0.3em 0 0;
+}
+.theatre-sheet-rapport-partner {
+  height: auto;
+  padding: 1px 8px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.theatre-sheet-step {
+  height: auto;
+  padding: 1px 8px;
+  font-size: 0.85em;
+  border-radius: 10px;
+}
+.theatre-sheet-step-warning { border: 1px dashed var(--color-orange); }

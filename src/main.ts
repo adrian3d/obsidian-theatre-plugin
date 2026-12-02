@@ -10,6 +10,7 @@ import type { Feature } from './features/feature';
 import { helpFeature } from './features/help-feature';
 import { navigationFeature } from './features/navigation-feature';
 import { notesFeature } from './features/notes-feature';
+import { relationFeature } from './features/relation-feature';
 import { replyFeature } from './features/reply-feature';
 import { structureFeature } from './features/structure-feature';
 import { versionFeature } from './features/version-feature';
@@ -24,6 +25,7 @@ const FEATURES: Feature[] = [
   structureFeature,
   replyFeature,
   characterSheetFeature,
+  relationFeature,
   navigationFeature,
   notesFeature,
   carnetFeature,

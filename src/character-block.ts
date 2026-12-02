@@ -30,6 +30,9 @@ export class CharacterBlock extends MarkdownRenderChild {
     this.vueHost = mountVue(this.containerEl, CharacterPresenceView, () => ({
       summary:         this.query.data.value?.summary ?? null,
       message:         this.query.data.value?.message ?? null,
+      links:           this.query.data.value?.links ?? [],
+      timeline:        this.query.data.value?.timeline ?? [],
+      onOpenStep:      (path: string, line: number | null) => void this.openStep(path, line),
       onOpenScene:     (index: number) => void this.openScene(index),
       onOpenCharacter: (name: string) => void openCharacterSheet(this.app, this.sheet, name),
     }));
@@ -48,6 +51,11 @@ export class CharacterBlock extends MarkdownRenderChild {
     const presence = this.query.data.value;
     if (path === this.sheet.path || presence?.scenes.some(s => s.file.path === path)) return true;
     return !!presence?.scope && path.startsWith(presence.scope);
+  }
+
+  private async openStep(path: string, line: number | null): Promise<void> {
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (file instanceof TFile) await openAt(this.app, file, line);
   }
 
   private async openScene(index: number): Promise<void> {

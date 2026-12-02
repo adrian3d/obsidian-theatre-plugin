@@ -78,3 +78,25 @@ describe('loadCharacterPresence', () => {
     expect(result.message).toBe('Cette fiche n’est rangée avec aucune pièce.');
   });
 });
+
+describe('loadCharacterPresence : relations', () => {
+  it('ajoute ses liens et la frise de ses rapports, avec les repères qui citent un personnage muet dans la scène', async () => {
+    const app = FakeApp.with({
+      'H/index.md': '# Hamlet\n',
+      'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n> [!relation] HAMLET → OPHÉLIE : rejet',
+      'H/Acte I/Scène 2.md': '### Scène 2\n\n**OPHÉLIE :** Non.\n\n> [!relation] OPHÉLIE → HAMLET : désarroi',
+      'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\nparents: "[[GERTRUDE]]"\n---\n# HAMLET\n\n## Relations\n\n- [[OPHÉLIE]] (amour)\n',
+    });
+
+    const result = await loadCharacterPresence(app as never, app.file('H/Personnages/HAMLET.md') as never, '', 130);
+
+    expect(result.links).toEqual([{ kind: 'parents', label: 'Parents', names: ['GERTRUDE'] }]);
+    expect(result.timeline.map(t => [t.partner, t.steps.map(s => [s.nature, s.sceneTitle, s.from, s.absent])])).toEqual([
+      ['OPHÉLIE', [
+        ['amour', 'Au lever du rideau', 'HAMLET', []],
+        ['rejet', 'Acte I › Scène 1', 'HAMLET', ['OPHÉLIE']],
+        ['désarroi', 'Acte I › Scène 2', 'OPHÉLIE', ['HAMLET']],
+      ]],
+    ]);
+  });
+});
