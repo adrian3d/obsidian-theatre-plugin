@@ -33,9 +33,9 @@ const counts = computed(() => {
 
 <template>
   <div class="theatre-coherence">
-    <div class="theatre-reader-toolbar">
-      <span class="theatre-reader-title">🧭 {{ data?.title }}</span>
-      <button class="theatre-refresh-btn" @click="emit('refresh')">↻ Actualiser</button>
+    <div class="theatre-toolbar">
+      <span class="theatre-toolbar-title">{{ data?.title }}</span>
+      <button class="theatre-toolbar-btn" @click="emit('refresh')">↻ Actualiser</button>
     </div>
 
     <p v-if="data?.message" class="theatre-no-data">{{ data.message }}</p>

@@ -29,15 +29,15 @@ describe('PresenceTable', () => {
   it('n\'affiche ni titre de pièce ni tableau avant le chargement', () => {
     const wrapper = mount(PresenceTable, { props: { data: null } });
 
-    expect(wrapper.find('.theatre-presence .theatre-reader-title').text()).toBe('🎭');
+    expect(wrapper.find('.theatre-presence .theatre-toolbar-title').text()).toBe('');
     expect(wrapper.find('table').exists()).toBe(false);
   });
 
   it('affiche le titre de la pièce et le bouton « ↻ Actualiser »', async () => {
     const { wrapper } = await mountTable(async () => HAMLET);
 
-    expect(wrapper.find('.theatre-reader-title').text()).toBe('🎭 Hamlet');
-    expect(wrapper.find('button.theatre-refresh-btn').text()).toBe('↻ Actualiser');
+    expect(wrapper.find('.theatre-toolbar-title').text()).toBe('Hamlet');
+    expect(wrapper.find('button.theatre-toolbar-btn').text()).toBe('↻ Actualiser');
   });
 
   it('affiche le message à la place du tableau', async () => {
@@ -47,7 +47,7 @@ describe('PresenceTable', () => {
 
     expect(wrapper.find('.theatre-no-data').text()).toBe('Aucune scène (###) dans cette pièce.');
     expect(wrapper.find('.theatre-presence-scroll').exists()).toBe(false);
-    expect(wrapper.find('.theatre-reader-title').text()).toBe('🎭 Hamlet');
+    expect(wrapper.find('.theatre-toolbar-title').text()).toBe('Hamlet');
   });
 
   it('regroupe les scènes sous leurs actes dans une première ligne d\'en-tête', async () => {
@@ -171,11 +171,11 @@ describe('PresenceTable', () => {
     const onRefresh = vi.fn();
     const wrapper = mount(PresenceTable, { props: { data: HAMLET, onRefresh } });
 
-    await wrapper.find('button.theatre-refresh-btn').trigger('click');
+    await wrapper.find('button.theatre-toolbar-btn').trigger('click');
     await wrapper.setProps({ data: { ...HAMLET, title: 'Hamlet (révisé)' } });
 
     expect(onRefresh).toHaveBeenCalledOnce();
-    expect(wrapper.find('.theatre-reader-title').text()).toBe('🎭 Hamlet (révisé)');
+    expect(wrapper.find('.theatre-toolbar-title').text()).toBe('Hamlet (révisé)');
   });
 
 });

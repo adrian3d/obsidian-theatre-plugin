@@ -2,6 +2,7 @@ import { TFile, normalizePath, type App } from 'obsidian';
 import { ensureFolder, resolvePlayFrom, safeFilename, sideFolderPath } from './assembler';
 import { relationCanvas, type CanvasData } from './relation-canvas';
 import { loadRelationMatrix } from './relations-query';
+import { openAt } from './ui/open-at';
 
 function parseCanvas(text: string): CanvasData | null {
   try {
@@ -47,5 +48,5 @@ export async function updateRelationCanvas(app: App, from: TFile, upTo?: number)
 }
 
 export async function writeRelationCanvas(app: App, from: TFile, upTo?: number): Promise<void> {
-  await app.workspace.getLeaf('tab').openFile(await updateRelationCanvas(app, from, upTo ?? Infinity));
+  await openAt(app, await updateRelationCanvas(app, from, upTo ?? Infinity));
 }

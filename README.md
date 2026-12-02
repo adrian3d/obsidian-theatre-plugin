@@ -173,9 +173,9 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 ### 📊 Statistiques
 
 - Panneau latéral : répliques par personnage (mots et durée au survol), total de mots et durée estimée ; mis à jour pendant la frappe
-- Icône 🎭 dans la barre ruban pour l'ouvrir
-- Sur `index.md` : statistiques de la **pièce entière** ; sur une scène : statistiques de cette scène uniquement
-- Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol (débit réglable)
+- Icône « Statistiques » dans la barre ruban pour l'ouvrir
+- Statistiques de la **pièce entière**, comme les autres vues, depuis n'importe lequel de ses fichiers
+- Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol, ou hors d'une scène (débit réglable)
 - **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris, rangés par groupe s'ils en ont un.
 
 ### ✍️ Objectif d'écriture

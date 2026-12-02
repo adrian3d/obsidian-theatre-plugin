@@ -9,13 +9,13 @@ const SIGN = { same: ' ', add: '+', del: '−' } as const;
 
 <template>
   <div class="theatre-diff">
-    <div class="theatre-reader-toolbar">
-      <span class="theatre-reader-title">
-        🕰️ « {{ data?.label }} »<template v-if="data?.date"> — {{ data.date }}</template> → maintenant
+    <div class="theatre-toolbar">
+      <span class="theatre-toolbar-title">
+        « {{ data?.label }} »<template v-if="data?.date"> — {{ data.date }}</template> → maintenant
       </span>
-      <span>
-        <button class="theatre-refresh-btn" @click="emit('openVersion')">Ouvrir la version</button>
-        <button class="theatre-refresh-btn" @click="emit('refresh')">↻ Actualiser</button>
+      <span class="theatre-toolbar-actions">
+        <button class="theatre-toolbar-btn" @click="emit('openVersion')">Ouvrir la version</button>
+        <button class="theatre-toolbar-btn" @click="emit('refresh')">↻ Actualiser</button>
       </span>
     </div>
 

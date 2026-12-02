@@ -1,8 +1,9 @@
-import { App, FuzzySuggestModal, MarkdownView, TAbstractFile, TFile, TFolder, normalizePath } from 'obsidian';
+import { App, FuzzySuggestModal, TAbstractFile, TFile, TFolder, normalizePath } from 'obsidian';
 import { ensureFolder, resolvePlayFrom, safeFilename, sideFolderPath, type PlayInfo } from './assembler';
 import { yamlScalar } from './new-play';
 import { loadPresence } from './presence-query';
 import { nameKey, parseCast } from './cast';
+import { openAt } from './ui/open-at';
 
 export const PRESENCE_BLOCK = '```theatre-personnage\n```';
 
@@ -61,10 +62,7 @@ export async function openCharacterSheet(app: App, file: TFile, name: string): P
   const found  = app.vault.getAbstractFileByPath(sheetPath(play, name));
   const target = found instanceof TFile ? found : await createSheet(app, play, name);
 
-  const opened = app.workspace.getLeavesOfType('markdown')
-    .find(leaf => leaf.view instanceof MarkdownView && leaf.view.file?.path === target.path);
-  if (opened) app.workspace.setActiveLeaf(opened, { focus: true });
-  else await app.workspace.getLeaf('tab').openFile(target);
+  await openAt(app, target);
 }
 
 export class CharacterPickerModal extends FuzzySuggestModal<string> {

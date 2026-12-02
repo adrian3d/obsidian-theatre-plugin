@@ -37,7 +37,7 @@ describe('loadStats', () => {
 
     const stats = await loadStats(app as never, app.file('P/Pièce.md') as never, settings, 0);
 
-    expect(stats.sourceLabel).toBe('📄 Pièce');
+    expect(stats.sourceLabel).toBe('Pièce');
     expect(stats.rows.map(r => [r.name, r.count, r.pct, r.width])).toEqual([
       ['HAMLET', 3, 75, 100],
       ['OPHÉLIE', 1, 25, 33],
@@ -45,12 +45,21 @@ describe('loadStats', () => {
     expect(stats.replies).toBe(4);
   });
 
+  it('une scène d’une pièce découpée : toute la pièce, sous son titre, comme les autres vues', async () => {
+    const app = FakeApp.with(SPLIT);
+
+    const stats = await loadStats(app as never, app.file('H/Acte I/Scène 2 - Salle.md') as never, settings, 0);
+
+    expect(stats.sourceLabel).toBe('Hamlet');
+    expect(stats.rows.map(r => [r.name, r.count])).toEqual([['HAMLET', 3], ['OPHÉLIE', 1]]);
+  });
+
   it('index.md d’une pièce découpée : toute la pièce, sous son titre', async () => {
     const app = FakeApp.with(SPLIT);
 
     const stats = await loadStats(app as never, app.file('H/index.md') as never, settings, 0);
 
-    expect(stats.sourceLabel).toBe('📖 Hamlet');
+    expect(stats.sourceLabel).toBe('Hamlet');
     expect(stats.rows.map(r => [r.name, r.count])).toEqual([['HAMLET', 3], ['OPHÉLIE', 1]]);
   });
 
@@ -58,7 +67,7 @@ describe('loadStats', () => {
     const app = FakeApp.with({ 'Note.md': 'Du texte.' });
     const stats = await loadStats(app as never, app.file('Note.md') as never, settings, 0);
     expect(stats.message).toBe('Aucune réplique trouvée. Utilisez **NOM :** pour marquer les répliques.');
-    expect(stats.sourceLabel).toBe('📄 Note');
+    expect(stats.sourceLabel).toBe('Note');
   });
 
   it('écriture : mots du jour, objectif et sept jours dont la hauteur est rapportée au plus grand', async () => {

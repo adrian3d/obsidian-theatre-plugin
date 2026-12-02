@@ -1,5 +1,5 @@
 import type { App, TFile } from 'obsidian';
-import { assemblePlay, editorContent, playTitle, resolvePlay } from './assembler';
+import { editorContent, playTitle, resolvePlayFrom } from './assembler';
 import { characterStats, formatDuration, totals, type StatsData, type WritingData } from './stats';
 import type { TheatreSettings } from './types';
 import { lastDays } from './writing-log';
@@ -17,13 +17,12 @@ export function writingData(settings: StatsSettings, today: number): WritingData
   };
 }
 
-/** `index.md` d'une pièce découpée : toute la pièce ; sinon le fichier, tel qu'il est dans l'éditeur. */
+/** Toute la pièce, comme les autres vues, depuis n'importe lequel de ses fichiers ; chaque fichier tel qu'il est dans l'éditeur. */
 async function statsSource(app: App, file: TFile): Promise<{ content: string; label: string }> {
-  const root = resolvePlay(app, file).root;
-  if (file.name === 'index.md' && root !== null) {
-    return { content: await assemblePlay(app, root), label: `📖 ${await playTitle(app, root)}` };
-  }
-  return { content: editorContent(app, file) ?? await app.vault.cachedRead(file), label: `📄 ${file.basename}` };
+  const play  = resolvePlayFrom(app, file);
+  const texts = await Promise.all(play.files.map(f => editorContent(app, f) ?? app.vault.cachedRead(f)));
+  const label = play.root ? await playTitle(app, play.root) : play.files[0]?.basename ?? file.basename;
+  return { content: texts.join('\n\n'), label };
 }
 
 export async function loadStats(app: App, file: TFile | null, settings: StatsSettings, today: number): Promise<StatsData> {

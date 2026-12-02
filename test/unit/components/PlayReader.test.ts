@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import PlayReader from '../../../src/components/PlayReader.vue';
 
-const refreshButton = (w: VueWrapper) => w.find('button.theatre-refresh-btn');
+const refreshButton = (w: VueWrapper) => w.find('button.theatre-toolbar-btn');
 
 function controllable() {
   const resolvers: (() => void)[] = [];
@@ -15,7 +15,7 @@ describe('PlayReader', () => {
   it('affiche le titre de la pièce dans la barre d\'outils', () => {
     const wrapper = mount(PlayReader, { props: { title: 'Hamlet', render: async () => undefined } });
 
-    expect(wrapper.find('.theatre-reader .theatre-reader-toolbar .theatre-reader-title').text()).toBe('📖 Hamlet');
+    expect(wrapper.find('.theatre-reader .theatre-toolbar .theatre-toolbar-title').text()).toBe('Hamlet');
     expect(refreshButton(wrapper).text()).toBe('↻ Actualiser');
   });
 

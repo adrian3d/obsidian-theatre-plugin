@@ -41,7 +41,7 @@ export class CharacterPanelView extends VueView {
   async onOpen(): Promise<void> {
     this.show(CharacterPanel, () => ({
       card:            this.card(),
-      message:         null,
+      message:         this.message(),
       onOpenSheet:     (name: string) => this.focus.value && void openCharacterSheet(this.app, this.focus.value.file, name),
       onOpenCharacter: (name: string) => this.focus.value && void openCharacterSheet(this.app, this.focus.value.file, name),
       onOpenStep:      (path: string, line: number | null) => void this.goTo(path, line),
@@ -83,6 +83,15 @@ export class CharacterPanelView extends VueView {
     if (!focus?.name || !context) return null;
     const order = context.files.indexOf(focus.file.path);
     return order < 0 ? null : characterCard(context, focus.name, { order, line: focus.line });
+  }
+
+  /** Pourquoi aucun personnage n'est affiché. */
+  private message(): string | null {
+    const focus   = this.focus.value;
+    const context = this.query.data.value;
+    const outside = context && (!context.files.includes(focus?.file.path ?? '') || (!context.replies.length && !context.cast.length));
+    if (!focus || outside) return 'Ouvrez une scène de la pièce.';
+    return focus.name ? null : 'Placez le curseur dans une réplique.';
   }
 
   private concerns(path: string): boolean {

@@ -1,8 +1,9 @@
-import { debounce, type App, type TFile } from 'obsidian';
+import { debounce, type App } from 'obsidian';
 import { PlayReaderView, READER_VIEW_TYPE } from '../reader-view';
 import { PresenceView, PRESENCE_VIEW_TYPE } from '../presence-view';
 import { STATS_VIEW_TYPE, TheatreStatsView } from '../stats-view';
 import { activeMarkdownFile, type Feature } from './feature';
+import { openPlayView } from '../ui/open-at';
 
 /** Les statistiques suivent la frappe sans la ralentir. */
 const STATS_TYPING_DELAY = 800;
@@ -44,10 +45,6 @@ export const viewFeature: Feature = ({ plugin, app, host }) => {
   plugin.registerEvent(app.workspace.on('editor-change', () => refreshStatsSoon()));
   plugin.register(() => app.workspace.detachLeavesOfType(STATS_VIEW_TYPE));
 };
-
-async function openPlayView(app: App, type: string, file: TFile): Promise<void> {
-  await app.workspace.getLeaf('tab').setViewState({ type, active: true, state: { file: file.path } });
-}
 
 function statsViews(app: App): TheatreStatsView[] {
   return app.workspace.getLeavesOfType(STATS_VIEW_TYPE)

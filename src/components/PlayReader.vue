@@ -34,9 +34,9 @@ watch(() => revision, refresh);
 
 <template>
   <div class="theatre-reader">
-    <div class="theatre-reader-toolbar">
-      <span class="theatre-reader-title">📖 {{ title }}</span>
-      <button class="theatre-refresh-btn" :disabled="busy" @click="refresh">↻ Actualiser</button>
+    <div class="theatre-toolbar">
+      <span class="theatre-toolbar-title">{{ title }}</span>
+      <button class="theatre-toolbar-btn" :disabled="busy" @click="refresh">↻ Actualiser</button>
     </div>
     <div ref="body" class="theatre-reader-body markdown-rendered"></div>
   </div>

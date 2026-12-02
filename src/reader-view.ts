@@ -3,6 +3,7 @@ import { shallowRef } from 'vue';
 import { playScope, playTitle, resolvePlay, sceneBlock } from './assembler';
 import { PlayFileView } from './ui/play-file-view';
 import PlayReader from './components/PlayReader.vue';
+import { openAt } from './ui/open-at';
 
 export const READER_VIEW_TYPE = 'theatre-reader-view';
 
@@ -54,7 +55,7 @@ export class PlayReaderView extends PlayFileView {
       const box  = el.createDiv({ cls: 'theatre-reader-scene' });
       const edit = box.createEl('button', { cls: 'theatre-reader-edit', text: 'Modifier' });
       edit.setAttr('aria-label', scene.path);
-      edit.addEventListener('click', () => void this.app.workspace.getLeaf('tab').openFile(scene));
+      edit.addEventListener('click', () => void openAt(this.app, scene));
       await MarkdownRenderer.render(this.app, await sceneBlock(this.app, scene), box.createDiv(), scene.path, component);
     }
   }

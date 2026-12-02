@@ -48,16 +48,16 @@ describe('TheatreStatusBar', () => {
     await refresh(bar, el, (e: typeof el) => e.shown);
 
     expect(el.textContent).toBe('🎭 Scène 1 · 2 répl. · ≈ < 1 min');
-    expect(el.getAttribute('aria-label')).toBe('Pièce : 3 répliques · 5 mots · ≈ < 1 min (à 130 mots/min)\nAujourd’hui : 0 mots écrits');
+    expect(el.getAttribute('aria-label')).toBe('Pièce : 3 répliques · 5 mots · ≈ < 1 min (à 130 mots/min)\nAujourd’hui : 0 mot écrit');
   });
 
-  it('prend le nom du fichier hors de toute scène et affiche l’objectif d’écriture du jour', async () => {
+  it('compte la pièce entière hors de toute scène, sous son nom, et affiche l’objectif d’écriture du jour', async () => {
     const { app, el, bar } = mount({ 'Hamlet.md': SCENES }, { dailyWordGoal: 100, writingLog: { [dayKey()]: 120 } });
     openMarkdownView(app, app.file('Hamlet.md'), SCENES, { active: true });
 
     await refresh(bar, el, (e: typeof el) => e.shown);
 
-    expect(el.textContent).toBe('🎭 Hamlet · 0 répl. · ≈ < 1 min · 120/100 mots ✓');
+    expect(el.textContent).toBe('🎭 Hamlet · 3 répl. · ≈ < 1 min · 120/100 mots ✓');
   });
 
   it('se cache sans éditeur actif, hors d’une pièce, ou si le réglage est désactivé tout en comptant les mots écrits', async () => {

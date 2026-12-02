@@ -61,12 +61,13 @@ describe('openCharacterSheet', () => {
     const app = play();
     app.vault.put('Hamlet/Personnages/HAMLET.md', 'mes notes');
     openMarkdownView(app, app.file('Hamlet/Personnages/HAMLET.md'), 'mes notes');
-    const setActiveLeaf = vi.spyOn(app.workspace, 'setActiveLeaf');
+    const openFile = vi.fn(async () => undefined);
+    Object.assign(app.workspace.leaves[0], { openFile });
     const getLeaf = vi.spyOn(app.workspace, 'getLeaf');
 
     await openCharacterSheet(app as never, app.file('Hamlet/index.md') as never, 'HAMLET');
 
-    expect(setActiveLeaf).toHaveBeenCalledWith(app.workspace.leaves[0], { focus: true });
+    expect(openFile).toHaveBeenCalledWith(app.file('Hamlet/Personnages/HAMLET.md'), { active: true, eState: undefined });
     expect(getLeaf).not.toHaveBeenCalled();
   });
 });

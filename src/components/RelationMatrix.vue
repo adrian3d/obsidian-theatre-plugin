@@ -42,11 +42,11 @@ function cellTitle(a: string, b: string, shared: number, exchanged: number, rapp
 
 <template>
   <div class="theatre-matrix">
-    <div class="theatre-reader-toolbar">
-      <span class="theatre-reader-title">🔗 {{ data?.title }}</span>
-      <span>
-        <button v-if="canvas" class="theatre-refresh-btn" @click="emit('canvas', moment)">Carte à ce moment</button>
-        <button class="theatre-refresh-btn" @click="emit('refresh')">↻ Actualiser</button>
+    <div class="theatre-toolbar">
+      <span class="theatre-toolbar-title">{{ data?.title }}</span>
+      <span class="theatre-toolbar-actions">
+        <button v-if="canvas" class="theatre-toolbar-btn" @click="emit('canvas', moment)">Carte à ce moment</button>
+        <button class="theatre-toolbar-btn" @click="emit('refresh')">↻ Actualiser</button>
       </span>
     </div>
 

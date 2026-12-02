@@ -38,9 +38,10 @@ describe('loadPanelContext', () => {
 });
 
 describe('CharacterPanelView', () => {
-  const open = async (text: string) => {
+  const open = async (text: string, path = 'H/Acte I/Scène 2.md') => {
     const app = play();
-    const view = openMarkdownView(app, app.file('H/Acte I/Scène 2.md'), text, { active: true });
+    app.vault.put('Courses.md', 'Du pain.');
+    const view = openMarkdownView(app, app.file(path), text, { active: true });
     const host = { settings: DEFAULT_SETTINGS, editorActivity: new Signal() };
     const panel = new CharacterPanelView({ app } as never, host);
     await panel.onOpen();
@@ -51,6 +52,11 @@ describe('CharacterPanelView', () => {
   it('hors d’une réplique, invite à y placer le curseur', async () => {
     const { el } = await open(S2);
     expect(el.querySelector('.theatre-no-data')?.textContent).toBe('Placez le curseur dans une réplique.');
+  });
+
+  it('dans une note hors de la pièce, invite à ouvrir une scène', async () => {
+    const { el } = await open('Du pain.', 'Courses.md');
+    expect(el.querySelector('.theatre-no-data')?.textContent).toBe('Ouvrez une scène de la pièce.');
   });
 
   it('suit le curseur : le personnage, ses rapports à ce moment, ses répliques précédentes ; il reste affiché hors des répliques', async () => {

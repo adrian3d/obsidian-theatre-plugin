@@ -1,7 +1,8 @@
-import type { App, Editor, TFile } from 'obsidian';
+import type { Editor } from 'obsidian';
 import { insertNote } from '../editor-commands';
 import { NOTES_VIEW_TYPE, NotesView } from '../notes-view';
 import { activeMarkdownFile, type Feature } from './feature';
+import { openPlayView } from '../ui/open-at';
 
 /** Notes de l'auteur dans le texte, jamais exportées : insertion et panneau qui les rassemble. */
 export const notesFeature: Feature = ({ plugin, app }) => {
@@ -19,12 +20,8 @@ export const notesFeature: Feature = ({ plugin, app }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) void openNotes(app, file);
+      if (!checking) void openPlayView(app, NOTES_VIEW_TYPE, file);
       return true;
     },
   });
 };
-
-async function openNotes(app: App, file: TFile): Promise<void> {
-  await app.workspace.getLeaf('tab').setViewState({ type: NOTES_VIEW_TYPE, active: true, state: { file: file.path } });
-}

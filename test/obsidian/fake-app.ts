@@ -214,6 +214,7 @@ export class FakeWorkspace extends Events {
     return this.activeView instanceof type ? this.activeView : null;
   }
   getLeavesOfType(_type: string): { view: unknown }[] { return this.leaves; }
+  iterateAllLeaves(cb: (leaf: { view: unknown }) => void): void { this.leaves.forEach(cb); }
   getLeaf(): { openFile: (f: TFile) => Promise<void>; setViewState: (s: unknown) => Promise<void>; view: unknown } {
     return { openFile: async f => { this.activeFile = f; }, setViewState: async () => undefined, view: null };
   }

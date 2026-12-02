@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { StatsData } from '../stats';
+import { count, plural } from '../plural';
 
 defineProps<{ data: StatsData | null }>();
 const emit = defineEmits<{ refresh: [] }>();
-
-const fr = (n: number) => n.toLocaleString('fr-FR');
 
 function goalWidth(today: number, goal: number): string {
   return `${Math.min(100, Math.max(0, Math.round((today / goal) * 100)))}%`;
@@ -12,10 +11,13 @@ function goalWidth(today: number, goal: number): string {
 </script>
 
 <template>
-  <h4>🎭 Répliques par personnage</h4>
+  <div class="theatre-toolbar">
+    <span class="theatre-toolbar-title">{{ data?.sourceLabel ?? 'Statistiques' }}</span>
+    <button class="theatre-toolbar-btn" @click="emit('refresh')">↻ Actualiser</button>
+  </div>
+  <h4>Répliques par personnage</h4>
 
   <template v-if="data">
-    <p v-if="data.sourceLabel" class="theatre-source-label">{{ data.sourceLabel }}</p>
     <p v-if="data.message" class="theatre-no-data">{{ data.message }}</p>
 
     <template v-else>
@@ -29,7 +31,7 @@ function goalWidth(today: number, goal: number): string {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in data.rows" :key="row.name" :title="`${fr(row.words)} mots · ≈ ${row.duration}`">
+          <tr v-for="row in data.rows" :key="row.name" :title="`${plural(row.words, 'mot')} · ≈ ${row.duration}`">
             <td class="theatre-stat-name">{{ row.name }}</td>
             <td class="theatre-stat-num theatre-stat-count">{{ row.count }}</td>
             <td class="theatre-stat-num theatre-stat-pct">{{ row.pct }}%</td>
@@ -43,23 +45,21 @@ function goalWidth(today: number, goal: number): string {
       </table>
 
       <p class="theatre-total">
-        Total : {{ fr(data.replies) }} réplique{{ data.replies > 1 ? 's' : '' }}
-        · {{ fr(data.words) }} mots · ≈ {{ data.duration }}
+        Total : {{ plural(data.replies, 'réplique') }} · {{ plural(data.words, 'mot') }} · ≈ {{ data.duration }}
       </p>
-      <button class="theatre-refresh-btn" @click="emit('refresh')">↻ Actualiser</button>
     </template>
 
     <template v-if="data.writing">
-      <h4 class="theatre-writing-title">✍️ Écriture</h4>
+      <h4 class="theatre-writing-title">Écriture</h4>
       <p class="theatre-total">
-        Aujourd’hui : {{ fr(data.writing.today) }} mots<template v-if="data.writing.goal"> sur {{ fr(data.writing.goal) }}</template>
+        Aujourd’hui : {{ plural(data.writing.today, 'mot') }}<template v-if="data.writing.goal"> sur {{ count(data.writing.goal) }}</template>
         <template v-if="data.writing.goal && data.writing.today >= data.writing.goal"> ✓</template>
       </p>
       <div v-if="data.writing.goal" class="theatre-bar-bg theatre-goal-bar">
         <div class="theatre-bar-fill" :style="{ width: goalWidth(data.writing.today, data.writing.goal) }"></div>
       </div>
       <div class="theatre-week">
-        <div v-for="d in data.writing.days" :key="d.day" class="theatre-week-day" :title="`${d.day} : ${fr(d.words)} mots`">
+        <div v-for="d in data.writing.days" :key="d.day" class="theatre-week-day" :title="`${d.day} : ${plural(d.words, 'mot')}`">
           <div class="theatre-week-track">
             <div
               class="theatre-week-bar"

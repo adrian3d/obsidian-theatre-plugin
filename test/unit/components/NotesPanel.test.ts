@@ -18,7 +18,7 @@ const DATA: NotesData = {
 describe('NotesPanel', () => {
   it('affiche le titre de la pièce et le nombre de notes', () => {
     const wrapper = mount(NotesPanel, { props: { data: DATA } });
-    expect(wrapper.find('.theatre-reader-title').text()).toBe('📝 Hamlet — 3 notes');
+    expect(wrapper.find('.theatre-toolbar-title').text()).toBe('Hamlet — 3 notes');
   });
 
   it('regroupe les notes sous leur scène, avec leur genre', () => {
@@ -42,7 +42,7 @@ describe('NotesPanel', () => {
     const onRefresh = vi.fn();
     const wrapper = mount(NotesPanel, { props: { data: { title: 'P', total: 0, groups: [], message: 'Aucune note.' }, onRefresh } });
 
-    await wrapper.find('button.theatre-refresh-btn').trigger('click');
+    await wrapper.find('button.theatre-toolbar-btn').trigger('click');
 
     expect(wrapper.find('.theatre-no-data').text()).toBe('Aucune note.');
     expect(onRefresh).toHaveBeenCalledOnce();
@@ -50,6 +50,6 @@ describe('NotesPanel', () => {
 
   it('accorde « note » au singulier', () => {
     const wrapper = mount(NotesPanel, { props: { data: { ...DATA, total: 1 } } });
-    expect(wrapper.find('.theatre-reader-title').text()).toBe('📝 Hamlet — 1 note');
+    expect(wrapper.find('.theatre-toolbar-title').text()).toBe('Hamlet — 1 note');
   });
 });

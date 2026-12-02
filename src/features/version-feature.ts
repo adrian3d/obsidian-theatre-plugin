@@ -3,6 +3,7 @@ import { SaveVersionModal } from '../modals/save-version-modal';
 import { VERSION_VIEW_TYPE, VersionDiffView } from '../version-view';
 import { VersionPickerModal, listVersions, saveVersion } from '../versions';
 import { activeMarkdownFile, type Feature } from './feature';
+import { openPlayView } from '../ui/open-at';
 
 /** Versions de la pièce : enregistrer, comparer avec la pièce actuelle. */
 export const versionFeature: Feature = ({ plugin, app }) => {
@@ -45,7 +46,5 @@ function openCompareVersion(app: App, file: TFile): void {
     new Notice('Aucune version enregistrée pour cette pièce.');
     return;
   }
-  new VersionPickerModal(app, versions, v => void app.workspace.getLeaf('tab').setViewState({
-    type: VERSION_VIEW_TYPE, active: true, state: { file: file.path, version: v.file.path },
-  })).open();
+  new VersionPickerModal(app, versions, v => void openPlayView(app, VERSION_VIEW_TYPE, file, { version: v.file.path })).open();
 }

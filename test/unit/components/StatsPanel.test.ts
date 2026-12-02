@@ -7,7 +7,7 @@ const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
 const fr = (n: number) => n.toLocaleString('fr-FR');
 
 const HAMLET_STATS: StatsData = {
-  sourceLabel: '📖 Hamlet',
+  sourceLabel: 'Hamlet',
   rows: [
     { name: 'HAMLET', count: 30, pct: 60, width: 100, words: 1234, duration: '9 min' },
     { name: 'OPHÉLIE', count: 20, pct: 40, width: 67, words: 400, duration: '3 min' },
@@ -35,28 +35,28 @@ describe('StatsPanel', () => {
   it('affiche seulement le titre tant que les statistiques ne sont pas chargées', () => {
     const wrapper = mount(StatsPanel, { props: { data: null } });
 
-    expect(wrapper.find('h4').text()).toBe('🎭 Répliques par personnage');
+    expect(wrapper.find('h4').text()).toBe('Répliques par personnage');
     expect(wrapper.find('table').exists()).toBe(false);
     expect(wrapper.find('.theatre-no-data').exists()).toBe(false);
   });
 
-  it('affiche la source puis le message à la place du tableau', async () => {
+  it('titre la barre du nom de la pièce et garde « Actualiser » quand un message remplace le tableau', async () => {
     const wrapper = await mountPanel(async () => ({
       rows: [], replies: 0, words: 0, duration: '',
-      sourceLabel: '📄 Scène 1',
+      sourceLabel: 'Hamlet',
       message: 'Aucune réplique trouvée. Utilisez **NOM :** pour marquer les répliques.',
     }));
 
-    expect(wrapper.find('.theatre-source-label').text()).toBe('📄 Scène 1');
+    expect(wrapper.find('.theatre-toolbar-title').text()).toBe('Hamlet');
     expect(wrapper.find('.theatre-no-data').text()).toBe('Aucune réplique trouvée. Utilisez **NOM :** pour marquer les répliques.');
     expect(wrapper.find('table').exists()).toBe(false);
-    expect(wrapper.find('.theatre-refresh-btn').exists()).toBe(false);
+    expect(wrapper.find('.theatre-toolbar-btn').exists()).toBe(true);
   });
 
-  it('n\'affiche pas de ligne de source quand elle est absente', async () => {
+  it('titre la barre « Statistiques » sans pièce', async () => {
     const wrapper = await mountPanel(async () => ({ rows: [], replies: 0, words: 0, duration: '', message: 'Ouvrez un fichier de pièce.' }));
 
-    expect(wrapper.find('.theatre-source-label').exists()).toBe(false);
+    expect(wrapper.find('.theatre-toolbar-title').text()).toBe('Statistiques');
     expect(wrapper.find('.theatre-no-data').text()).toBe('Ouvrez un fichier de pièce.');
   });
 
@@ -99,18 +99,18 @@ describe('StatsPanel', () => {
     const onRefresh = vi.fn();
     const wrapper = mount(StatsPanel, { props: { data: HAMLET_STATS, onRefresh } });
 
-    await wrapper.find('button.theatre-refresh-btn').trigger('click');
+    await wrapper.find('button.theatre-toolbar-btn').trigger('click');
 
-    expect(wrapper.find('button.theatre-refresh-btn').text()).toBe('↻ Actualiser');
+    expect(wrapper.find('button.theatre-toolbar-btn').text()).toBe('↻ Actualiser');
     expect(onRefresh).toHaveBeenCalledOnce();
   });
 
   it('affiche les nouvelles données reçues de la coquille', async () => {
     const wrapper = mount(StatsPanel, { props: { data: HAMLET_STATS } });
 
-    await wrapper.setProps({ data: { ...HAMLET_STATS, sourceLabel: '📄 Scène 2', rows: [HAMLET_STATS.rows[1]] } });
+    await wrapper.setProps({ data: { ...HAMLET_STATS, sourceLabel: 'Phèdre', rows: [HAMLET_STATS.rows[1]] } });
 
-    expect(wrapper.find('.theatre-source-label').text()).toBe('📄 Scène 2');
+    expect(wrapper.find('.theatre-toolbar-title').text()).toBe('Phèdre');
     expect(wrapper.findAll('tbody tr').map(r => r.find('.theatre-stat-name').text())).toEqual(['OPHÉLIE']);
   });
 
@@ -125,7 +125,7 @@ describe('StatsPanel', () => {
     it('affiche les mots du jour sur l\'objectif et la barre de progression', async () => {
       const wrapper = await mountPanel(async () => ({ ...HAMLET_STATS, writing: WEEK }));
 
-      expect(wrapper.find('h4.theatre-writing-title').text()).toBe('✍️ Écriture');
+      expect(wrapper.find('h4.theatre-writing-title').text()).toBe('Écriture');
       const today = wrapper.findAll('.theatre-total')[1];
       expect(squash(today.text())).toBe('Aujourd’hui : 250 mots sur 500');
       expect((wrapper.find('.theatre-goal-bar .theatre-bar-fill').element as HTMLElement).style.width).toBe('50%');

@@ -30,26 +30,26 @@ async function mountDiff(load: () => Promise<VersionDiffData>, onOpenVersion = v
   return { wrapper, onOpenVersion };
 }
 
-const title = (w: VueWrapper) => squash(w.find('.theatre-diff .theatre-reader-title').text());
+const title = (w: VueWrapper) => squash(w.find('.theatre-diff .theatre-toolbar-title').text());
 const summary = (w: VueWrapper) => squash(w.find('.theatre-diff-summary').text());
 
 describe('VersionDiff', () => {
   it('titre la comparaison avec le nom et la date de la version', async () => {
     const { wrapper } = await mountDiff(async () => DIFF);
 
-    expect(title(wrapper)).toBe('🕰️ « Avant les coupes » — 3 mars 2026 → maintenant');
+    expect(title(wrapper)).toBe('« Avant les coupes » — 3 mars 2026 → maintenant');
   });
 
   it('omet la date quand la version n\'en a pas', async () => {
     const { wrapper } = await mountDiff(async () => ({ ...DIFF, date: '' }));
 
-    expect(title(wrapper)).toBe('🕰️ « Avant les coupes » → maintenant');
+    expect(title(wrapper)).toBe('« Avant les coupes » → maintenant');
   });
 
   it('ouvre la version par « Ouvrir la version »', async () => {
     const { wrapper, onOpenVersion } = await mountDiff(async () => DIFF);
 
-    const button = wrapper.findAll('button.theatre-refresh-btn').find(b => b.text() === 'Ouvrir la version')!;
+    const button = wrapper.findAll('button.theatre-toolbar-btn').find(b => b.text() === 'Ouvrir la version')!;
     await button.trigger('click');
 
     expect(onOpenVersion).toHaveBeenCalledOnce();
@@ -136,13 +136,13 @@ describe('VersionDiff', () => {
     const onRefresh = vi.fn();
     const wrapper = mount(VersionDiff, { props: { data: DIFF, onRefresh } });
 
-    const button = wrapper.findAll('button.theatre-refresh-btn').find(b => b.text() === '↻ Actualiser')!;
+    const button = wrapper.findAll('button.theatre-toolbar-btn').find(b => b.text() === '↻ Actualiser')!;
     await button.trigger('click');
     await wrapper.setProps({ data: { ...DIFF, added: 5, label: 'v2' } });
 
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(summary(wrapper)).toBe('+5 lignes ajoutées, −1 supprimée');
-    expect(title(wrapper)).toBe('🕰️ « v2 » — 3 mars 2026 → maintenant');
+    expect(title(wrapper)).toBe('« v2 » — 3 mars 2026 → maintenant');
   });
 
 });

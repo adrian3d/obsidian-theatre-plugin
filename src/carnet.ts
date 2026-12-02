@@ -4,6 +4,7 @@ import { rebuildIndex, type IndexSection } from './index-content';
 import { freeNotePath } from './new-play';
 import { loadRelations } from './relations-query';
 import { relationsPage } from './relations-page';
+import { openAt } from './ui/open-at';
 
 /** Genre de fiche du carnet : son dossier et les rubriques de son modèle. */
 export interface CarnetSheet {
@@ -127,7 +128,7 @@ export async function syncRelationsPage(app: App, from: TFile): Promise<TFile> {
 export async function openCarnet(app: App, from: TFile): Promise<void> {
   const home = await refreshCarnetHome(app, resolvePlayFrom(app, from));
   await syncRelationsPage(app, from);
-  await app.workspace.getLeaf().openFile(home);
+  await openAt(app, home);
 }
 
 const BASE_COLUMNS = ['file.name', 'personnage', 'âge', 'emploi', 'groupe', 'parents', 'enfants', 'conjoint', 'fratrie', 'relations'];
@@ -176,9 +177,9 @@ export async function openSheetsBase(app: App, from: TFile): Promise<void> {
   const base = existing instanceof TFile
     ? existing
     : await app.vault.create(normalizePath(`${carnet}/${SHEETS_BASE}`), sheetsBase(sideFolderPath(play, 'Personnages')));
-  await app.workspace.getLeaf().openFile(base);
+  await openAt(app, base);
 }
 
 export async function openRelationsPage(app: App, from: TFile): Promise<void> {
-  await app.workspace.getLeaf().openFile(await syncRelationsPage(app, from));
+  await openAt(app, await syncRelationsPage(app, from));
 }

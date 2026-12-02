@@ -3,6 +3,7 @@ import { LiveQuery } from './ui/live-query';
 import { VueView } from './ui/vue-view';
 import { loadVersionDiff, type VersionDiffData } from './version-query';
 import VersionDiff from './components/VersionDiff.vue';
+import { openAt } from './ui/open-at';
 
 export const VERSION_VIEW_TYPE = 'theatre-version-view';
 
@@ -43,6 +44,6 @@ export class VersionDiffView extends VueView {
 
   private async openVersion(): Promise<void> {
     const version = this.app.vault.getAbstractFileByPath(this.versionPath);
-    if (version instanceof TFile) await this.app.workspace.getLeaf('tab').openFile(version);
+    if (version instanceof TFile) await openAt(this.app, version);
   }
 }

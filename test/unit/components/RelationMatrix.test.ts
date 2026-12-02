@@ -46,7 +46,7 @@ describe('RelationMatrix', () => {
 
     await wrapper.find('.theatre-matrix-rapport').trigger('click');
     await wrapper.find('input[type=range]').setValue('0');
-    await wrapper.findAll('.theatre-refresh-btn')[0].trigger('click');
+    await wrapper.findAll('.theatre-toolbar-btn')[0].trigger('click');
 
     expect(onOpenStep).toHaveBeenCalledWith('S2.md', 6);
     expect(onCanvas).toHaveBeenCalledWith(0);
@@ -54,7 +54,7 @@ describe('RelationMatrix', () => {
 
   it('sans Canvas actif, pas de bouton de carte', () => {
     const wrapper = mount(RelationMatrix, { props: { data: DATA } });
-    expect(wrapper.findAll('.theatre-refresh-btn').map(b => b.text())).toEqual(['↻ Actualiser']);
+    expect(wrapper.findAll('.theatre-toolbar-btn').map(b => b.text())).toEqual(['↻ Actualiser']);
   });
 });
 

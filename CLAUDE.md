@@ -224,7 +224,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/main.ts` | Point d'entrée : réglages, services partagés, enregistrement des fonctionnalités |
 | `src/features/` | Fonctionnalités (`Feature`) : structure (pièce, scènes, renumérotation, découpage), répliques et personnages, fiches personnages enrichies, relations, navigation, notes, carnet, vues, versions, export, aide |
 | `src/settings-tab.ts` | Onglet de réglages |
-| `src/ui/` | Bases Vue des coquilles : `mountVue`, `VueModal`, `VueView`, `PlayFileView`, `LiveQuery`, `openAt` (ouvrir un fichier à une ligne), dialogue natif d'enregistrement (`save-dialog.ts`) |
+| `src/ui/` | Bases Vue des coquilles : `mountVue`, `VueModal`, `VueView`, `PlayFileView`, `LiveQuery`, `openAt` (un fichier dans l'onglet qui l'affiche, sinon un nouvel onglet, à une ligne au besoin), `openPlayView` (vue de la pièce : reprend l'onglet de la même vue pour la même pièce), dialogue natif d'enregistrement (`save-dialog.ts`) |
 | `src/composables/` | Composables Vue : `useAutofocus`, `layout-draft`, `useSavedLayouts` |
 | `src/vault-path.ts` | Chemin absolu de la racine du coffre |
 | `styles.css` | Styles des répliques, didascalies, éditeur, vérifications, modales, stats, relecture, présence, versions |

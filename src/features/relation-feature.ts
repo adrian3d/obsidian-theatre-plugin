@@ -14,6 +14,7 @@ import { breadcrumbsPlugin, teachKinship } from '../breadcrumbs-bridge';
 import { missingKinship } from '../breadcrumbs';
 import { syncFamilyTreePage } from '../family-tree-page';
 import { ConfirmModal } from '../modals/confirm-modal';
+import { openAt, openPlayView } from '../ui/open-at';
 
 /** Relations entre personnages : liens fixes dans les fiches, rapports qui évoluent dans les scènes. */
 export const relationFeature: Feature = ({ plugin, app, host }) => {
@@ -26,7 +27,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) void app.workspace.getLeaf('tab').setViewState({ type: RELATION_MATRIX_VIEW_TYPE, active: true, state: { file: file.path } });
+      if (!checking) void openPlayView(app, RELATION_MATRIX_VIEW_TYPE, file);
       return true;
     },
   });
@@ -132,7 +133,7 @@ async function openAddLink(app: App, host: TheatreHost, file: TFile): Promise<vo
 async function openFamilyTree(app: App, file: TFile): Promise<void> {
   const breadcrumbs = breadcrumbsPlugin(app);
   if (!breadcrumbs) return;
-  const show = async () => { await app.workspace.getLeaf().openFile(await syncFamilyTreePage(app, file)); };
+  const show = async () => { await openAt(app, await syncFamilyTreePage(app, file)); };
   const missing = missingKinship(breadcrumbs.settings);
   if (!missing.length) return show();
   new ConfirmModal(app, {

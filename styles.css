@@ -74,7 +74,7 @@
   padding-bottom: 3em;
 }
 
-.theatre-reader-toolbar {
+.theatre-toolbar {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -87,7 +87,7 @@
   border-bottom: 1px solid var(--background-modifier-border);
 }
 
-.theatre-reader-title {
+.theatre-toolbar-title {
   font-weight: 600;
 }
 
@@ -285,18 +285,9 @@
   line-height: 1.5;
 }
 
-.theatre-source-label {
-  font-size: 0.82em;
-  color: var(--text-muted);
-  margin: 0 0 0.75em;
-  font-style: italic;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.theatre-toolbar-actions { display: flex; gap: 6px; }
 
-.theatre-refresh-btn {
-  margin-top: 0.5em;
+.theatre-toolbar-btn {
   padding: 4px 10px;
   background: var(--background-secondary);
   border: 1px solid var(--background-modifier-border);
@@ -305,7 +296,7 @@
   font-size: 0.85em;
   color: var(--text-normal);
 }
-.theatre-refresh-btn:hover { background: var(--background-modifier-hover); }
+.theatre-toolbar-btn:hover { background: var(--background-modifier-hover); }
 
 .theatre-writing-title {
   margin-top: 1.5em;
@@ -350,7 +341,7 @@
 .theatre-week-reached {
   background: var(--color-accent);
 }
-.theatre-refresh-btn:disabled { opacity: 0.5; cursor: default; }
+.theatre-toolbar-btn:disabled { opacity: 0.5; cursor: default; }
 
 /* ---- Fenêtres ---- */
 
