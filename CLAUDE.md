@@ -170,7 +170,8 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/relation-ops.ts` | `addFixedLink` : lien écrit dans les deux fiches (`LINK_CHOICES`, propriété et sa réciproque) |
 | `src/relations-page.ts` | *Pur.* Page « Relations » du carnet (liens, chronologie par paire) |
 | `src/relation-matrix.ts` / `src/relation-canvas.ts` | *Purs.* Matrice au moment choisi (rapport, scènes partagées, répliques échangées) ; données Canvas (positions conservées, liens réciproques fusionnés) |
-| `src/relation-canvas-file.ts` / `src/relation-matrix-view.ts` | Écriture de `Carnet/Relations.canvas` ; vue `PlayFileView` de la matrice (`RelationMatrix.vue`) |
+| `src/carnet-sync.ts` | Pages générées du carnet (`Carnet.md`, `Relations.md`, `Relations.canvas`) remises à jour quand la pièce change, seulement si elles existent ; branché sur `metadataCache.on('changed')` dans `carnet-feature.ts`, au calme |
+| `src/relation-canvas-file.ts` / `src/relation-matrix-view.ts` | Écriture de `Carnet/Relations.canvas` (`updateRelationCanvas`, moment choisi retenu le temps de la session) ; vue `PlayFileView` de la matrice (`RelationMatrix.vue`) |
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
 | `src/presence-view.ts` | Coquille `PlayFileView` du tableau de présence montant `PresenceTable.vue` |
 | `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
@@ -296,6 +297,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
 | `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |
 | `new-carnet-sheet` / `open-carnet` | — | Nouvelle fiche, personnage compris (`SHEET_CHOICES`) / page d'accueil du carnet (`carnet.ts`) |
+| `refresh-carnet` | — | Régénère aussitôt les pages du carnet (`refreshCarnetPages(…, true)` : accueil créé s'il manque) |
 | `show-stats` | — | Afficher le panneau statistiques |
 | `split-into-files` | — | Découper la pièce en dossiers/fichiers |
 | `export-odt` / `export-pdf` | — | Exporter en ODT / en PDF |

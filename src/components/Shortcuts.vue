@@ -54,6 +54,7 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: ['notes de la pièce'], label: 'Retrouver toutes les notes et choses à faire' },
       { keys: ['nouvelle fiche'],    label: 'Fiche de personnage, de lieu, d’accessoire, de thème…' },
       { keys: ['carnet'],            label: 'Page d’accueil des fiches de travail de la pièce' },
+      { keys: ['mettre à jour'],     label: 'Régénérer le carnet, la page et la carte des relations' },
       { keys: ['statistiques'],      label: 'Répliques par personnage et objectif d’écriture' },
       { keys: ['découper'],          label: 'Découper la pièce en dossiers / fichiers' },
       { keys: ['exporter'],          label: 'Exporter la pièce en .odt ou en .pdf' },

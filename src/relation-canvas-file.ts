@@ -12,18 +12,25 @@ function parseCanvas(text: string): CanvasData | null {
   }
 }
 
+/** Moment choisi pour chaque carte, pour que sa mise à jour automatique le garde (le temps de la session). */
+const moments = new Map<string, number>();
+
 /**
- * Carte des relations dans Canvas, au moment choisi (`upTo` : rang de la scène ; la fin par défaut).
- * Le fichier est réécrit, mais les personnages déplacés à la main gardent leur place.
+ * Carte des relations dans Canvas, au moment choisi (`upTo` : rang de la scène ; `Infinity` : la fin ; absent : le dernier
+ * moment choisi). Le fichier est réécrit, mais les personnages déplacés à la main gardent leur place.
  */
-export async function writeRelationCanvas(app: App, from: TFile, upTo?: number): Promise<void> {
+export async function updateRelationCanvas(app: App, from: TFile, upTo?: number): Promise<TFile> {
   const play   = resolvePlayFrom(app, from);
   const data   = await loadRelationMatrix(app, from);
   const carnet = sideFolderPath(play, 'Carnet');
   await ensureFolder(app, carnet);
   const path     = normalizePath(`${carnet}/Relations.canvas`);
   const existing = app.vault.getAbstractFileByPath(path);
-  const previous = existing instanceof TFile ? parseCanvas(await app.vault.read(existing)) : null;
+  const current  = existing instanceof TFile ? await app.vault.read(existing) : null;
+  const previous = current === null ? null : parseCanvas(current);
+
+  if (upTo !== undefined) moments.set(path, upTo);
+  const moment = Math.min(moments.get(path) ?? data.scenes.length - 1, data.scenes.length - 1);
 
   const sheetsFolder = sideFolderPath(play, 'Personnages');
   const names  = [...data.characters, ...data.links.flatMap(l => [l.from, l.to])];
@@ -31,10 +38,14 @@ export async function writeRelationCanvas(app: App, from: TFile, upTo?: number):
     const sheet = normalizePath(`${sheetsFolder}/${safeFilename(name)}.md`);
     return app.vault.getAbstractFileByPath(sheet) instanceof TFile ? [[name, sheet]] : [];
   }));
-  const canvas = relationCanvas({ characters: data.characters, steps: data.steps, links: data.links, sheets }, upTo ?? data.scenes.length - 1, previous);
+  const canvas = relationCanvas({ characters: data.characters, steps: data.steps, links: data.links, sheets }, moment, previous);
   const json   = JSON.stringify(canvas, null, '\t');
 
-  const file = existing instanceof TFile ? existing : await app.vault.create(path, json);
-  if (existing instanceof TFile) await app.vault.modify(existing, json);
-  await app.workspace.getLeaf('tab').openFile(file);
+  if (!(existing instanceof TFile)) return app.vault.create(path, json);
+  if (json !== current) await app.vault.modify(existing, json);
+  return existing;
+}
+
+export async function writeRelationCanvas(app: App, from: TFile, upTo?: number): Promise<void> {
+  await app.workspace.getLeaf('tab').openFile(await updateRelationCanvas(app, from, upTo ?? Infinity));
 }

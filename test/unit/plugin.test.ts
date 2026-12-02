@@ -42,6 +42,7 @@ describe('TheatreWriterPlugin', () => {
       ['play-notes', 'Notes de la pièce', null],
       ['new-carnet-sheet', 'Nouvelle fiche (personnage, lieu, accessoire…)…', null],
       ['open-carnet', 'Ouvrir le carnet de la pièce', null],
+      ['refresh-carnet', 'Mettre à jour le carnet', null],
       ['play-relations', 'Relations de la pièce', null],
       ['open-distribution', 'Distribution de la pièce (Bases)', null],
       ['read-play', 'Relire la pièce entière', null],
@@ -72,7 +73,7 @@ describe('TheatreWriterPlugin', () => {
 
   it('les commandes liées à un fichier ne sont proposées qu’avec un fichier Markdown actif', async () => {
     const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n', 'P/image.png': '' });
-    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'complete-character-sheets', 'add-link', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-role'];
+    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-role'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;

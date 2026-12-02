@@ -59,7 +59,7 @@ function folderAt(app: App, path: string): TFolder | null {
  * Seuls les liens vers des fiches existantes sont gérés : le texte de l'auteur et ses liens
  * vers des fiches encore à écrire restent en place.
  */
-async function syncCarnetHome(app: App, play: PlayInfo): Promise<TFile> {
+export async function refreshCarnetHome(app: App, play: PlayInfo): Promise<TFile> {
   const carnet = sideFolderPath(play, 'Carnet');
   await ensureFolder(app, carnet);
   const homePath = normalizePath(`${carnet}/${HOME_NAME}.md`);
@@ -96,7 +96,7 @@ export async function createCarnetSheet(app: App, from: TFile, sheet: CarnetShee
   const folder = normalizePath(`${sideFolderPath(play, 'Carnet')}/${sheet.folder}`);
   await ensureFolder(app, folder);
   const file = await app.vault.create(freeNotePath(app, folder, name), sheetMarkdown(sheet, name));
-  await syncCarnetHome(app, play);
+  await refreshCarnetHome(app, play);
   return file;
 }
 
@@ -125,7 +125,7 @@ export async function syncRelationsPage(app: App, from: TFile): Promise<TFile> {
 
 /** Ouvre la page du carnet de la pièce, créée au premier accès, listes de fiches et relations à jour. */
 export async function openCarnet(app: App, from: TFile): Promise<void> {
-  const home = await syncCarnetHome(app, resolvePlayFrom(app, from));
+  const home = await refreshCarnetHome(app, resolvePlayFrom(app, from));
   await syncRelationsPage(app, from);
   await app.workspace.getLeaf().openFile(home);
 }
