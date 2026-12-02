@@ -272,6 +272,9 @@
   transition: width 0.3s ease;
 }
 
+.theatre-stats-groups .is-colored .theatre-bar-fill { background: hsl(var(--theatre-hue) 55% 50%); }
+.theatre-stat-loose { font-weight: normal; font-style: italic; color: var(--text-muted); }
+
 .theatre-total {
   font-size: 0.8em;
   color: var(--text-muted);
@@ -946,6 +949,13 @@
   background: var(--background-secondary);
 }
 .theatre-group-heads th { text-align: center; }
+.theatre-group-row .theatre-group-share {
+  font-size: 0.75em;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  text-align: center;
+  white-space: nowrap;
+}
 .theatre-matrix-table .theatre-group-start { border-left: 2px solid var(--text-faint); }
 .theatre-matrix-table .theatre-group-top > * { border-top: 2px solid var(--text-faint); }
 

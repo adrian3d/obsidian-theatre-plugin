@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { groupBlocks, hasGroups } from '../groups';
+import { groupBlocks, groupLabel, hasGroups } from '../groups';
 import type { PresenceData } from '../presence-query';
 import { plural } from '../plural';
 
@@ -10,9 +10,22 @@ const emit = defineEmits<{ refresh: []; openScene: [index: number] }>();
 const blocks  = computed(() => groupBlocks(data?.rows ?? [], row => row.group));
 const grouped = computed(() => hasGroups(blocks.value));
 
+type Row = PresenceData['rows'][number];
+const sceneWords = computed(() => data?.scenes.map((_, i) => data.rows.reduce((n, r) => n + r.words[i], 0)) ?? []);
+const playWords  = computed(() => sceneWords.value.reduce((n, w) => n + w, 0));
+const groupWords = (rows: Row[], i: number) => rows.reduce((n, r) => n + r.words[i], 0);
+const percent    = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
+/** Part des mots de chaque scène que le groupe prononce : l'équilibre entre les camps, scène par scène. */
+const shares = (rows: Row[]) => sceneWords.value.map((total, i) => percent(groupWords(rows, i), total));
+const totalShare = (rows: Row[]) => percent(rows.reduce((n, r) => n + r.words.reduce((a, w) => a + w, 0), 0), playWords.value);
+
 function intensity(words: number): string {
   const max = data?.maxWords ?? 0;
   return max > 0 && words > 0 ? String(0.15 + 0.85 * (words / max)) : '0';
+}
+
+function shareTitle(group: string, scene: string, rows: Row[], i: number): string {
+  return `${group} — ${scene} : ${plural(groupWords(rows, i), 'mot')} sur ${plural(sceneWords.value[i], 'mot')}`;
 }
 
 function cellTitle(name: string, scene: string, replies: number, words: number): string {
@@ -51,7 +64,14 @@ function cellTitle(name: string, scene: string, replies: number, words: number):
         </thead>
         <tbody v-for="block in blocks" :key="block.group ?? ''">
           <tr v-if="grouped" class="theatre-group-row">
-            <th :colspan="data.scenes.length + 2">{{ block.group ?? 'Sans groupe' }}</th>
+            <th>{{ groupLabel(block.group) }}</th>
+            <td
+              v-for="(share, i) in shares(block.items)"
+              :key="i"
+              class="theatre-group-share"
+              :title="shareTitle(groupLabel(block.group), data.scenes[i].title, block.items, i)"
+            >{{ share ? `${share}%` : '' }}</td>
+            <td class="theatre-group-share theatre-presence-total">{{ totalShare(block.items) }}%</td>
           </tr>
           <tr v-for="row in block.items" :key="row.name">
             <th

@@ -48,6 +48,8 @@ export interface GroupHues {
 
 export const groupKey = (group: string) => group.toLocaleLowerCase('fr');
 
+export const groupLabel = (group: string | null) => group ?? 'Sans groupe';
+
 /**
  * Chaque groupe reçoit une part égale du cercle des teintes, à partir de la teinte du premier ; ses membres prennent des
  * teintes voisines autour de la sienne. Les personnages sans groupe n'y sont pas : ils gardent la teinte de leur nom.

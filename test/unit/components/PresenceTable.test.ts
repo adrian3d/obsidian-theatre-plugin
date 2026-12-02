@@ -193,7 +193,12 @@ describe('PresenceTable : groupes', () => {
     expect(bodyRows(wrapper).map(r => r.find('th').text())).toEqual([
       'Le château', 'HAMLET', 'GERTRUDE', 'La maison Polonius', 'OPHÉLIE', 'Sans groupe', 'YORICK',
     ]);
-    expect(wrapper.findAll('tr.theatre-group-row th').map(t => t.attributes('colspan'))).toEqual(['5', '5', '5']);
+    expect(wrapper.findAll('tr.theatre-group-row').map(r => r.findAll('td').map(td => td.text()))).toEqual([
+      ['100%', '50%', '', '50%'],
+      ['', '50%', '', '25%'],
+      ['', '', '100%', '25%'],
+    ]);
+    expect(wrapper.find('tr.theatre-group-row td').attributes('title')).toBe('Le château — Acte I › Scène 1 - La terrasse : 1 mot sur 1 mot');
   });
 
   it('sans aucun groupe, pas d’intertitre', async () => {

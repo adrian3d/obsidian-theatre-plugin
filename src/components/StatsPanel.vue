@@ -47,6 +47,31 @@ function goalWidth(today: number, goal: number): string {
       <p class="theatre-total">
         Total : {{ plural(data.replies, 'réplique') }} · {{ plural(data.words, 'mot') }} · ≈ {{ data.duration }}
       </p>
+
+      <template v-if="data.groups?.length">
+        <h4 class="theatre-writing-title">Temps de parole par groupe</h4>
+        <table class="theatre-stats-table theatre-stats-groups">
+          <tbody>
+            <tr
+              v-for="row in data.groups"
+              :key="row.group ?? ''"
+              :class="{ 'is-colored': row.hue !== null }"
+              :style="row.hue !== null ? { '--theatre-hue': String(row.hue) } : {}"
+              :title="`${plural(row.words, 'mot')} · ≈ ${row.duration}`"
+            >
+              <td class="theatre-stat-name" :class="{ 'theatre-colored': row.hue !== null, 'theatre-stat-loose': row.group === null }">
+                {{ row.group ?? 'Sans groupe' }}
+              </td>
+              <td class="theatre-stat-num theatre-stat-pct">{{ row.pct }}%</td>
+              <td class="theatre-stat-bar-cell">
+                <div class="theatre-bar-bg">
+                  <div class="theatre-bar-fill" :style="{ width: row.width + '%' }"></div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
     </template>
 
     <template v-if="data.writing">

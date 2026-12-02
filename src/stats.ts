@@ -21,6 +21,16 @@ export interface StatsRow {
   duration: string;
 }
 
+/** Temps de parole d'un groupe ; `group` null : les personnages sans groupe. */
+export interface GroupStatsRow {
+  group:    string | null;
+  hue:      number | null;
+  words:    number;
+  pct:      number;
+  width:    number;
+  duration: string;
+}
+
 export interface WritingData {
   today: number;
   goal: number;
@@ -32,6 +42,8 @@ export interface StatsData {
   message?: string;
   sourceLabel?: string;
   rows: StatsRow[];
+  /** Vide quand aucune fiche de la pièce n'a de groupe. */
+  groups?: GroupStatsRow[];
   replies: number;
   words: number;
   duration: string;

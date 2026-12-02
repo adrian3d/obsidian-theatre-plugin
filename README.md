@@ -173,10 +173,11 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 ### 📊 Statistiques
 
 - Panneau latéral : répliques par personnage (mots et durée au survol), total de mots et durée estimée ; mis à jour pendant la frappe
+- Temps de parole par groupe : la part des mots de chaque camp, dès qu'une fiche a un `groupe`
 - Icône « Statistiques » dans la barre ruban pour l'ouvrir
 - Statistiques de la **pièce entière**, comme les autres vues, depuis n'importe lequel de ses fichiers
 - Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol, ou hors d'une scène (débit réglable)
-- **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris, rangés par groupe s'ils en ont un.
+- **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris, rangés par groupe s'ils en ont un ; la ligne de chaque groupe donne sa part des mots, scène par scène.
 
 ### ✍️ Objectif d'écriture
 

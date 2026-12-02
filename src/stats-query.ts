@@ -1,10 +1,14 @@
 import type { App, TFile } from 'obsidian';
-import { editorContent, playTitle, resolvePlayFrom } from './assembler';
-import { characterStats, formatDuration, totals, type StatsData, type WritingData } from './stats';
+import { editorContent, playTitle, resolvePlayFrom, type PlayInfo } from './assembler';
+import { nameKey } from './cast';
+import { playGroupHues } from './character-hues';
+import { groupBlocks, groupKey, hasGroups } from './groups';
+import { playSheets, sheetGroups } from './play-sheets';
+import { characterStats, formatDuration, totals, type CharacterStats, type GroupStatsRow, type StatsData, type WritingData } from './stats';
 import type { TheatreSettings } from './types';
 import { lastDays } from './writing-log';
 
-type StatsSettings = Pick<TheatreSettings, 'wordsPerMinute' | 'dailyWordGoal' | 'writingLog'>;
+type StatsSettings = Pick<TheatreSettings, 'wordsPerMinute' | 'dailyWordGoal' | 'writingLog' | 'characterColors'>;
 
 export function writingData(settings: StatsSettings, today: number): WritingData {
   const goal = settings.dailyWordGoal;
@@ -18,11 +22,32 @@ export function writingData(settings: StatsSettings, today: number): WritingData
 }
 
 /** Toute la pièce, comme les autres vues, depuis n'importe lequel de ses fichiers ; chaque fichier tel qu'il est dans l'éditeur. */
-async function statsSource(app: App, file: TFile): Promise<{ content: string; label: string }> {
+async function statsSource(app: App, file: TFile): Promise<{ play: PlayInfo; content: string; label: string }> {
   const play  = resolvePlayFrom(app, file);
   const texts = await Promise.all(play.files.map(f => editorContent(app, f) ?? app.vault.cachedRead(f)));
   const label = play.root ? await playTitle(app, play.root) : play.files[0]?.basename ?? file.basename;
-  return { content: texts.join('\n\n'), label };
+  return { play, content: texts.join('\n\n'), label };
+}
+
+/** Temps de parole de chaque groupe, du plus bavard au plus discret ; les personnages sans groupe à la fin. */
+function groupStats(app: App, play: PlayInfo, stats: [string, CharacterStats][], settings: StatsSettings): GroupStatsRow[] {
+  const sheets  = playSheets(app, play);
+  const groupOf = sheetGroups(sheets);
+  const blocks  = groupBlocks(stats, ([name]) => groupOf.get(nameKey(name)) ?? null);
+  if (!hasGroups(blocks)) return [];
+  const hues  = playGroupHues(app, play, sheets).groups;
+  const total = stats.reduce((n, [, s]) => n + s.words, 0) || 1;
+  const rows  = blocks.filter(b => b.items.length).map(b => ({ group: b.group, words: b.items.reduce((n, [, s]) => n + s.words, 0) }));
+  const max   = Math.max(1, ...rows.map(r => r.words));
+  return rows
+    .sort((a, b) => Number(a.group === null) - Number(b.group === null) || b.words - a.words)
+    .map(r => ({
+      ...r,
+      hue:      settings.characterColors && r.group !== null ? hues.get(groupKey(r.group)) ?? null : null,
+      pct:      Math.round((r.words / total) * 100),
+      width:    Math.round((r.words / max) * 100),
+      duration: formatDuration(r.words, settings.wordsPerMinute),
+    }));
 }
 
 export async function loadStats(app: App, file: TFile | null, settings: StatsSettings, today: number): Promise<StatsData> {
@@ -30,7 +55,7 @@ export async function loadStats(app: App, file: TFile | null, settings: StatsSet
   const empty: StatsData = { rows: [], replies: 0, words: 0, duration: '', writing };
   if (!file || file.extension !== 'md') return { ...empty, message: 'Ouvrez un fichier de pièce.' };
 
-  const { content, label } = await statsSource(app, file);
+  const { play, content, label } = await statsSource(app, file);
   const stats = [...characterStats(content)].sort((a, b) => b[1].replies - a[1].replies);
   if (stats.length === 0) {
     return { ...empty, sourceLabel: label, message: 'Aucune réplique trouvée. Utilisez **NOM :** pour marquer les répliques.' };
@@ -50,6 +75,7 @@ export async function loadStats(app: App, file: TFile | null, settings: StatsSet
       width:    Math.round((s.replies / max) * 100),
       duration: formatDuration(s.words, wpm),
     })),
+    groups:   groupStats(app, play, stats, settings),
     replies:  sum.replies,
     words:    sum.words,
     duration: formatDuration(sum.words, wpm),

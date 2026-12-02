@@ -1,3 +1,4 @@
+import { hueFor } from '../../src/cast';
 import { describe, expect, it } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
 import { loadStats } from '../../src/stats-query';
@@ -61,6 +62,20 @@ describe('loadStats', () => {
 
     expect(stats.sourceLabel).toBe('Hamlet');
     expect(stats.rows.map(r => [r.name, r.count])).toEqual([['HAMLET', 3], ['OPHÉLIE', 1]]);
+  });
+
+  it('temps de parole par groupe, le plus bavard d’abord, sans groupe à la fin ; rien quand aucune fiche n’a de groupe', async () => {
+    const app = FakeApp.with({ ...SPLIT, 'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\ngroupe: La cour\n---\n' });
+
+    const stats = await loadStats(app as never, app.file('H/index.md') as never, settings, 0);
+
+    expect(stats.groups?.map(g => [g.group, g.words, g.pct, g.width, g.hue])).toEqual([
+      ['La cour', 6, 75, 100, hueFor('La cour')],
+      [null, 2, 25, 33, null],
+    ]);
+    expect((await loadStats(app as never, app.file('H/index.md') as never, { ...settings, characterColors: false }, 0)).groups?.[0].hue).toBeNull();
+    const plain = FakeApp.with(SPLIT);
+    expect((await loadStats(plain as never, plain.file('H/index.md') as never, settings, 0)).groups).toEqual([]);
   });
 
   it('aucune réplique : le dit et rappelle la syntaxe', async () => {
