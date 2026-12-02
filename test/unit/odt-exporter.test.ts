@@ -105,7 +105,7 @@ describe('writeOdt : styles', () => {
     const names = [...xml['styles.xml'].matchAll(/<style:style style:name="(\w+)" style:family="(\w+)"/g)].map(m => `${m[1]}:${m[2]}`);
 
     expect(names).toEqual([
-      'TheatreTitle:paragraph', 'TheatreCharListHeading:paragraph', 'TheatreCharListItem:paragraph', 'TheatreAct:paragraph',
+      'TheatreTitle:paragraph', 'TheatreAuthor:paragraph', 'TheatreCharListHeading:paragraph', 'TheatreCharListItem:paragraph', 'TheatreAct:paragraph',
       'TheatreScene:paragraph', 'TheatreSceneAfterAct:paragraph', 'TheatreSceneCast:paragraph',
       'TheatreCharacter:paragraph', 'TheatreCharacterNumbered:paragraph', 'TheatreAside:paragraph',
       'TheatreDialogue:paragraph', 'TheatreVerse:paragraph', 'TheatreReply:paragraph', 'TheatreReplyNumbered:paragraph',

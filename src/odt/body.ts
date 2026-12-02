@@ -19,6 +19,7 @@ function inlineMarkdown(xml: string): string {
 
 const STYLE: Record<Exclude<LaidItem['kind'], 'reply' | 'act' | 'scene' | 'text' | 'stage' | 'cue'>, string> = {
   title:           'TheatreTitlePage',
+  author:          'TheatreAuthor',
   charListHeading: 'TheatreCharListHeading',
   charListItem:    'TheatreCharListItem',
   sceneCast:       'TheatreSceneCast',

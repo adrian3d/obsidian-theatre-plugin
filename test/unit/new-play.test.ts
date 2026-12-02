@@ -7,12 +7,12 @@ const spec = (over: Partial<NewPlaySpec> = {}): NewPlaySpec => ({
 });
 
 describe('playMarkdown', () => {
-  it('écrit la distribution en capitales dans le frontmatter, le titre, l’auteur et un acte d’une scène', () => {
+  it('écrit l’auteur et la distribution en capitales dans les propriétés, le titre et un acte d’une scène', () => {
     const md = playMarkdown(spec({ author: 'Ana', cast: ['alice, sa sœur', 'Bob'] }));
 
     expect(md).toBe([
-      '---', 'personnages:', '  - ALICE, sa sœur', '  - BOB', '---', '',
-      '# Les silences', '', '*par Ana*', '', '---', '',
+      '---', 'auteur: Ana', 'personnages:', '  - ALICE, sa sœur', '  - BOB', '---', '',
+      '# Les silences', '', '---', '',
       '## Acte I', '',
       '### Scène 1', '', '*[Didascalie d’ouverture]*', '', '**ALICE :** ', '', '',
     ].join('\n'));
@@ -32,6 +32,10 @@ describe('playMarkdown', () => {
       '### Scène 1', '', '*[Didascalie d’ouverture]*', '', '**ZOÉ :** ', '',
       '### Scène 2', '', '*[Didascalie d’ouverture]*', '', '**ZOÉ :** ', '', '',
     ].join('\n'));
+  });
+
+  it('garde l’auteur sans distribution', () => {
+    expect(playMarkdown(spec({ author: ' Camille Arnaud ' }))).toMatch(/^---\nauteur: Camille Arnaud\n---\n\n# Les silences\n/);
   });
 
   it('2 actes numérotés en chiffres romains', () => {

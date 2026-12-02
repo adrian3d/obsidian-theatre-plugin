@@ -132,6 +132,11 @@ exports[`writeOdt : styles > retient la feuille de styles complète du manuscrit
       <style:text-properties fo:font-size="21.6pt" fo:font-weight="bold" fo:text-transform="uppercase" fo:letter-spacing="0.12cm"/>
     </style:style>
 
+    <style:style style:name="TheatreAuthor" style:family="paragraph">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="0cm" fo:margin-bottom="1.50cm"/>
+      <style:text-properties fo:font-size="14.4pt" fo:font-style="italic"/>
+    </style:style>
+
     <style:style style:name="TheatreCharListHeading" style:family="paragraph">
       <style:paragraph-properties fo:text-align="center" fo:margin-top="2.00cm" fo:margin-bottom="0.80cm" fo:keep-with-next="always"/>
       <style:text-properties fo:font-size="14pt" fo:font-weight="bold" fo:text-transform="uppercase" fo:letter-spacing="0.1cm"/>

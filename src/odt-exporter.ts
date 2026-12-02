@@ -18,7 +18,7 @@ const DEFAULT_OPTIONS: ExportOptions = {
  * (exigence d'OpenDocument pour reconnaître le format).
  */
 export function odtArchive(ctx: ExportContext, author: string, options: ExportOptions = DEFAULT_OPTIONS): Uint8Array {
-  const items   = applyLayout(buildScript(ctx.raw, ctx.cast, options), options.layout);
+  const items   = applyLayout(buildScript(ctx.raw, ctx.cast, options, ctx.author), options.layout);
   const hasActs = items.some(item => item.kind === 'act');
   // Le titre des métadonnées suit la typographie du document, sinon LibreOffice afficherait deux graphies.
   const title   = options.frenchTypography ? frenchTypography(ctx.title) : ctx.title;

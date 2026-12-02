@@ -13,6 +13,8 @@ export interface ExportContext {
   raw: string;
   title: string;
   cast: CastMember[];
+  /** Propriété `auteur:` de la pièce ; '' si elle n'en a pas. */
+  author: string;
   defaultFilename: string; // sans extension
   outputDir: string;       // chemin vault du dossier de destination
 }
@@ -24,9 +26,9 @@ export interface ExportContext {
  */
 export async function prepareExport(app: App, file: TFile): Promise<ExportContext> {
   const play = resolvePlay(app, file);
-  const cast = play.castFile
-    ? parseCast(app.metadataCache.getFileCache(play.castFile)?.frontmatter?.personnages)
-    : [];
+  const properties = play.castFile ? app.metadataCache.getFileCache(play.castFile)?.frontmatter : undefined;
+  const cast   = parseCast(properties?.personnages);
+  const author = typeof properties?.auteur === 'string' ? properties.auteur.trim() : '';
 
   if (play.root) {
     const title = await playTitle(app, play.root);
@@ -34,6 +36,7 @@ export async function prepareExport(app: App, file: TFile): Promise<ExportContex
       raw:             await assemblePlay(app, play.root),
       title,
       cast,
+      author,
       defaultFilename: sanitizeFilename(title || play.root.name),
       outputDir:       play.root.path,
     };
@@ -45,6 +48,7 @@ export async function prepareExport(app: App, file: TFile): Promise<ExportContex
     raw,
     title,
     cast,
+    author,
     defaultFilename: sanitizeFilename(title || file.basename),
     outputDir:       file.parent?.path ?? '',
   };

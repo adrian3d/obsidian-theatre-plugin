@@ -34,6 +34,7 @@ Qui sentirait toujours aussi bon ?
 
 | Élément             | Syntaxe                                         | Résultat                                      |
 |---------------------|-------------------------------------------------|-----------------------------------------------|
+| Auteur              | `auteur:` dans les propriétés                   | Sous le titre à l'export, métadonnées ODT          |
 | Distribution        | `personnages:` dans les propriétés              | Autocomplétion, liste des personnages à l'export |
 | Titre               | `# Titre`                                       | Titre de la pièce                             |
 | Acte                | `## Acte I`                                     | Saut de page + titre centré                   |
@@ -222,7 +223,7 @@ Commandes **« Exporter en ODT… »**, pour **LibreOffice Writer**, et **« Exp
 
 Une mise en page personnalisée peut être **enregistrée comme modèle** : donnez-lui un nom sous la description et cliquez sur « Enregistrer comme modèle ». Elle rejoint les cartes, avec la case « Personnages présents au début de chaque scène ». Pour mettre à jour un de vos modèles, choisissez-le, retouchez-le, puis « Remplacer le modèle » ; pour le supprimer, survolez sa carte et cliquez sur la croix. Les noms des modèles fournis sont réservés.
 
-La page de titre ne porte ni en-tête ni numéro ; la page qui ouvre un acte n'affiche que son numéro. En ODT, le numéro acte-scène-page devient un numéro de page simple, et la colonne de notes est séparée par un filet, sans lignes.
+La page de titre porte le titre et, sous lui, l'auteur (propriété `auteur:` de la pièce, à côté de `personnages:`) ; elle n'a ni en-tête ni numéro ; la page qui ouvre un acte n'affiche que son numéro. En ODT, le numéro acte-scène-page devient un numéro de page simple, et la colonne de notes est séparée par un filet, sans lignes.
 
 **Contenu :**
 - Exporter toute la pièce, ou **le texte d'un rôle** : ses scènes et ses répliques, chacune précédée de sa **réplique d'appel** (le nom de celui qui parle avant lui et ses huit derniers mots, en gris). Commande **« Exporter le texte d'un rôle… »** : export PDF avec le personnage de la réplique sous le curseur déjà choisi.
@@ -400,5 +401,5 @@ Les releases sont produites par GitHub Actions (`.github/workflows/release.yml`)
 | Barre d'état | Scène en cours, répliques, durée estimée |
 | Débit de parole | Mots par minute pour estimer les durées |
 | Objectif quotidien | Mots à écrire par jour (0 : pas d'objectif) |
-| Auteur | Nom inséré dans les métadonnées ODT |
+| Auteur | Proposé à la création d'une pièce, qui le garde dans sa propriété `auteur:` (page de titre et métadonnées de l'export) |
 | Typographie française par défaut | État initial de l'option d'export |

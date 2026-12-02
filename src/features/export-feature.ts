@@ -15,7 +15,7 @@ const FORMATS: ExportFormat[] = ['odt', 'pdf'];
 
 function writers(host: Pick<TheatreHost, 'settings'>): Record<ExportFormat, PlayWriter> {
   return {
-    odt: (ctx, path, options) => writeOdt(ctx, path, host.settings.authorName, options),
+    odt: (ctx, path, options) => writeOdt(ctx, path, ctx.author || host.settings.authorName, options),
     pdf: writePdf,
   };
 }

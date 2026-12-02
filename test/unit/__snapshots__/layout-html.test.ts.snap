@@ -10,6 +10,7 @@ exports[`layoutCss : aperçu (avec portée) > retient la feuille complète de l�
 .theatre-preview-3 em { font-style: italic; }
 .theatre-preview-3 strong { font-weight: bold; }
 .theatre-preview-3 .title { text-align: center; font-size: 18.9pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; line-height: 1.25; margin: 21.21mm 0 10.61mm; }
+.theatre-preview-3 .author { text-align: center; font-style: italic; font-size: 12.6pt; margin: -5.66mm 0 10.61mm; }
 .theatre-preview-3 .cast-heading { text-align: center; font-size: 12.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; margin: 14.14mm 0 5.66mm; }
 .theatre-preview-3 .cast-item { text-align: center; font-style: italic; margin: .15em 0; }
 .theatre-preview-3 .act { text-align: center; font-size: 14.5pt;  text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1.2em; }
@@ -68,6 +69,7 @@ html, body { margin: 0; padding: 0; }
 p, h1, h2, h3 { margin: 0; padding: 0; color: inherit; font-family: inherit; line-height: inherit; font-size: inherit; font-weight: normal; font-style: normal; }
 em { font-style: italic; } strong { font-weight: bold; }
 .title { text-align: center; font-size: 21.6pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; line-height: 1.25; margin: 30mm 0 15mm; }
+.author { text-align: center; font-style: italic; font-size: 14.4pt; margin: -8mm 0 15mm; }
 .cast-heading { text-align: center; font-size: 14pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; margin: 20mm 0 8mm; }
 .cast-item { text-align: center; font-style: italic; margin: .15em 0; }
 .act { text-align: center; font-size: 16pt; font-weight: bold; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1.2em; }
@@ -122,6 +124,7 @@ exports[`previewHtml > retient l’aperçu complet du manuscrit 1`] = `
 .apercu em { font-style: italic; }
 .apercu strong { font-weight: bold; }
 .apercu .title { text-align: center; font-size: 21.6pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; line-height: 1.25; margin: 30mm 0 15mm; }
+.apercu .author { text-align: center; font-style: italic; font-size: 14.4pt; margin: -8mm 0 15mm; }
 .apercu .cast-heading { text-align: center; font-size: 14pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; margin: 20mm 0 8mm; }
 .apercu .cast-item { text-align: center; font-style: italic; margin: .15em 0; }
 .apercu .act { text-align: center; font-size: 16pt; font-weight: bold; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1.2em; }

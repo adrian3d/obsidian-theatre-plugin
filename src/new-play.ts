@@ -18,10 +18,13 @@ export function yamlScalar(s: string): string {
   return /^[-?:,\[\]{}#&*!|>'"%@`\s]|: | #|\s$/.test(s) ? JSON.stringify(s) : s;
 }
 
-function castFrontmatter(cast: { name: string; description?: string }[]): string {
-  if (cast.length === 0) return '';
-  const items = cast.map(m => `  - ${yamlScalar(m.description ? `${m.name}, ${m.description}` : m.name)}`);
-  return `---\npersonnages:\n${items.join('\n')}\n---\n\n`;
+/** L'auteur et la distribution sont des propriétés de la pièce : l'export les reprend sur la page de titre. */
+function playFrontmatter(author: string, cast: { name: string; description?: string }[]): string {
+  const lines = [
+    ...(author ? [`auteur: ${yamlScalar(author)}`] : []),
+    ...(cast.length ? ['personnages:', ...cast.map(m => `  - ${yamlScalar(m.description ? `${m.name}, ${m.description}` : m.name)}`)] : []),
+  ];
+  return lines.length ? `---\n${lines.join('\n')}\n---\n\n` : '';
 }
 
 function scenesMarkdown(count: number, stage: string, firstCharacter: string): string {
@@ -34,9 +37,7 @@ export function playMarkdown(spec: NewPlaySpec): string {
   const cast = parseCast(spec.cast).map(m => ({ ...m, name: m.name.toLocaleUpperCase('fr-FR') }));
   const firstCharacter = cast[0]?.name ?? 'PERSONNAGE';
 
-  let md = castFrontmatter(cast) + `# ${spec.title}\n`;
-  if (spec.author) md += `\n*par ${spec.author}*\n`;
-  md += '\n---\n\n';
+  let md = playFrontmatter(spec.author.trim(), cast) + `# ${spec.title}\n\n---\n\n`;
 
   if (spec.acts === 0) return md + scenesMarkdown(spec.scenes, 'Didascalie d’ouverture', firstCharacter);
   for (let a = 1; a <= spec.acts; a++) {

@@ -17,7 +17,7 @@ export interface ExportOptions {
 }
 
 export type PlainKind =
-  | 'title' | 'charListHeading' | 'charListItem' | 'act' | 'scene' | 'sceneCast' | 'character' | 'stage';
+  | 'title' | 'author' | 'charListHeading' | 'charListItem' | 'act' | 'scene' | 'sceneCast' | 'character' | 'stage';
 
 /**
  * La pièce mise en page, indépendamment du format de sortie. `dialogue` et `text` gardent
@@ -92,7 +92,8 @@ function characterList(
   return [...spoken, ...silent];
 }
 
-export function buildScript(source: string, cast: CastMember[], options: Omit<ExportOptions, 'layout'>): ScriptItem[] {
+/** `author` : propriété `auteur:` de la pièce, placée sous le titre. */
+export function buildScript(source: string, cast: CastMember[], options: Omit<ExportOptions, 'layout'>, author = ''): ScriptItem[] {
   // Les notes de l'auteur (`%% … %%`, encadrés) ne sont jamais exportées.
   const raw    = stripNotes(source);
   const blocks = parseDocument(raw);
@@ -134,6 +135,7 @@ export function buildScript(source: string, cast: CastMember[], options: Omit<Ex
     switch (b.type) {
       case 'title':
         plain('title', b.text);
+        if (author.trim()) plain('author', author.trim());
         if (characters.length > 0 && !charListInserted) {
           pushCharacterList();
           charListInserted = true;
@@ -211,9 +213,13 @@ export function roleScript(items: ScriptItem[], role: string, description: strin
     titled = true;
   };
 
-  for (const item of items) {
+  items.forEach((item, i) => {
     switch (item.kind) {
       case 'title':
+        out.push(item);
+        if (items[i + 1]?.kind !== 'author') heading();
+        break;
+      case 'author':
         out.push(item);
         heading();
         break;
@@ -248,7 +254,7 @@ export function roleScript(items: ScriptItem[], role: string, description: strin
         if ((speaker && isRole(speaker)) || namesRole.test(item.text)) { heading(); open(); out.push(item); }
         break;
     }
-  }
+  });
   return out;
 }
 

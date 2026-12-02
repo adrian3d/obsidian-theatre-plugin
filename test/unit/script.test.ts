@@ -109,6 +109,16 @@ describe('buildScript : liste des personnages', () => {
     ]);
   });
 
+  it('place l’auteur sous le titre, avant la liste', () => {
+    const items = buildScript(SAMPLE_PLAY, SAMPLE_CAST, { ...NO_EXTRAS, includeCharacterList: true }, 'William Shakespeare');
+
+    expect(items.slice(0, 3)).toEqual([
+      { kind: 'title', text: "Le Château d'Elseneur" },
+      { kind: 'author', text: 'William Shakespeare' },
+      { kind: 'charListHeading', text: 'Personnages' },
+    ]);
+  });
+
   it('suit l’ordre d’apparition, puis les rôles muets de la distribution', () => {
     expect(texts(withList('appearance'), 'charListItem')).toEqual([
       'HAMLET, prince de Danemark', 'POLONIUS', 'OPHÉLIE, fille de Polonius', 'LE FOSSOYEUR, personnage muet',
@@ -227,6 +237,16 @@ describe('buildScript : texte d’un rôle', () => {
       { kind: 'stage', text: 'Il se détourne.' },
       { kind: 'character', text: 'HAMLET' },
       { kind: 'dialogue', lines: ['Non, monseigneur.'] },
+    ]);
+  });
+
+  it('garde l’auteur sous le titre, avant l’en-tête du rôle', () => {
+    const items = buildScript(PLAY, cast, { ...NO_EXTRAS, role: 'HAMLET' }, 'William Shakespeare');
+
+    expect(items.slice(0, 3)).toEqual([
+      { kind: 'title', text: 'Hamlet' },
+      { kind: 'author', text: 'William Shakespeare' },
+      { kind: 'charListHeading', text: 'Texte du rôle' },
     ]);
   });
 

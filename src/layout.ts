@@ -188,7 +188,7 @@ export interface Place { act: string; scene: string; actNo: number; sceneNo: num
 export interface ReplyLine { text: string; number: number | null }
 
 export type LaidItem =
-  | { kind: 'title' | 'charListHeading' | 'charListItem' | 'act' | 'scene' | 'sceneCast' | 'stage' | 'text'; text: string; at: Place }
+  | { kind: 'title' | 'author' | 'charListHeading' | 'charListItem' | 'act' | 'scene' | 'sceneCast' | 'stage' | 'text'; text: string; at: Place }
   | { kind: 'cue'; name: string; text: string; at: Place }
   | {
       kind:   'reply';

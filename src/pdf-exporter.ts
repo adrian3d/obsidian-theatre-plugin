@@ -31,7 +31,7 @@ function hiddenWindow(): { webContents: any; loadFile(p: string): Promise<void>;
 export async function writePdf(ctx: ExportContext, outputAbsPath: string, options: ExportOptions): Promise<void> {
   const finalPath = outputAbsPath.replace(/\.pdf$/i, '') + '.pdf';
   const o         = options.layout;
-  const items     = applyLayout(buildScript(ctx.raw, ctx.cast, options), o);
+  const items     = applyLayout(buildScript(ctx.raw, ctx.cast, options, ctx.author), o);
   const html      = scriptToHtml(items, ctx.title, o);
   const config: PaginateConfig = {
     ...bands(o, items.some(i => i.kind === 'act')),

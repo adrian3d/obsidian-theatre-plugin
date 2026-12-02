@@ -116,7 +116,7 @@ export class TheatreSettingTab extends PluginSettingTab {
     this.heading('Export ODT et PDF');
     new Setting(this.containerEl)
       .setName('Auteur')
-      .setDesc('Nom affiché dans les métadonnées ODT.')
+      .setDesc('Proposé à la création d’une pièce, qui le garde dans sa propriété auteur: (page de titre et métadonnées de l’export).')
       .addText(t => t
         .setPlaceholder('Votre nom')
         .setValue(this.settings.authorName)

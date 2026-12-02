@@ -82,5 +82,5 @@ export function exportOptions(layout: Partial<LayoutOptions> = {}, extras: Parti
 }
 
 export function sampleContext(raw = SAMPLE_PLAY): ExportContext {
-  return { raw, title: SAMPLE_TITLE, cast: SAMPLE_CAST, defaultFilename: 'Le Château', outputDir: 'Le Château' };
+  return { raw, title: SAMPLE_TITLE, cast: SAMPLE_CAST, author: '', defaultFilename: 'Le Château', outputDir: 'Le Château' };
 }

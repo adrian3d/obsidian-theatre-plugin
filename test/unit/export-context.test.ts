@@ -3,9 +3,9 @@ import { FakeApp } from '../obsidian/fake-app';
 import { prepareExport } from '../../src/export-context';
 
 describe('prepareExport', () => {
-  it('assemble une pièce découpée, avec le titre et la distribution de l’index, et propose le dossier de la pièce', async () => {
+  it('assemble une pièce découpée, avec le titre, l’auteur et la distribution de l’index, et propose le dossier de la pièce', async () => {
     const app = FakeApp.with({
-      'Théâtre/Roméo/index.md': '---\npersonnages:\n  - ROMÉO, un Montaigu\n  - JULIETTE\n---\n# Roméo : Juliette\n',
+      'Théâtre/Roméo/index.md': '---\nauteur: William Shakespeare\npersonnages:\n  - ROMÉO, un Montaigu\n  - JULIETTE\n---\n# Roméo : Juliette\n',
       'Théâtre/Roméo/Acte I/Scène 1.md': '**ROMÉO :** Ô.',
     });
 
@@ -15,6 +15,7 @@ describe('prepareExport', () => {
       raw: '# Roméo : Juliette\n\n## Acte I\n\n### Scène 1\n\n**ROMÉO :** Ô.',
       title: 'Roméo : Juliette',
       cast: [{ name: 'ROMÉO', description: 'un Montaigu' }, { name: 'JULIETTE', description: '' }],
+      author: 'William Shakespeare',
       defaultFilename: 'Roméo - Juliette',
       outputDir: 'Théâtre/Roméo',
     });
@@ -43,6 +44,7 @@ describe('prepareExport', () => {
       raw: content,
       title: 'Hamlet   le   prince ?',
       cast: [{ name: 'HAMLET', description: '' }],
+      author: '',
       defaultFilename: 'Hamlet le prince -',
       outputDir: 'Théâtre',
     });

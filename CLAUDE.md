@@ -134,6 +134,7 @@ Vers suivant de la même réplique.
   une didascalie collée à la réplique ne l'interrompt pas
 - `*texte*` seul sur sa ligne → didascalie ; `*(à part)*` dans une réplique → didascalie en ligne
 - `## ` → acte, `### ` → scène, `# ` → titre de la pièce
+- `auteur:` (frontmatter) → auteur, sous le titre à l'export et dans les métadonnées ODT (le réglage « Auteur » n'est que la valeur proposée par « Nouvelle pièce »)
 - `personnages:` (frontmatter) → distribution : liste (`- NOM, description`) ou table
   (`NOM: description`), lue par `parseCast()` ; dans `index.md` pour une pièce découpée
 - Le frontmatter est ignoré par `parseDocument()` ; les filets `---` sont des blocs `rule`

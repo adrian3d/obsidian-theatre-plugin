@@ -50,6 +50,11 @@ function paragraphStyles(o: LayoutOptions): string {
       <style:text-properties fo:font-size="${Math.round(fs * 18) / 10}pt" fo:font-weight="bold" fo:text-transform="uppercase" fo:letter-spacing="0.12cm"/>
     </style:style>
 
+    <style:style style:name="TheatreAuthor" style:family="paragraph">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="0cm" fo:margin-bottom="${cm(15 * scale)}"/>
+      <style:text-properties fo:font-size="${Math.round(fs * 12) / 10}pt" fo:font-style="italic"/>
+    </style:style>
+
     <style:style style:name="TheatreCharListHeading" style:family="paragraph">
       <style:paragraph-properties fo:text-align="center" fo:margin-top="${cm(20 * scale)}" fo:margin-bottom="${cm(8 * scale)}" fo:keep-with-next="always"/>
       <style:text-properties fo:font-size="${fs + 2}pt" fo:font-weight="bold" fo:text-transform="uppercase" fo:letter-spacing="0.1cm"/>

@@ -59,6 +59,7 @@ export function layoutCss(o: LayoutOptions, scope: string): string {
 p, h1, h2, h3 { margin: 0; padding: 0; color: inherit; font-family: inherit; line-height: inherit; font-size: inherit; font-weight: normal; font-style: normal; }
 em { font-style: italic; } strong { font-weight: bold; }
 .title { text-align: center; font-size: ${r(fs * 1.8)}pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; line-height: 1.25; margin: ${r(30 * scale)}mm 0 ${r(15 * scale)}mm; }
+.author { text-align: center; font-style: italic; font-size: ${r(fs * 1.2)}pt; margin: -${r(8 * scale)}mm 0 ${r(15 * scale)}mm; }
 .cast-heading { text-align: center; font-size: ${fs + 2}pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; margin: ${r(20 * scale)}mm 0 ${r(8 * scale)}mm; }
 .cast-item { text-align: center; font-style: italic; margin: .15em 0; }
 .act { text-align: ${center}; font-size: ${fs + 4}pt; ${o.headingBold ? 'font-weight: bold;' : ''} text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1.2em; }
@@ -118,6 +119,7 @@ const placeData = (at: Place) =>
 
 const TAG: Record<Exclude<LaidItem['kind'], 'reply' | 'text' | 'cue'>, [string, string]> = {
   title:           ['h1', 'title'],
+  author:          ['p', 'author'],
   charListHeading: ['h2', 'cast-heading'],
   charListItem:    ['p', 'cast-item'],
   act:             ['h2', 'act'],
