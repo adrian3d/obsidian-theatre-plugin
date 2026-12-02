@@ -11,7 +11,7 @@ export interface UnzippedEntry {
   data:        Buffer;
 }
 
-export interface CentralEntry { name: string; method: number; crc: number; compSize: number; uncompSize: number; localOffset: number }
+export interface CentralEntry { name: string; method: number; flags: number; crc: number; compSize: number; uncompSize: number; localOffset: number }
 
 const LOCAL_SIG   = 0x04034b50;
 const CENTRAL_SIG = 0x02014b50;
@@ -64,6 +64,7 @@ export function readCentralDirectory(zip: Uint8Array): { entries: CentralEntry[]
     const nameLength = buf.readUInt16LE(pos + 28);
     entries.push({
       method:      buf.readUInt16LE(pos + 10),
+      flags:       buf.readUInt16LE(pos + 8),
       crc:         buf.readUInt32LE(pos + 16),
       compSize:    buf.readUInt32LE(pos + 20),
       uncompSize:  buf.readUInt32LE(pos + 24),

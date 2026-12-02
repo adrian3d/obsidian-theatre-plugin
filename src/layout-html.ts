@@ -20,8 +20,10 @@ const FONTS: Record<LayoutOptions['font'], string> = {
   mono:  '"Liberation Mono", "Courier New", Courier, monospace',
 };
 
-export const headTop    = (o: LayoutOptions) => Math.max(6, o.marginTop - 12);
-export const footBottom = (o: LayoutOptions) => Math.max(6, o.marginBottom - 12);
+const tenth = (mm: number) => Math.round(mm * 10) / 10;
+
+export const headTop    = (o: LayoutOptions) => tenth(Math.max(6, o.marginTop - 12));
+export const footBottom = (o: LayoutOptions) => tenth(Math.max(6, o.marginBottom - 12));
 
 /** Retrait des didascalies « sur leur ligne » sous un nom centré ou à gauche. */
 export function asideIndent(o: LayoutOptions): number {
@@ -129,7 +131,8 @@ function replyHtml(item: Extract<LaidItem, { kind: 'reply' }>, o: LayoutOptions,
 
   if (item.name !== null && o.namePosition === 'inline') {
     const own = item.aside !== null && o.openingAside === 'own-line' ? ` <em>(${h(item.aside)})</em>` : '';
-    return `<p class="reply" ${data}>${no}<span class="name">${withAside}</span>${own}. — ${lines}</p>`;
+    const text = item.lines.length > 0 ? ` — ${lines}` : '';
+    return `<p class="reply" ${data}>${no}<span class="name">${withAside}</span>${own}.${text}</p>`;
   }
   const parts: string[] = [];
   if (item.name !== null) parts.push(`<p class="character" ${data}>${no}${withAside}</p>`);

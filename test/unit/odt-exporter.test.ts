@@ -355,11 +355,10 @@ describe('writeOdt : contenu', () => {
       + '<text:span text:style-name="TheatreName">HAMLET, <text:span text:style-name="TheatreEmphasis">s\'approchant</text:span></text:span>. — Qui va là ? Répondez-moi.</text:p>');
   });
 
-  it('laisse un tiret pendant pour un nom sans texte en tête de réplique', async () => {
+  it('n’écrit pas de tiret pour un nom sans texte en tête de réplique', async () => {
     const content = (await exportOdt(exportOptions({ namePosition: 'inline' }), '**HAMLET :**\n\n*Il se tait.*')).xml['content.xml'];
 
-    // NOTE: comportement actuel discutable : « HAMLET. — » sans texte après le tiret.
-    expect(content).toContain('<text:p text:style-name="TheatreReply"><text:span text:style-name="TheatreName">HAMLET</text:span>. — </text:p>');
+    expect(content).toContain('<text:p text:style-name="TheatreReply"><text:span text:style-name="TheatreName">HAMLET</text:span>.</text:p>');
   });
 
   it('écrit la liste des personnages après le titre', async () => {
@@ -395,10 +394,10 @@ describe('writeOdt : contenu', () => {
     expect(content).toContain('<text:p text:style-name="TheatreTitlePage">Le Château d’Elseneur</text:p>');
   });
 
-  it('laisse le titre des métadonnées sans typographie française', async () => {
+  it('applique aussi la typographie française au titre des métadonnées, comme au document', async () => {
     const { xml } = await withLayout({}, { frenchTypography: true });
 
-    expect(xml['meta.xml']).toContain("<dc:title>Le Château d'Elseneur</dc:title>");
+    expect(xml['meta.xml']).toContain('<dc:title>Le Château d’Elseneur</dc:title>');
   });
 
   it('n’utilise pas TheatreTitlePage pour une pièce sans titre', async () => {

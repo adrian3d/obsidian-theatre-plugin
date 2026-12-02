@@ -57,12 +57,15 @@ describe('createZip', () => {
     expect(central.offset + central.size).toBe(zip.length - 22);
   });
 
-  it('écrit le nom des entrées en UTF-8 sans lever le drapeau UTF-8', () => {
-    const [entry] = readLocalEntries(createZip([{ name: 'Scène.txt', data: enc.encode('x'), compress: false }]));
+  it('lève le drapeau UTF-8 (bit 11) pour un nom non ASCII, et seulement pour lui', () => {
+    const zip = createZip([
+      { name: 'Scène.txt', data: enc.encode('x'), compress: false },
+      { name: 'mimetype', data: enc.encode('y'), compress: false },
+    ]);
+    const local = readLocalEntries(zip);
 
-    // NOTE: comportement actuel discutable : sans le bit 11, un lecteur ZIP peut lire un nom non ASCII en CP437 (sans effet pour l'ODT, aux noms ASCII).
-    expect(entry.flags).toBe(0);
-    expect(entry.name).toBe('Scène.txt');
+    expect(local.map(e => [e.name, e.flags])).toEqual([['Scène.txt', 0x0800], ['mimetype', 0]]);
+    expect(readCentralDirectory(zip).entries.map(e => e.flags)).toEqual([0x0800, 0]);
   });
 
   it('produit une archive vide de 22 octets sans entrée', () => {

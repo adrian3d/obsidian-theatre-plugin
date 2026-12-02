@@ -207,8 +207,21 @@ export function displayName(name: string, o: LayoutOptions): string {
   return name.toLocaleLowerCase('fr').replace(/(^|[\s\-'’])(\p{L})/gu, (_, sep: string, c: string) => sep + c.toLocaleUpperCase('fr'));
 }
 
+/** Vrai si la parenthèse ouvrante du début se referme au dernier caractère : « (Il sort) puis (revient) » non. */
+function wrappedInParens(text: string): boolean {
+  if (!text.startsWith('(') || !text.endsWith(')')) return false;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    if (text[i] === ')') depth--;
+    if (depth === 0) return i === text.length - 1;
+  }
+  return false;
+}
+
 export function stageText(text: string, o: LayoutOptions): string {
-  const inner = text.trim().replace(/^\((.*)\)$/s, '$1');
+  const trimmed = text.trim();
+  const inner   = wrappedInParens(trimmed) ? trimmed.slice(1, -1) : trimmed;
   return o.stageParens ? `(${inner})` : inner;
 }
 

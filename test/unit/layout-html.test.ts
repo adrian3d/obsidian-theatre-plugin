@@ -41,9 +41,8 @@ describe('layoutCss : export PDF (sans portée)', () => {
     expect(layoutCss(DEFAULT_LAYOUT, '')).toContain('.page-head { top: 18mm; }\n.page-foot { bottom: 13mm; }');
   });
 
-  it('écrit sans arrondi la position de l’en-tête en Lettre US', () => {
-    // NOTE: comportement actuel discutable : 25,4 − 12 donne « 13.399999999999999mm » dans la CSS, faute d'arrondi (inoffensif à l'affichage).
-    expect(layoutCss(presetOptions('us'), '')).toContain('.page-head { top: 13.399999999999999mm; }');
+  it('arrondit la position de l’en-tête en Lettre US : 25,4 − 12 = 13,4 mm', () => {
+    expect(layoutCss(presetOptions('us'), '')).toContain('.page-head { top: 13.4mm; }');
   });
 
   it('retire les répliques de 50 mm à gauche et 30 mm à droite dans le manuscrit', () => {
@@ -200,10 +199,9 @@ describe('laidToHtml', () => {
     expect(laidToHtml([item], layout({ namePosition: 'inline' }))).toBe(`<p class="dialogue" ${DATA}>Mais je reviendrai.</p>`);
   });
 
-  it('laisse un tiret pendant quand une réplique en tête de nom n’a pas de texte', () => {
-    // NOTE: comportement actuel discutable : « HAMLET. — » sans texte après le tiret.
+  it('n’écrit pas de tiret quand une réplique en tête de nom n’a pas de texte', () => {
     expect(laidToHtml([reply({ lines: [] })], layout({ namePosition: 'inline' })))
-      .toBe(`<p class="reply" ${DATA}><span class="name">HAMLET</span>. — </p>`);
+      .toBe(`<p class="reply" ${DATA}><span class="name">HAMLET</span>.</p>`);
   });
 
   it('n’écrit que le nom d’une réplique sans texte', () => {

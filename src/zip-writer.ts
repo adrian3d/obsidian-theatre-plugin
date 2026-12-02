@@ -54,7 +54,7 @@ function concat(arrays: Uint8Array[]): Uint8Array {
 export function createZip(entries: ZipEntry[]): Uint8Array {
   const enc  = new TextEncoder();
   const parts: Uint8Array[] = [];
-  const cdEntries: { nameBytes: Uint8Array; crc: number; compSize: number; uncompSize: number; method: number; localOffset: number }[] = [];
+  const cdEntries: { nameBytes: Uint8Array; crc: number; compSize: number; uncompSize: number; method: number; flags: number; localOffset: number }[] = [];
   let offset = 0;
 
   for (const entry of entries) {
@@ -76,12 +76,14 @@ export function createZip(entries: ZipEntry[]): Uint8Array {
     }
 
     const compSize = compData.length;
+    // Bit 11 : nom en UTF-8. Sans lui, un lecteur peut lire « Scène » en CP437 ; les noms ASCII (ODT) n'en ont pas besoin.
+    const flags    = /[^\x00-\x7f]/.test(entry.name) ? 0x0800 : 0;
 
     // Local file header (30 bytes + name)
     const lh = new Uint8Array(30 + nameBytes.length);
     lh[0] = 0x50; lh[1] = 0x4B; lh[2] = 0x03; lh[3] = 0x04; // signature
     u16(lh,  4, 20);         // version needed
-    u16(lh,  6, 0);          // general purpose bit flag
+    u16(lh,  6, flags);      // general purpose bit flag
     u16(lh,  8, method);     // compression method
     u16(lh, 10, 0);          // last mod file time
     u16(lh, 12, 0x2100);     // last mod file date (1980-01-01)
@@ -92,7 +94,7 @@ export function createZip(entries: ZipEntry[]): Uint8Array {
     u16(lh, 28, 0);          // extra field length – MUST be 0 for mimetype
     lh.set(nameBytes, 30);
 
-    cdEntries.push({ nameBytes, crc, compSize, uncompSize, method, localOffset: offset });
+    cdEntries.push({ nameBytes, crc, compSize, uncompSize, method, flags, localOffset: offset });
     parts.push(lh, compData);
     offset += lh.length + compData.length;
   }
@@ -105,7 +107,7 @@ export function createZip(entries: ZipEntry[]): Uint8Array {
     const cd = new Uint8Array(46 + e.nameBytes.length);
     cd[0] = 0x50; cd[1] = 0x4B; cd[2] = 0x01; cd[3] = 0x02; // signature
     u16(cd,  4, 20);  u16(cd,  6, 20);               // version made by / needed
-    u16(cd,  8, 0);                                   // flags
+    u16(cd,  8, e.flags);                             // flags
     u16(cd, 10, e.method);
     u16(cd, 12, 0);   u16(cd, 14, 0x2100);            // time / date
     u32(cd, 16, e.crc);

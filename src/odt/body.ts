@@ -42,7 +42,8 @@ function replyXml(item: Extract<LaidItem, { kind: 'reply' }>, o: LayoutOptions):
 
   if (o.namePosition === 'inline') {
     const own = item.aside !== null && o.openingAside === 'own-line' ? ` ${span('TheatreEmphasis', `(${x(item.aside)})`)}` : '';
-    return para(hangs ? 'TheatreReplyNumbered' : 'TheatreReply', `${number}${span('TheatreName', name + aside)}${own}. — ${lines}`);
+    const text = item.lines.length ? ` — ${lines}` : '';
+    return para(hangs ? 'TheatreReplyNumbered' : 'TheatreReply', `${number}${span('TheatreName', name + aside)}${own}.${text}`);
   }
   return para(hangs ? 'TheatreCharacterNumbered' : 'TheatreCharacter', number + name + aside)
     + (item.aside !== null && o.openingAside === 'own-line' ? para('TheatreAside', `(${x(item.aside)})`) : '')

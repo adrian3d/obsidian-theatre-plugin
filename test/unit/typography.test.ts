@@ -38,8 +38,7 @@ describe('frenchTypography', () => {
     expect(frenchTypography(input)).toBe(output);
   });
 
-  it('ne traite que le premier signe d’une suite « !? »', () => {
-    // NOTE: comportement actuel discutable : le « ? » de « !? » ne reçoit pas d’espace fine.
+  it('met une seule espace fine avant le groupe « !? », aucune entre les deux signes', () => {
     expect(frenchTypography('Quoi !?')).toBe(`Quoi${NNBSP}!?`);
   });
 

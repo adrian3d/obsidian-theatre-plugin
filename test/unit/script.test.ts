@@ -136,11 +136,11 @@ describe('buildScript : liste des personnages', () => {
     expect(kinds(items)).toEqual(['title', 'stage']);
   });
 
-  it('omet la liste quand la pièce n’a pas de titre « # »', () => {
+  it('place la liste en tête quand la pièce n’a pas de titre « # »', () => {
     const items = buildScript('**HAMLET :** Oui.', SAMPLE_CAST, { ...NO_EXTRAS, includeCharacterList: true });
 
-    // NOTE: comportement actuel discutable : la liste n'est insérée qu'après un titre « # » ; sans titre, l'option est ignorée sans avertissement.
-    expect(kinds(items)).toEqual(['character', 'dialogue']);
+    expect(kinds(items).slice(0, 2)).toEqual(['charListHeading', 'charListItem']);
+    expect(kinds(items).slice(-2)).toEqual(['character', 'dialogue']);
   });
 });
 

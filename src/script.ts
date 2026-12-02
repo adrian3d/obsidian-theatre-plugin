@@ -100,6 +100,13 @@ export function buildScript(raw: string, cast: CastMember[], options: Omit<Expor
   const items: ScriptItem[] = [];
   const plain = (kind: PlainKind, text: string) => items.push({ kind, text: typo(text) });
   let charListInserted = false;
+  const pushCharacterList = () => {
+    plain('charListHeading', 'Personnages');
+    for (const name of characters) {
+      const description = descriptions.get(nameKey(name));
+      plain('charListItem', description ? `${name}, ${description}` : name);
+    }
+  };
   // Lignes de la réplique en cours : une ligne de vers par retour à la ligne, dans un seul paragraphe.
   let dialogue: string[] | null = null;
 
@@ -121,11 +128,7 @@ export function buildScript(raw: string, cast: CastMember[], options: Omit<Expor
       case 'title':
         plain('title', b.text);
         if (characters.length > 0 && !charListInserted) {
-          plain('charListHeading', 'Personnages');
-          for (const name of characters) {
-            const description = descriptions.get(nameKey(name));
-            plain('charListItem', description ? `${name}, ${description}` : name);
-          }
+          pushCharacterList();
           charListInserted = true;
         }
         break;
@@ -151,5 +154,11 @@ export function buildScript(raw: string, cast: CastMember[], options: Omit<Expor
     }
   }
   flushDialogue();
+  // Pièce sans titre « # » : la liste demandée ouvre le document.
+  if (characters.length > 0 && !charListInserted) {
+    const body = items.splice(0);
+    pushCharacterList();
+    items.push(...body);
+  }
   return items;
 }

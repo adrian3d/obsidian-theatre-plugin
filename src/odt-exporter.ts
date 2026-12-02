@@ -5,6 +5,7 @@ import { laidToOdtBody } from './odt/body';
 import { content, manifest, meta, mimetype, settings } from './odt/package';
 import { styles } from './odt/styles';
 import { buildScript, type ExportOptions } from './script';
+import { frenchTypography } from './typography';
 import { createZip } from './zip-writer';
 
 const DEFAULT_OPTIONS: ExportOptions = {
@@ -19,10 +20,12 @@ const DEFAULT_OPTIONS: ExportOptions = {
 export function odtArchive(ctx: ExportContext, author: string, options: ExportOptions = DEFAULT_OPTIONS): Uint8Array {
   const items   = applyLayout(buildScript(ctx.raw, ctx.cast, options), options.layout);
   const hasActs = items.some(item => item.kind === 'act');
+  // Le titre des métadonnées suit la typographie du document, sinon LibreOffice afficherait deux graphies.
+  const title   = options.frenchTypography ? frenchTypography(ctx.title) : ctx.title;
   return createZip([
     { name: 'mimetype',              data: mimetype(),                               compress: false },
     { name: 'META-INF/manifest.xml', data: manifest(),                               compress: true  },
-    { name: 'meta.xml',              data: meta(ctx.title, author),                  compress: true  },
+    { name: 'meta.xml',              data: meta(title, author),                      compress: true  },
     { name: 'settings.xml',          data: settings(),                               compress: true  },
     { name: 'styles.xml',            data: styles(options.layout, hasActs),          compress: true  },
     { name: 'content.xml',           data: content(laidToOdtBody(items, options.layout)), compress: true },

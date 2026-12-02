@@ -197,9 +197,9 @@ describe('stageText', () => {
     expect(stageText('Elle sort.', without)).toBe('Elle sort.');
   });
 
-  it('traite deux groupes entre parenthèses comme un seul', () => {
-    // NOTE: comportement actuel discutable : « (Il sort) puis (revient) » perd sa première ouvrante et sa dernière fermante.
-    expect(stageText('(Il sort) puis (revient)', without)).toBe('Il sort) puis (revient');
+  it('ne retire que des parenthèses qui encadrent toute la didascalie', () => {
+    expect(stageText('(Il sort) puis (revient)', without)).toBe('(Il sort) puis (revient)');
+    expect(stageText('(Il sort (vite).)', without)).toBe('Il sort (vite).');
   });
 });
 
