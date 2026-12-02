@@ -1,0 +1,64 @@
+<h2 id="creer">Créer les fiches</h2>
+
+<p>Trois façons d’arriver à la fiche d’un personnage, créée au premier accès :</p>
+<ul>
+  <li><kbd>Ctrl</kbd>+clic sur son nom, dans l’éditeur ou en mode lecture ;</li>
+  <li>clic droit sur une de ses répliques → <b>Fiche de MARTHE</b> ;</li>
+  <li>palette → <b>Fiche du personnage…</b> : celui de la réplique sous le curseur, sinon au choix.</li>
+</ul>
+
+<p>Pour toute la distribution d’un coup : <b>Créer et compléter les fiches personnages</b>. Dans la démonstration, la commande a créé six fiches dans <code>La Dernière Lumière/Personnages/</code>. Elle ajoute aussi le bloc « Dans la pièce » aux fiches écrites avant lui, sans toucher au reste.</p>
+
+<p>Un personnage qui ne parle pas encore ? <b>Nouvelle fiche (personnage, lieu, accessoire…)…</b>, genre <b>Personnage</b>.</p>
+
+<h2 id="fiche">Ce que contient une fiche</h2>
+
+<p>Chaque fiche part d’un modèle : les propriétés <code>personnage</code>, <code>âge</code>, <code>emploi</code>, <code>groupe</code>, <code>relations</code>, la description de la distribution en citation, puis les rubriques <b>Portrait</b>, <b>Dans la pièce</b> et <b>Relations</b>. L’auteur remplit le portrait et les propriétés ; la rubrique « Dans la pièce » se remplit toute seule.</p>
+
+{{img 18-fiche-personnage|<b>La fiche de MARTHE.</b> Propriétés et portrait écrits par l’auteur ; tout le cadre « Dans la pièce » est calculé à partir des scènes.}}
+
+<h3 id="dans-la-piece">Le bloc « Dans la pièce »</h3>
+
+<p>Il affiche, toujours à jour :</p>
+<ul>
+  <li>le nombre de répliques, de mots, la durée de parole et le nombre de scènes ;</li>
+  <li>la première et la dernière apparition ;</li>
+  <li>chaque scène où le personnage parle, avec ses répliques et ses mots : un clic ouvre la scène ;</li>
+  <li>les personnages avec qui il partage la scène : un clic ouvre leur fiche ;</li>
+  <li>ses liens (ici, <b>Enfants : PAUL</b>) et la frise de ses rapports, partenaire par partenaire (voir <a href="relations.html">Relations</a>).</li>
+</ul>
+
+<p>Rien n’est écrit dans la fiche : le bloc est un simple <code>```theatre-personnage```</code> qui se recalcule à l’affichage et quand une scène change.</p>
+
+<div class="callout">
+  <span class="label">Propriétés exploitables</span>
+  <p>Âge, emploi, groupe et liens sont de vraies propriétés Obsidian : la commande <b>Distribution de la pièce (Bases)</b> en fait un tableau modifiable (voir <a href="relations.html#bases">Relations</a>), et Dataview peut les interroger.</p>
+</div>
+
+<h2 id="carnet">Le carnet de la pièce</h2>
+
+<p>Lieux, accessoires, thèmes, contexte historique, documentation, idées de mise en scène : le carnet range les fiches de travail avec la pièce. Rien de ce dossier n’est exporté.</p>
+
+<p><b>Nouvelle fiche (personnage, lieu, accessoire…)…</b> : choisissez le genre et le nom. La fiche est créée dans le dossier de son genre (<code>Carnet/Lieux/</code>, <code>Carnet/Accessoires/</code>…) avec ses rubriques et la propriété <code>carnet:</code>. La commande marche depuis une scène, une fiche ou la page du carnet.</p>
+
+{{img 25-nouvelle-fiche|<b>Nouvelle fiche</b> de lieu : « Le phare de Kerlan ».|narrow}}
+
+<table>
+  <tr><th>Genre</th><th>Dossier</th><th>Rubriques du modèle</th></tr>
+  <tr><td>Lieu</td><td><code>Lieux</code></td><td>Description, Atmosphère, Scènes, Décor</td></tr>
+  <tr><td>Accessoire</td><td><code>Accessoires</code></td><td>Description, Rôle dans la pièce, Scènes, Pour la régie</td></tr>
+  <tr><td>Thème</td><td><code>Thèmes</code></td><td>Idée, Où il apparaît, Motifs et images</td></tr>
+  <tr><td>Contexte</td><td><code>Contexte</code></td><td>Époque et lieu, Faits, Ce que la pièce en garde</td></tr>
+  <tr><td>Documentation</td><td><code>Documentation</code></td><td>Source, Citations, Ce que j’en retiens</td></tr>
+  <tr><td>Mise en scène</td><td><code>Mise en scène</code></td><td>Intention, Décor, Costumes, Lumière et son</td></tr>
+</table>
+
+<p><b>Ouvrir le carnet de la pièce</b> affiche sa page d’accueil, <code>Carnet/Carnet.md</code> : la liste des fiches par genre, personnages compris, tenue à jour. Le texte que vous y ajoutez est conservé, comme les liens vers des fiches pas encore écrites.</p>
+
+{{img 26-carnet|<b>Le carnet de La Dernière Lumière</b> : six personnages, un lieu, un accessoire, un thème. Le dossier contient aussi les pages générées par les commandes de relations.}}
+
+<p>Écrivez <code>[[Le phare de Kerlan]]</code> dans une didascalie : les rétroliens et la vue graphe d’Obsidian relient alors la fiche aux scènes où le lieu apparaît.</p>
+
+<pre><code>La Dernière Lumière/Carnet/Carnet.md          <span class="m">← page d’accueil</span>
+La Dernière Lumière/Carnet/Lieux/Le phare de Kerlan.md
+La Dernière Lumière - Carnet/…                <span class="m">← pour une pièce en un seul fichier</span></code></pre>

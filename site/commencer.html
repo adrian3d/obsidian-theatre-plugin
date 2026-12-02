@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commencer une pièce — Théâtre Writer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Chapitres">
+    <a class="brand" href="index.html">🎭 Théâtre Writer<small>Guide d’utilisation</small></a>
+    <ol>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="installer.html">Installer et régler</a></li>
+      <li><a href="commencer.html" aria-current="page">Commencer une pièce</a></li>
+      <li><a href="ecrire.html">Écrire au clavier</a></li>
+      <li><a href="verifier.html">Relire et corriger</a></li>
+      <li><a href="structurer.html">Organiser la pièce</a></li>
+      <li><a href="personnages.html">Personnages et carnet</a></li>
+      <li><a href="relations.html">Relations entre personnages</a></li>
+      <li><a href="suivre.html">Notes et statistiques</a></li>
+      <li><a href="versions.html">Versions de la pièce</a></li>
+      <li><a href="exporter.html">Exporter en PDF et ODT</a></li>
+      <li><a href="reference.html">Aide-mémoire</a></li>
+    </ol>
+    <p class="nav-foot">Captures réalisées dans Obsidian avec la pièce de démonstration « La Dernière Lumière ».</p>
+  </nav>
+  <main>
+    <h1>Commencer une pièce</h1>
+    <p class="lede">Le format d’écriture, et une nouvelle pièce prête à remplir en quelques secondes.</p>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#format">Le format d’une pièce</a></li><li><a href="#nouvelle-piece">Nouvelle pièce</a></li><li><a href="#un-ou-plusieurs">Un fichier, ou un fichier par scène ?</a></li></ul></div>
+<h2 id="format">Le format d’une pièce<a class="anchor" href="#format" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Une pièce est une note Markdown ordinaire. Le plugin reconnaît quelques conventions, lisibles même sans lui :</p>
+
+<pre><code><span class="m">---
+personnages:
+  - MARTHE, gardienne du phare de Kerlan
+  - PAUL, son fils, vingt ans
+  - CLAIRE, institutrice du village
+---</span>
+<span class="h"># La Dernière Lumière</span>
+
+<span class="h">## Acte I - La tempête</span>
+
+<span class="h">### Scène 1 - Le phare</span>
+
+<span class="s">*La salle de veille, en haut du phare. MARTHE astique une lentille.*</span>
+
+<span class="n">**PAUL :**</span> Deux cent vingt-trois marches. Je les ai comptées, encore.
+
+<span class="n">**MARTHE :**</span> <span class="s">*(sans se retourner)*</span> Le maire est passé, alors.
+
+<span class="n">**PAUL :**</span>
+Elle dit que la mer n'appartient à personne,
+Que le vent finit toujours par tourner.</code></pre>
+
+<table>
+  <tr><th>Élément</th><th>Syntaxe</th><th>Remarque</th></tr>
+  <tr><td>Distribution</td><td><code>personnages:</code> dans les propriétés</td><td>Liste <code>- NOM, description</code> ou table <code>NOM: description</code>.</td></tr>
+  <tr><td>Titre de la pièce</td><td><code># Titre</code></td><td></td></tr>
+  <tr><td>Acte</td><td><code>## Acte I - Titre</code></td><td>Saut de page à l’export.</td></tr>
+  <tr><td>Scène</td><td><code>### Scène 1 - Titre</code></td><td></td></tr>
+  <tr><td>Réplique</td><td><code>**NOM :** texte</code></td><td>Les deux-points sont <b>dans</b> le gras.</td></tr>
+  <tr><td>Vers, suite de réplique</td><td>ligne juste en dessous, sans ligne vide</td><td>Un vers par ligne, retour à la ligne conservé.</td></tr>
+  <tr><td>Didascalie</td><td><code>*texte*</code> seul sur sa ligne</td><td>Une didascalie collée à la réplique ne l’interrompt pas.</td></tr>
+  <tr><td>Didascalie en ligne</td><td><code>*(à part)*</code> dans une réplique</td><td></td></tr>
+</table>
+
+<div class="callout">
+  <span class="label">Pourquoi déclarer la distribution ?</span>
+  <p>Elle donne l’ordre et les descriptions de la liste des personnages à l’export, alimente l’autocomplétion dès la première réplique, et permet au plugin de signaler un nom qui n’y figure pas.</p>
+</div>
+
+<h2 id="nouvelle-piece">Nouvelle pièce<a class="anchor" href="#nouvelle-piece" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Palette → <b>Nouvelle pièce…</b>, ou clic droit sur un dossier de l’explorateur → <b>Nouvelle pièce…</b> pour la créer dans ce dossier. Donnez le titre, l’auteur (prérempli depuis les réglages), la distribution à raison d’un personnage par ligne, et le nombre d’actes et de scènes.</p>
+
+<figure class="narrow">
+  <img src="img/01-nouvelle-piece.webp" width="608" height="482" alt="Nouvelle pièce" loading="lazy">
+  <figcaption><b>Nouvelle pièce.</b> Deux actes de trois scènes ; « 0 » acte donne une pièce sans actes.</figcaption>
+</figure>
+
+<p>Le plugin crée une note qui contient déjà la distribution, le titre, l’auteur et le squelette des actes et des scènes, chacune avec une didascalie d’ouverture à remplacer et une première réplique :</p>
+
+<pre><code><span class="m">---
+personnages:
+  - MARTHE, gardienne du phare de Kerlan
+  - PAUL, son fils, vingt ans
+  …
+---</span>
+<span class="h"># La Dernière Lumière</span>
+
+<span class="s">*par Camille Arnaud*</span>
+
+---
+
+<span class="h">## Acte I</span>
+
+<span class="h">### Scène 1</span>
+
+<span class="s">*[Didascalie]*</span>
+
+<span class="n">**MARTHE :**</span> </code></pre>
+
+<p>Il ne reste qu’à écrire. Si une note porte déjà ce nom, la nouvelle est suffixée « (nouveau) » : rien n’est jamais écrasé.</p>
+
+<h2 id="un-ou-plusieurs">Un fichier, ou un fichier par scène ?<a class="anchor" href="#un-ou-plusieurs" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Les deux se valent et toutes les fonctions marchent dans les deux cas. Beaucoup d’auteurs commencent par un seul fichier, puis le <a href="structurer.html#decouper">découpent</a> quand la pièce grandit :</p>
+
+<ul>
+  <li><b>Un seul fichier</b> : tout le texte sous les yeux, idéal pour un premier jet ou une pièce courte.</li>
+  <li><b>Un dossier par pièce, un fichier par scène</b> : navigation plus rapide, scènes déplacées ou insérées sans toucher au reste, fiches et carnet rangés dans le dossier de la pièce.</li>
+</ul>
+
+<div class="callout">
+  <span class="label">Quelles notes sont des pièces ?</span>
+  <p>Les aides à la saisie (touche Entrée, guillemets, vérifications) ne s’appliquent qu’aux <b>documents de théâtre</b> : une note qui déclare <code>personnages:</code>, qui contient au moins deux répliques, ou qui est une scène d’une pièce découpée. Une note ordinaire contenant un <code>**Note :**</code> n’est pas affectée.</p>
+</div>
+    <div class="pager"><a class="prev" href="installer.html"><small>← Précédent</small>Installer et régler</a><a class="next" href="ecrire.html"><small>Suivant →</small>Écrire au clavier</a></div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

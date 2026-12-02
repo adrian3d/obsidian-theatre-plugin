@@ -1,0 +1,45 @@
+<h2 id="soulignements">Ce que le plugin souligne</h2>
+
+<p>Une faute de frappe dans un nom crée un personnage fantôme : il fausse les statistiques, l’export et l’autocomplétion. Le plugin souligne dans l’éditeur tout ce qui a l’air d’une erreur ; une infobulle explique le problème au survol.</p>
+
+{{img 08-verifications|<b>Trois erreurs, trois soulignements.</b> MARHTE, faute de frappe probable ; <code>**PAUL** :</code>, réplique mal formée ; LE PÊCHEUR, absent de la distribution.}}
+
+<table>
+  <tr><th>Soulignement</th><th>Signification</th><th>Message au survol</th></tr>
+  <tr><td>Vague rouge</td><td>Nom très proche d’un autre plus fréquent ou déclaré, ou qui n’en diffère que par la casse ou les accents.</td><td>« Faute de frappe ? Personnage proche : MARTHE. »</td></tr>
+  <tr><td>Vague orange</td><td>Réplique mal formée : <code>**NOM** :</code>, <code>**NOM : **</code>, <code>NOM :</code> sans gras. Elle est ignorée des statistiques et de l’export.</td><td>« Réplique non reconnue : les deux-points doivent être dans le gras. »</td></tr>
+  <tr><td>Pointillés</td><td>Nom absent de la distribution, quand la pièce en déclare une.</td><td>« LE PÊCHEUR n’est pas dans la distribution. »</td></tr>
+</table>
+
+<p>Un personnage nouveau mais voulu ? Ajoutez-le à <code>personnages:</code> et le pointillé disparaît.</p>
+
+<h2 id="corriger">Corriger dans toute la pièce</h2>
+
+<p>Clic droit sur la réplique fautive : le menu propose la fiche du personnage et <b>Renommer le personnage…</b>, avec le nom suggéré par la vérification.</p>
+
+{{img 09-menu-contextuel|<b>Clic droit sur MARHTE.</b> Le plugin a reconnu MARTHE et le propose directement.}}
+
+<p>La fenêtre de renommage s’ouvre avec le bon nom prérempli. Comme MARTHE existe déjà, elle prévient que les deux personnages seront <b>fusionnés</b> : les répliques de MARHTE seront attribuées à MARTHE.</p>
+
+{{img 10-renommer|<b>Renommer un personnage.</b> Choisissez le personnage, tapez le nouveau nom, et décidez si le nom cité dans le texte suit.|narrow}}
+
+<p>Le renommage porte sur :</p>
+<ul>
+  <li>toutes les scènes de la pièce et sa distribution ;</li>
+  <li>en option, le nom cité dans le texte (didascalies, répliques), en mot entier et à la même casse : « MARHTE » dans une didascalie, pas « Marthe » dans une réplique ;</li>
+  <li>la fiche du personnage, renommée (fichier, titre, propriété <code>personnage</code>, liens des autres fiches et du carnet) ou versée dans la fiche existante en cas de fusion ;</li>
+  <li>toujours, les repères de relations <code>[!relation]</code>.</li>
+</ul>
+
+<p>Le même renommage s’ouvre depuis la palette : <b>Renommer un personnage…</b> Pratique pour changer d’avis sur un prénom au milieu de l’écriture.</p>
+
+<h2 id="lecture">Relire en mode lecture</h2>
+
+<p>Le mode lecture d’Obsidian (<kbd>Ctrl</kbd>+<kbd>E</kbd>) garde la mise en forme : noms en couleur, didascalies en retrait. Les encadrés de notes et de relations y deviennent des cartouches repliables.</p>
+
+{{img 12-mode-lecture|<b>Scène 2 en mode lecture.</b> Le repère « PAUL → CLAIRE : amour » et la note « à faire » restent visibles pour l’auteur ; ni l’un ni l’autre ne sera exporté.}}
+
+<div class="callout">
+  <span class="label">Astuce</span>
+  <p><kbd>Ctrl</kbd>+clic sur un nom de personnage ouvre sa fiche, en mode lecture comme en édition. Voir <a href="personnages.html">Personnages et carnet</a>.</p>
+</div>

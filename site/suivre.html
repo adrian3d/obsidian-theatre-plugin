@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes et statistiques — Théâtre Writer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Chapitres">
+    <a class="brand" href="index.html">🎭 Théâtre Writer<small>Guide d’utilisation</small></a>
+    <ol>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="installer.html">Installer et régler</a></li>
+      <li><a href="commencer.html">Commencer une pièce</a></li>
+      <li><a href="ecrire.html">Écrire au clavier</a></li>
+      <li><a href="verifier.html">Relire et corriger</a></li>
+      <li><a href="structurer.html">Organiser la pièce</a></li>
+      <li><a href="personnages.html">Personnages et carnet</a></li>
+      <li><a href="relations.html">Relations entre personnages</a></li>
+      <li><a href="suivre.html" aria-current="page">Notes et statistiques</a></li>
+      <li><a href="versions.html">Versions de la pièce</a></li>
+      <li><a href="exporter.html">Exporter en PDF et ODT</a></li>
+      <li><a href="reference.html">Aide-mémoire</a></li>
+    </ol>
+    <p class="nav-foot">Captures réalisées dans Obsidian avec la pièce de démonstration « La Dernière Lumière ».</p>
+  </nav>
+  <main>
+    <h1>Notes et statistiques</h1>
+    <p class="lede">Les notes de l’auteur, le temps de parole, la présence en scène et l’objectif d’écriture du jour.</p>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#notes">Les notes de l’auteur</a></li><li><a href="#statistiques">Le panneau des statistiques</a></li><li><a href="#objectif">L’objectif d’écriture</a></li><li><a href="#barre-etat">La barre d’état</a></li><li><a href="#presence">Le tableau de présence</a></li></ul></div>
+<h2 id="notes">Les notes de l’auteur<a class="anchor" href="#notes" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Les notes restent dans le texte, à leur place, mais ne sortent jamais à l’export et ne comptent ni dans les statistiques, ni dans la durée, ni dans le tableau de présence.</p>
+
+<pre><code><span class="n">**MARTHE :**</span> Claire dit beaucoup de choses. <span class="c">%% trop sec ? à adoucir %%</span>
+
+<span class="c">%%
+Idée : couper la scène ici,
+et reprendre au matin.
+%%</span>
+
+<span class="c">&gt; [!todo] Ajouter une réplique de Claire avant la sortie d'Anselme</span>
+
+<span class="c">&gt; [!question] Le marin doit-il parler à la fin ?</span></code></pre>
+
+<ul>
+  <li><b>Commentaires</b> <code>%% … %%</code> : sur une ligne, dans une réplique ou sur plusieurs lignes. Invisibles en mode lecture. Une note glissée entre deux vers ne coupe pas la réplique.</li>
+  <li><b>Encadrés</b> <code>&gt; [!note]</code>, <code>&gt; [!todo]</code>, <code>&gt; [!question]</code>… : visibles en lecture, repliables.</li>
+  <li><b>Insérer une note (non exportée)</b> : met la sélection en commentaire, ou ouvre un commentaire au curseur.</li>
+</ul>
+
+<h3 id="notes-piece">Toutes les notes de la pièce<a class="anchor" href="#notes-piece" aria-label="Lien vers cette section">#</a></h3>
+
+<p><b>Notes de la pièce</b> ouvre un onglet qui rassemble les notes de toutes les scènes, rangées par acte et scène, avec leur genre : note, à faire, question, relation. Un clic amène à la note dans sa scène.</p>
+
+<figure>
+  <img src="img/27-notes-piece.webp" width="1440" height="900" alt="Les huit notes de La Dernière Lumière, de la remarque sur la scène 1 à la question sur le marin" loading="lazy">
+  <figcaption><b>Les huit notes de La Dernière Lumière</b>, de la remarque sur la scène 1 à la question sur le marin.</figcaption>
+</figure>
+
+<h2 id="statistiques">Le panneau des statistiques<a class="anchor" href="#statistiques" aria-label="Lien vers cette section">#</a></h2>
+
+<p><b>Afficher les statistiques</b> (ou l’icône 🎭 du ruban) ouvre un panneau latéral : répliques par personnage, part de chacun, total de mots et durée estimée. Il suit la note active et se met à jour pendant la frappe :</p>
+<ul>
+  <li>sur <code>index.md</code>, les statistiques de la <b>pièce entière</b> ;</li>
+  <li>sur une scène, celles de cette scène seulement.</li>
+</ul>
+<p>Le survol d’une ligne donne les mots et la durée du personnage.</p>
+
+<figure>
+  <img src="img/32-statistiques.webp" width="1440" height="900" alt="La pièce entière : MARTHE a un tiers des répliques" loading="lazy">
+  <figcaption><b>La pièce entière</b> : MARTHE a un tiers des répliques. En dessous, l’objectif d’écriture du jour et les sept derniers jours.</figcaption>
+</figure>
+
+<h2 id="objectif">L’objectif d’écriture<a class="anchor" href="#objectif" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Les mots écrits dans vos pièces sont comptés jour par jour, en net : une suppression se décompte. Avec un <b>Objectif quotidien</b> dans les réglages (500 mots dans la démonstration), la barre d’état affiche la progression, avec ✓ une fois l’objectif atteint, et le panneau montre la journée et la semaine. Les barres violettes marquent les jours où l’objectif a été tenu.</p>
+
+<h2 id="barre-etat">La barre d’état<a class="anchor" href="#barre-etat" aria-label="Lien vers cette section">#</a></h2>
+
+<figure class="narrow">
+  <img src="img/34-barre-etat.webp" width="680" height="34" alt="Barre d’état sur la scène 2 : 11 répliques, environ une minute, 324 mots écrits aujourd’hui sur 500" loading="lazy">
+  <figcaption><b>Barre d’état</b> sur la scène 2 : 11 répliques, environ une minute, 324 mots écrits aujourd’hui sur 500.</figcaption>
+</figure>
+
+<p>Elle indique la scène sous le curseur, son nombre de répliques et sa durée ; le survol donne les mêmes chiffres pour la pièce entière. La durée suit le <b>Débit de parole</b> des réglages.</p>
+
+<h2 id="presence">Le tableau de présence<a class="anchor" href="#presence" aria-label="Lien vers cette section">#</a></h2>
+
+<p><b>Tableau de présence</b> croise les scènes et les personnages : chaque case donne le nombre de répliques, d’autant plus teintée que le personnage parle (les mots au survol). Un clic sur une case ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris.</p>
+
+<figure>
+  <img src="img/33-presence.webp" width="1380" height="330" alt="Présence dans La Dernière Lumière" loading="lazy">
+  <figcaption><b>Présence dans La Dernière Lumière.</b> ROSE ne parle que dans la scène de la nuit ; UN MARIN, rôle muet, n’a aucune réplique.</figcaption>
+</figure>
+
+<div class="callout">
+  <span class="label">À quoi ça sert</span>
+  <p>Repérer un personnage absent trop longtemps, une scène où tout le monde parle à la fois, ou préparer le planning des répétitions : qui doit venir pour quelle scène.</p>
+</div>
+    <div class="pager"><a class="prev" href="relations.html"><small>← Précédent</small>Relations entre personnages</a><a class="next" href="versions.html"><small>Suivant →</small>Versions de la pièce</a></div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

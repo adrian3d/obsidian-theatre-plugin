@@ -1,0 +1,20 @@
+{
+	"nodes":[
+		{"id":"personnage-MARTHE","type":"file","file":"La Dernière Lumière/Personnages/MARTHE.md","x":420,"y":0,"width":220,"height":90},
+		{"id":"personnage-PAUL","type":"file","file":"La Dernière Lumière/Personnages/PAUL.md","x":210,"y":364,"width":220,"height":90},
+		{"id":"personnage-CLAIRE","type":"file","file":"La Dernière Lumière/Personnages/CLAIRE.md","x":-210,"y":364,"width":220,"height":90},
+		{"id":"personnage-ANSELME","type":"file","file":"La Dernière Lumière/Personnages/ANSELME.md","x":-420,"y":0,"width":220,"height":90},
+		{"id":"personnage-ROSE","type":"file","file":"La Dernière Lumière/Personnages/ROSE.md","x":-210,"y":-364,"width":220,"height":90},
+		{"id":"personnage-UN MARIN","type":"file","file":"La Dernière Lumière/Personnages/UN MARIN.md","x":210,"y":-364,"width":220,"height":90}
+	],
+	"edges":[
+		{"id":"rapport-0","fromNode":"personnage-ANSELME","toNode":"personnage-MARTHE","fromEnd":"none","toEnd":"arrow","label":"estime","fromSide":"right","toSide":"left"},
+		{"id":"rapport-1","fromNode":"personnage-MARTHE","toNode":"personnage-ANSELME","fromEnd":"none","toEnd":"arrow","label":"méfiance → colère","fromSide":"left","toSide":"right"},
+		{"id":"rapport-2","fromNode":"personnage-MARTHE","toNode":"personnage-ROSE","fromEnd":"none","toEnd":"arrow","label":"amitié","fromSide":"top","toSide":"bottom"},
+		{"id":"rapport-3","fromNode":"personnage-PAUL","toNode":"personnage-CLAIRE","fromEnd":"none","toEnd":"arrow","label":"admiration → amour","fromSide":"left","toSide":"right"},
+		{"id":"rapport-4","fromNode":"personnage-ROSE","toNode":"personnage-MARTHE","fromEnd":"none","toEnd":"arrow","label":"inquiétude","fromSide":"bottom","toSide":"top"},
+		{"id":"rapport-5","fromNode":"personnage-MARTHE","toNode":"personnage-PAUL","fromEnd":"arrow","toEnd":"arrow","label":"confiance","fromSide":"bottom","toSide":"top"},
+		{"id":"rapport-6","fromNode":"personnage-ANSELME","toNode":"personnage-MARTHE","fromEnd":"arrow","toEnd":"arrow","label":"estime","fromSide":"right","toSide":"left"},
+		{"id":"lien-0","fromNode":"personnage-MARTHE","toNode":"personnage-PAUL","fromEnd":"none","toEnd":"arrow","label":"enfants","color":"5","fromSide":"bottom","toSide":"bottom"}
+	]
+}

@@ -1,0 +1,28 @@
+filters:
+  and:
+    - file.inFolder("La Dernière Lumière/Personnages")
+properties:
+  file.name:
+    displayName: Fiche
+  âge:
+    displayName: Âge
+views:
+  - type: table
+    name: Distribution
+    order:
+      - file.name
+      - personnage
+      - âge
+      - emploi
+      - groupe
+      - parents
+      - enfants
+      - conjoint
+      - fratrie
+      - relations
+  - type: cards
+    name: Fiches
+    order:
+      - file.name
+      - emploi
+      - groupe

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installer et régler — Théâtre Writer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Chapitres">
+    <a class="brand" href="index.html">🎭 Théâtre Writer<small>Guide d’utilisation</small></a>
+    <ol>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="installer.html" aria-current="page">Installer et régler</a></li>
+      <li><a href="commencer.html">Commencer une pièce</a></li>
+      <li><a href="ecrire.html">Écrire au clavier</a></li>
+      <li><a href="verifier.html">Relire et corriger</a></li>
+      <li><a href="structurer.html">Organiser la pièce</a></li>
+      <li><a href="personnages.html">Personnages et carnet</a></li>
+      <li><a href="relations.html">Relations entre personnages</a></li>
+      <li><a href="suivre.html">Notes et statistiques</a></li>
+      <li><a href="versions.html">Versions de la pièce</a></li>
+      <li><a href="exporter.html">Exporter en PDF et ODT</a></li>
+      <li><a href="reference.html">Aide-mémoire</a></li>
+    </ol>
+    <p class="nav-foot">Captures réalisées dans Obsidian avec la pièce de démonstration « La Dernière Lumière ».</p>
+  </nav>
+  <main>
+    <h1>Installer et régler</h1>
+    <p class="lede">Mettre le plugin dans votre coffre, puis le régler à votre façon d’écrire.</p>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#brat">Avec BRAT (recommandé)</a></li><li><a href="#manuel">Manuellement, depuis une release</a></li><li><a href="#verifier">Vérifier l’installation</a></li><li><a href="#reglages">Les réglages</a></li></ul></div>
+<h2 id="brat">Avec BRAT (recommandé)<a class="anchor" href="#brat" aria-label="Lien vers cette section">#</a></h2>
+
+<p><a href="https://github.com/TfTHacker/obsidian42-brat">BRAT</a> installe les plugins directement depuis GitHub et les tient à jour : c’est le plus simple tant que Théâtre Writer n’est pas dans le catalogue officiel.</p>
+
+<ol class="steps">
+  <li><b>Paramètres</b> → <b>Modules complémentaires</b> → <b>Parcourir</b> : cherchez <b>BRAT</b>, installez-le et activez-le.</li>
+  <li>Ouvrez la palette de commandes (<kbd>Ctrl</kbd>+<kbd>P</kbd>) et lancez <b>BRAT: Add a beta plugin for testing</b>.</li>
+  <li>Saisissez <code>adrian3d/obsidian-theatre-plugin</code>, puis <b>Add Plugin</b>.</li>
+  <li><b>Paramètres</b> → <b>Modules complémentaires</b> : activez <b>Théâtre Writer</b>.</li>
+</ol>
+
+<h2 id="manuel">Manuellement, depuis une release<a class="anchor" href="#manuel" aria-label="Lien vers cette section">#</a></h2>
+
+<ol class="steps">
+  <li>Ouvrez la <a href="https://github.com/adrian3d/obsidian-theatre-plugin/releases/latest">dernière release</a> et téléchargez <code>main.js</code>, <code>manifest.json</code> et <code>styles.css</code>.</li>
+  <li>Créez le dossier <code>&lt;votre coffre&gt;/.obsidian/plugins/theatre-writer/</code> (<code>.obsidian</code> est un dossier caché) et déposez-y les trois fichiers.</li>
+  <li>Redémarrez Obsidian, puis activez <b>Théâtre Writer</b> dans <b>Paramètres</b> → <b>Modules complémentaires</b>.</li>
+</ol>
+
+<p>Pour mettre à jour, remplacez les trois fichiers par ceux de la nouvelle release.</p>
+
+<div class="callout warn">
+  <span class="label">Mode restreint</span>
+  <p>Si Obsidian refuse les modules complémentaires, désactivez d’abord le <b>mode restreint</b> dans <b>Paramètres</b> → <b>Modules complémentaires</b>. À la première ouverture d’un coffre qui contient déjà des modules, Obsidian demande aussi si vous faites confiance à son auteur.</p>
+</div>
+
+<h2 id="verifier">Vérifier l’installation<a class="anchor" href="#verifier" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Ouvrez la palette (<kbd>Ctrl</kbd>+<kbd>P</kbd>) et tapez <code>théâtre</code> : une trentaine de commandes <b>Théâtre Writer</b> apparaissent. Les deux raccourcis fournis, <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd> et <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>D</kbd>, sont affichés à droite.</p>
+
+<figure class="narrow">
+  <img src="img/15-palette.webp" width="724" height="654" alt="Les commandes du plugin dans la palette d’Obsidian" loading="lazy">
+  <figcaption>Les commandes du plugin dans la palette d’Obsidian.</figcaption>
+</figure>
+
+<h2 id="reglages">Les réglages<a class="anchor" href="#reglages" aria-label="Lien vers cette section">#</a></h2>
+
+<p><b>Paramètres</b> → <b>Théâtre Writer</b>. Les valeurs par défaut conviennent pour commencer ; dans la démonstration, seuls l’auteur et l’objectif quotidien ont été remplis.</p>
+
+<figure>
+  <img src="img/14-reglages.webp" width="1100" height="1300" alt="Réglages du plugin" loading="lazy">
+  <figcaption><b>Réglages du plugin.</b> Écriture, personnages, statistiques et export.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Réglage</th><th>Effet</th></tr>
+  <tr><td>Mise en forme dans l’éditeur</td><td>Noms en couleur, vers en retrait, didascalies grisées pendant la frappe (Aperçu en direct et mode Source).</td></tr>
+  <tr><td>Une couleur par personnage</td><td>Chaque personnage garde sa couleur partout : éditeur, mode lecture, autocomplétion, tableau de présence.</td></tr>
+  <tr><td>Vérifications</td><td>Souligne les noms suspects, absents de la distribution, et les répliques mal formées.</td></tr>
+  <tr><td>Guillemets français à la frappe</td><td>Dans une pièce, <code>"</code> devient « ou » selon le contexte, avec les espaces insécables.</td></tr>
+  <tr><td>Détection automatique des personnages</td><td>Propose les personnages trouvés dans toutes les scènes de la pièce.</td></tr>
+  <tr><td>Personnages fixes</td><td>Noms proposés dans toutes les pièces. Pour une seule pièce, préférez la distribution <code>personnages:</code>.</td></tr>
+  <tr><td>Barre d’état</td><td>Scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol.</td></tr>
+  <tr><td>Débit de parole</td><td>Mots par minute utilisés pour estimer les durées (130 par défaut).</td></tr>
+  <tr><td>Objectif quotidien</td><td>Mots à écrire par jour ; 0 pour ne pas en avoir.</td></tr>
+  <tr><td>Auteur</td><td>Nom proposé dans « Nouvelle pièce » et écrit dans les métadonnées de l’ODT.</td></tr>
+  <tr><td>Typographie française par défaut</td><td>État initial de la case « Typographie française » de la fenêtre d’export.</td></tr>
+</table>
+    <div class="pager"><a class="prev" href="index.html"><small>← Précédent</small>Accueil</a><a class="next" href="commencer.html"><small>Suivant →</small>Commencer une pièce</a></div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

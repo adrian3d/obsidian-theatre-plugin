@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organiser la pièce — Théâtre Writer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Chapitres">
+    <a class="brand" href="index.html">🎭 Théâtre Writer<small>Guide d’utilisation</small></a>
+    <ol>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="installer.html">Installer et régler</a></li>
+      <li><a href="commencer.html">Commencer une pièce</a></li>
+      <li><a href="ecrire.html">Écrire au clavier</a></li>
+      <li><a href="verifier.html">Relire et corriger</a></li>
+      <li><a href="structurer.html" aria-current="page">Organiser la pièce</a></li>
+      <li><a href="personnages.html">Personnages et carnet</a></li>
+      <li><a href="relations.html">Relations entre personnages</a></li>
+      <li><a href="suivre.html">Notes et statistiques</a></li>
+      <li><a href="versions.html">Versions de la pièce</a></li>
+      <li><a href="exporter.html">Exporter en PDF et ODT</a></li>
+      <li><a href="reference.html">Aide-mémoire</a></li>
+    </ol>
+    <p class="nav-foot">Captures réalisées dans Obsidian avec la pièce de démonstration « La Dernière Lumière ».</p>
+  </nav>
+  <main>
+    <h1>Organiser la pièce</h1>
+    <p class="lede">Un fichier par scène, des scènes ajoutées ou déplacées sans renuméroter à la main, et la pièce relue d’un seul tenant.</p>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#decouper">Découper en actes et scènes</a></li><li><a href="#nouvelle-scene">Ajouter une scène</a></li><li><a href="#numeroter">Numérotation</a></li><li><a href="#naviguer">Naviguer de scène en scène</a></li><li><a href="#relire">Relire la pièce entière</a></li><li><a href="#hors-piece">Garder un fichier hors de la pièce</a></li></ul></div>
+<h2 id="decouper">Découper en actes et scènes<a class="anchor" href="#decouper" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Quand le premier jet est posé, ouvrez la pièce et lancez <b>Découper en actes/scènes (dossiers + fichiers)</b>. Le plugin crée un dossier au nom de la pièce, un sous-dossier par acte, un fichier par scène, et un <code>index.md</code> qui porte le titre, la distribution et les liens vers les scènes.</p>
+
+<figure>
+  <img src="img/16-decoupage.webp" width="1440" height="900" alt="La Dernière Lumière découpée" loading="lazy">
+  <figcaption><b>La Dernière Lumière découpée.</b> 2 actes, 5 scènes. L’index reprend la distribution et liste les scènes de chaque acte.</figcaption>
+</figure>
+
+<pre><code>La Dernière Lumière/
+  index.md                    <span class="m">← titre, distribution, liens vers les scènes</span>
+  Acte I - La tempête/
+    Scène 1 - Le phare.md
+    Scène 2 - L'école.md
+    Scène 3 - La nuit.md
+  Acte II - Le naufrage/
+    Scène 1 - L'aube.md
+    Scène 2 - La lettre.md
+  Personnages/                <span class="m">← fiches (créées plus tard)</span>
+  Carnet/                     <span class="m">← fiches de travail</span>
+  Versions/                   <span class="m">← versions enregistrées</span></code></pre>
+
+<ul>
+  <li>Le fichier d’origine <b>n’est pas supprimé</b> : supprimez-le vous-même une fois le découpage vérifié.</li>
+  <li>Une pièce sans actes donne ses scènes directement dans le dossier de la pièce.</li>
+  <li>Le texte placé entre un titre d’acte et sa première scène reste dans l’index.</li>
+  <li>Les dossiers <code>Personnages</code>, <code>Versions</code> et <code>Carnet</code> ne sont jamais lus comme des actes.</li>
+</ul>
+
+<div class="callout">
+  <span class="label">Règle d’or</span>
+  <p>Le plugin assemble toujours la pièce en <b>lisant les dossiers</b>, dans l’ordre des noms, jamais en suivant les liens de l’index. Ajouter une scène, c’est créer le fichier dans le bon dossier ; l’index ne sert qu’à naviguer et il est régénéré automatiquement.</p>
+</div>
+
+<h2 id="nouvelle-scene">Ajouter une scène<a class="anchor" href="#nouvelle-scene" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Depuis une scène, lancez <b>Nouvelle scène…</b> (ou clic droit sur le dossier d’un acte). La case <b>Insérer après « Scène 1 - L’aube »</b> place la nouvelle scène juste après celle qui est ouverte : les suivantes sont renumérotées. Sinon, elle s’ajoute en fin d’acte.</p>
+
+<figure class="narrow">
+  <img src="img/28-nouvelle-scene.webp" width="592" height="466" alt="Une scène au port glissée entre l’aube et la lettre, avec sa didascalie d’ouverture et son premier personnage" loading="lazy">
+  <figcaption><b>Une scène au port</b> glissée entre l’aube et la lettre, avec sa didascalie d’ouverture et son premier personnage.</figcaption>
+</figure>
+
+<p>Résultat : <code>Scène 2 - Le port.md</code> est créée, l’ancienne scène 2 devient <code>Scène 3 - La lettre.md</code> (fichier et titre <code>###</code>), et l’index est mis à jour.</p>
+
+<figure>
+  <img src="img/29-scene-inseree.webp" width="1440" height="900" alt="La nouvelle scène, déjà dans l’ordre de l’acte II ; la scène de la lettre est devenue la scène 3" loading="lazy">
+  <figcaption><b>La nouvelle scène</b>, déjà dans l’ordre de l’acte II ; la scène de la lettre est devenue la scène 3.</figcaption>
+</figure>
+
+<h2 id="numeroter">Numérotation<a class="anchor" href="#numeroter" aria-label="Lien vers cette section">#</a></h2>
+
+<ul>
+  <li><b>Insérer une scène numérotée</b> : dans une pièce en un seul fichier, insère <code>### Scène N</code> au curseur et renumérote les scènes suivantes.</li>
+  <li><b>Renuméroter les actes et scènes</b> : remet de l’ordre après des déplacements. Dans un seul fichier, elle renumérote les titres (chiffres ou romains, suffixes <code>2b</code> ou <code>bis</code> retirés) ; dans une pièce découpée, elle renomme aussi les fichiers. Une numérotation continue d’un acte à l’autre est conservée.</li>
+</ul>
+
+<p>Les renommages se font sans risque : les collisions sont vérifiées avant toute écriture, et les liens internes suivent si l’option d’Obsidian <b>Mettre à jour automatiquement les liens internes</b> est activée.</p>
+
+<h2 id="naviguer">Naviguer de scène en scène<a class="anchor" href="#naviguer" aria-label="Lien vers cette section">#</a></h2>
+
+<ul>
+  <li><b>Scène suivante</b> et <b>Scène précédente</b>, en édition comme en lecture. Elles n’ont pas de raccourci par défaut : donnez-leur-en un dans <b>Paramètres</b> → <b>Raccourcis clavier</b> (par exemple <kbd>Alt</kbd>+<kbd>→</kbd> et <kbd>Alt</kbd>+<kbd>←</kbd>).</li>
+  <li><b>Aller à la scène…</b> : la liste des actes et scènes de la pièce, avec recherche.</li>
+</ul>
+
+<figure class="narrow">
+  <img src="img/30-aller-a-la-scene.webp" width="724" height="294" alt="Aller à la scène… Tapez quelques lettres, puis Entrée" loading="lazy">
+  <figcaption><b>Aller à la scène…</b> Tapez quelques lettres, puis <kbd>Entrée</kbd>.</figcaption>
+</figure>
+
+<h2 id="relire">Relire la pièce entière<a class="anchor" href="#relire" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Une pièce découpée se lit d’un seul tenant avec <b>Relire la pièce entière</b> : toutes les scènes à la suite dans un onglet, mises à jour à chaque modification. Un bouton <b>Modifier</b> par scène ouvre son fichier.</p>
+
+<figure>
+  <img src="img/31-relecture.webp" width="1440" height="900" alt="Relecture du passage de l’acte I à l’acte II, avec la mise en forme du mode lecture" loading="lazy">
+  <figcaption><b>Relecture</b> du passage de l’acte I à l’acte II, avec la mise en forme du mode lecture.</figcaption>
+</figure>
+
+<h2 id="hors-piece">Garder un fichier hors de la pièce<a class="anchor" href="#hors-piece" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Une scène coupée, des notes d’acte : ajoutez <code>export: false</code> dans les propriétés d’un fichier rangé parmi les scènes. Il sort de la pièce (ni export, ni statistiques, ni relecture), mais l’index garde son lien.</p>
+    <div class="pager"><a class="prev" href="verifier.html"><small>← Précédent</small>Relire et corriger</a><a class="next" href="personnages.html"><small>Suivant →</small>Personnages et carnet</a></div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

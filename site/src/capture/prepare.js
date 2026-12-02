@@ -1,0 +1,10 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+require('@electron/remote').getCurrentWindow().setBounds({ x: 0, y: 0, width: 1440, height: 900 });
+[...document.querySelectorAll('.modal button')].find(b => b.textContent.includes('Faire confiance') || b.textContent.includes('Trust'))?.click();
+await wait(500);
+await app.plugins.setEnable(true);
+await app.plugins.enablePluginAndSave('theatre-writer');
+window.activeWindow = window;
+window.activeDocument = document;
+await wait(1000);
+return Object.keys(app.plugins.plugins);

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Écrire au clavier — Théâtre Writer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Chapitres">
+    <a class="brand" href="index.html">🎭 Théâtre Writer<small>Guide d’utilisation</small></a>
+    <ol>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="installer.html">Installer et régler</a></li>
+      <li><a href="commencer.html">Commencer une pièce</a></li>
+      <li><a href="ecrire.html" aria-current="page">Écrire au clavier</a></li>
+      <li><a href="verifier.html">Relire et corriger</a></li>
+      <li><a href="structurer.html">Organiser la pièce</a></li>
+      <li><a href="personnages.html">Personnages et carnet</a></li>
+      <li><a href="relations.html">Relations entre personnages</a></li>
+      <li><a href="suivre.html">Notes et statistiques</a></li>
+      <li><a href="versions.html">Versions de la pièce</a></li>
+      <li><a href="exporter.html">Exporter en PDF et ODT</a></li>
+      <li><a href="reference.html">Aide-mémoire</a></li>
+    </ol>
+    <p class="nav-foot">Captures réalisées dans Obsidian avec la pièce de démonstration « La Dernière Lumière ».</p>
+  </nav>
+  <main>
+    <h1>Écrire au clavier</h1>
+    <p class="lede">Répliques, vers et didascalies sans quitter le clavier : le plugin devine la suite.</p>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#mise-en-forme">La pièce mise en forme pendant la frappe</a></li><li><a href="#repliques">Écrire une réplique : **</a></li><li><a href="#entree">Enchaîner sans lever les mains : Entrée et Maj+Entrée</a></li><li><a href="#didascalies">Didascalies : * et *(</a></li><li><a href="#palette">La palette de personnages : Ctrl+Maj+R</a></li><li><a href="#didascalie-raccourci">Encadrer une didascalie : Ctrl+Maj+D</a></li><li><a href="#guillemets">Guillemets français</a></li><li><a href="#raccourcis">Tous les raccourcis d’un coup d’œil</a></li></ul></div>
+<h2 id="mise-en-forme">La pièce mise en forme pendant la frappe<a class="anchor" href="#mise-en-forme" aria-label="Lien vers cette section">#</a></h2>
+
+<p>En Aperçu en direct comme en mode Source, chaque nom de personnage prend sa couleur, les vers sont en retrait sous le nom et les didascalies passent en italique grisé. Le texte reste du Markdown pur : rien n’est ajouté au fichier.</p>
+
+<figure>
+  <img src="img/02-editeur.webp" width="1440" height="900" alt="Scène 1 en cours d’écriture" loading="lazy">
+  <figcaption><b>Scène 1 en cours d’écriture.</b> Une couleur par personnage, didascalies grisées, vers de PAUL en retrait. Le commentaire <code>%% trop sec ? %%</code> est une note de l’auteur, jamais exportée.</figcaption>
+</figure>
+
+<p>La barre d’état, en bas à droite, indique la scène sous le curseur, son nombre de répliques et sa durée estimée (voir <a href="suivre.html#barre-etat">Notes et statistiques</a>).</p>
+
+<h2 id="repliques">Écrire une réplique : <code>**</code><a class="anchor" href="#repliques" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Tapez <code>**</code> en début de ligne : la liste des personnages s’ouvre. Elle contient ceux de <b>toute la pièce</b>, toutes scènes confondues, plus ceux de la distribution, avec leur description. Le <b>suivant probable</b> est en tête : en général celui à qui l’on répond.</p>
+
+<figure>
+  <img src="img/03-autocompletion-personnages.webp" width="1440" height="900" alt="Après une réplique de MARTHE, PAUL est proposé en premier : c’est lui qui lui répond depuis le début de la scène" loading="lazy">
+  <figcaption><b>Après une réplique de MARTHE</b>, PAUL est proposé en premier : c’est lui qui lui répond depuis le début de la scène.</figcaption>
+</figure>
+
+<p><kbd>Entrée</kbd> ou un clic insère <code>**PAUL :** </code> et place le curseur après. Pour filtrer, continuez à taper : la recherche porte sur chaque mot du nom et ignore les accents. Si le nom tapé n’existe pas encore, <b>Nouveau personnage</b> l’ajoute tel quel.</p>
+
+<figure>
+  <img src="img/05-recherche-personnage.webp" width="1096" height="860" alt="« mar » trouve MARTHE et UN MARIN ; la dernière ligne crée un nouveau personnage" loading="lazy">
+  <figcaption><b>« mar »</b> trouve MARTHE et UN MARIN ; la dernière ligne crée un nouveau personnage.</figcaption>
+</figure>
+
+<h2 id="entree">Enchaîner sans lever les mains : <kbd>Entrée</kbd> et <kbd>Maj</kbd>+<kbd>Entrée</kbd><a class="anchor" href="#entree" aria-label="Lien vers cette section">#</a></h2>
+
+<table>
+  <tr><th>Touche</th><th>Où</th><th>Effet</th></tr>
+  <tr><td><kbd>Entrée</kbd></td><td>en fin de réplique ou de didascalie</td><td>Ligne vide, puis <code>**</code> de la réplique suivante, liste des personnages ouverte.</td></tr>
+  <tr><td><kbd>Entrée</kbd></td><td>sur un <code>**</code> laissé vide</td><td>Sort des répliques, comme on sort d’une liste à puces.</td></tr>
+  <tr><td><kbd>Maj</kbd>+<kbd>Entrée</kbd></td><td>en fin de réplique</td><td>Ligne suivante <b>dans la même réplique</b> : c’est ainsi qu’on écrit des vers.</td></tr>
+</table>
+
+<p>Dans l’exemple ci-dessous, PAUL a été choisi avec <kbd>Entrée</kbd>, la première ligne tapée, puis <kbd>Maj</kbd>+<kbd>Entrée</kbd> a ouvert le second vers « Comme on rit des enfants. »</p>
+
+<figure>
+  <img src="img/07-saisie.webp" width="1096" height="860" alt="Le résultat" loading="lazy">
+  <figcaption><b>Le résultat.</b> Une réplique en deux vers, une didascalie choisie dans la liste, puis une réplique de MARTHE avec une didascalie en ligne <i>(à part)</i>.</figcaption>
+</figure>
+
+<h2 id="didascalies">Didascalies : <code>*</code> et <code>*(</code><a class="anchor" href="#didascalies" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Tapez <code>*</code> en début de ligne suivi d’une lettre : le plugin propose les didascalies <b>déjà employées dans la pièce</b>, les plus fréquentes d’abord (« × 1 » indique combien de fois), puis des didascalies courantes (« Un temps. », « Il sort. »…). L’astérisque fermant est ajouté pour vous.</p>
+
+<figure>
+  <img src="img/04-didascalies.webp" width="1440" height="900" alt="« *U » propose « Un temps" loading="lazy">
+  <figcaption><b>« *U »</b> propose « Un temps. », déjà utilisée, puis « Un long temps. » et « Un long silence. ».</figcaption>
+</figure>
+
+<p>Dans une réplique, <code>*(</code> ouvre les didascalies en ligne : celles de la pièce, puis « (à part) », « (bas) », « (à voix basse) »…</p>
+
+<figure>
+  <img src="img/06-didascalie-en-ligne.webp" width="1096" height="860" alt="Didascalies en ligne déjà présentes dans la pièce, puis les plus courantes" loading="lazy">
+  <figcaption><b>Didascalies en ligne</b> déjà présentes dans la pièce, puis les plus courantes.</figcaption>
+</figure>
+
+<h2 id="palette">La palette de personnages : <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd><a class="anchor" href="#palette" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Pour ceux qui préfèrent cliquer : <b>Insérer une réplique</b> ouvre la liste de tous les personnages de la pièce sous forme de boutons, et un champ pour en créer un nouveau.</p>
+
+<figure class="narrow">
+  <img src="img/11-inserer-replique.webp" width="592" height="286" alt="Insérer une réplique" loading="lazy">
+  <figcaption><b>Insérer une réplique.</b> Un clic insère <code>**NOM :** </code> au curseur.</figcaption>
+</figure>
+
+<h2 id="didascalie-raccourci">Encadrer une didascalie : <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>D</kbd><a class="anchor" href="#didascalie-raccourci" aria-label="Lien vers cette section">#</a></h2>
+
+<p><b>Insérer une didascalie</b> met le texte sélectionné entre astérisques. Sans sélection, en fin de ligne, elle saute une ligne et ouvre une didascalie <code>*…*</code>, curseur au milieu ; ailleurs, elle insère <code>**</code> au curseur pour une didascalie dans la phrase.</p>
+
+<h2 id="guillemets">Guillemets français<a class="anchor" href="#guillemets" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Dans une pièce, la touche <code>"</code> écrit « ou » selon le contexte, avec les espaces insécables qui vont avec. Le réglage <b>Guillemets français à la frappe</b> le désactive.</p>
+
+<h2 id="raccourcis">Tous les raccourcis d’un coup d’œil<a class="anchor" href="#raccourcis" aria-label="Lien vers cette section">#</a></h2>
+
+<p>La commande <b>Afficher les raccourcis</b> rappelle toutes ces touches, et les mots à taper dans la palette pour chaque commande.</p>
+
+<figure class="narrow">
+  <img src="img/13-raccourcis.webp" width="592" height="1572" alt="Afficher les raccourcis" loading="lazy">
+  <figcaption><b>Afficher les raccourcis.</b> Clavier, saisie des répliques et commandes de la palette.</figcaption>
+</figure>
+    <div class="pager"><a class="prev" href="commencer.html"><small>← Précédent</small>Commencer une pièce</a><a class="next" href="verifier.html"><small>Suivant →</small>Relire et corriger</a></div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

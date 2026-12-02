@@ -1,0 +1,60 @@
+<h2 id="mise-en-forme">La pièce mise en forme pendant la frappe</h2>
+
+<p>En Aperçu en direct comme en mode Source, chaque nom de personnage prend sa couleur, les vers sont en retrait sous le nom et les didascalies passent en italique grisé. Le texte reste du Markdown pur : rien n’est ajouté au fichier.</p>
+
+{{img 02-editeur|<b>Scène 1 en cours d’écriture.</b> Une couleur par personnage, didascalies grisées, vers de PAUL en retrait. Le commentaire <code>%% trop sec ? %%</code> est une note de l’auteur, jamais exportée.}}
+
+<p>La barre d’état, en bas à droite, indique la scène sous le curseur, son nombre de répliques et sa durée estimée (voir <a href="suivre.html#barre-etat">Notes et statistiques</a>).</p>
+
+<h2 id="repliques">Écrire une réplique : <code>**</code></h2>
+
+<p>Tapez <code>**</code> en début de ligne : la liste des personnages s’ouvre. Elle contient ceux de <b>toute la pièce</b>, toutes scènes confondues, plus ceux de la distribution, avec leur description. Le <b>suivant probable</b> est en tête : en général celui à qui l’on répond.</p>
+
+{{img 03-autocompletion-personnages|<b>Après une réplique de MARTHE</b>, PAUL est proposé en premier : c’est lui qui lui répond depuis le début de la scène.}}
+
+<p><kbd>Entrée</kbd> ou un clic insère <code>**PAUL :** </code> et place le curseur après. Pour filtrer, continuez à taper : la recherche porte sur chaque mot du nom et ignore les accents. Si le nom tapé n’existe pas encore, <b>Nouveau personnage</b> l’ajoute tel quel.</p>
+
+{{img 05-recherche-personnage|<b>« mar »</b> trouve MARTHE et UN MARIN ; la dernière ligne crée un nouveau personnage.}}
+
+<h2 id="entree">Enchaîner sans lever les mains : <kbd>Entrée</kbd> et <kbd>Maj</kbd>+<kbd>Entrée</kbd></h2>
+
+<table>
+  <tr><th>Touche</th><th>Où</th><th>Effet</th></tr>
+  <tr><td><kbd>Entrée</kbd></td><td>en fin de réplique ou de didascalie</td><td>Ligne vide, puis <code>**</code> de la réplique suivante, liste des personnages ouverte.</td></tr>
+  <tr><td><kbd>Entrée</kbd></td><td>sur un <code>**</code> laissé vide</td><td>Sort des répliques, comme on sort d’une liste à puces.</td></tr>
+  <tr><td><kbd>Maj</kbd>+<kbd>Entrée</kbd></td><td>en fin de réplique</td><td>Ligne suivante <b>dans la même réplique</b> : c’est ainsi qu’on écrit des vers.</td></tr>
+</table>
+
+<p>Dans l’exemple ci-dessous, PAUL a été choisi avec <kbd>Entrée</kbd>, la première ligne tapée, puis <kbd>Maj</kbd>+<kbd>Entrée</kbd> a ouvert le second vers « Comme on rit des enfants. »</p>
+
+{{img 07-saisie|<b>Le résultat.</b> Une réplique en deux vers, une didascalie choisie dans la liste, puis une réplique de MARTHE avec une didascalie en ligne <i>(à part)</i>.}}
+
+<h2 id="didascalies">Didascalies : <code>*</code> et <code>*(</code></h2>
+
+<p>Tapez <code>*</code> en début de ligne suivi d’une lettre : le plugin propose les didascalies <b>déjà employées dans la pièce</b>, les plus fréquentes d’abord (« × 1 » indique combien de fois), puis des didascalies courantes (« Un temps. », « Il sort. »…). L’astérisque fermant est ajouté pour vous.</p>
+
+{{img 04-didascalies|<b>« *U »</b> propose « Un temps. », déjà utilisée, puis « Un long temps. » et « Un long silence. ».}}
+
+<p>Dans une réplique, <code>*(</code> ouvre les didascalies en ligne : celles de la pièce, puis « (à part) », « (bas) », « (à voix basse) »…</p>
+
+{{img 06-didascalie-en-ligne|<b>Didascalies en ligne</b> déjà présentes dans la pièce, puis les plus courantes.}}
+
+<h2 id="palette">La palette de personnages : <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd></h2>
+
+<p>Pour ceux qui préfèrent cliquer : <b>Insérer une réplique</b> ouvre la liste de tous les personnages de la pièce sous forme de boutons, et un champ pour en créer un nouveau.</p>
+
+{{img 11-inserer-replique|<b>Insérer une réplique.</b> Un clic insère <code>**NOM :** </code> au curseur.|narrow}}
+
+<h2 id="didascalie-raccourci">Encadrer une didascalie : <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>D</kbd></h2>
+
+<p><b>Insérer une didascalie</b> met le texte sélectionné entre astérisques. Sans sélection, en fin de ligne, elle saute une ligne et ouvre une didascalie <code>*…*</code>, curseur au milieu ; ailleurs, elle insère <code>**</code> au curseur pour une didascalie dans la phrase.</p>
+
+<h2 id="guillemets">Guillemets français</h2>
+
+<p>Dans une pièce, la touche <code>"</code> écrit « ou » selon le contexte, avec les espaces insécables qui vont avec. Le réglage <b>Guillemets français à la frappe</b> le désactive.</p>
+
+<h2 id="raccourcis">Tous les raccourcis d’un coup d’œil</h2>
+
+<p>La commande <b>Afficher les raccourcis</b> rappelle toutes ces touches, et les mots à taper dans la palette pour chaque commande.</p>
+
+{{img 13-raccourcis|<b>Afficher les raccourcis.</b> Clavier, saisie des répliques et commandes de la palette.|narrow}}

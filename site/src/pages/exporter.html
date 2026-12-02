@@ -1,0 +1,83 @@
+<h2 id="fenetre">La fenêtre d’export</h2>
+
+<p><b>Exporter en PDF…</b>, prêt à imprimer ou à envoyer, ou <b>Exporter en ODT…</b>, pour LibreOffice Writer. Les deux formats partagent la même mise en page. Lancez la commande depuis n’importe quel fichier de la pièce : une pièce découpée est assemblée scène par scène.</p>
+
+{{img 37-export|<b>Exporter en PDF.</b> Nom du fichier, emplacement, mise en page et contenu.}}
+
+<ol class="steps">
+  <li><b>Nom du fichier</b> et <b>Emplacement</b> : par défaut le titre de la pièce, dans son dossier. <b>Parcourir…</b> ouvre le sélecteur du système ; le chemin complet s’affiche en dessous.</li>
+  <li><b>Mise en page</b> : un des cinq modèles, chacun avec son aperçu, ou un de vos modèles enregistrés.</li>
+  <li><b>Contenu</b> : liste des personnages, personnages présents à chaque scène, typographie française.</li>
+  <li><b>Exporter →</b></li>
+</ol>
+
+<h2 id="modeles">Les cinq modèles</h2>
+
+<table>
+  <tr><th>Modèle</th><th>Format</th><th>Pour</th></tr>
+  <tr><td>Manuscrit de travail</td><td>A4</td><td>Écrire et relire : répliques en retrait sous le nom, didascalies centrées.</td></tr>
+  <tr><td>Édition</td><td>A5</td><td>Un livre : noms centrés en petites capitales, texte justifié, vers numérotés, personnages présents sous chaque scène.</td></tr>
+  <tr><td>Tapuscrit de soumission</td><td>A4</td><td>Les comités de lecture : Times 12, interligne 1,5, noms en gras à gauche.</td></tr>
+  <tr><td>Format anglo-saxon</td><td>Lettre US</td><td>Stage play : Courier 12, nom centré, didascalies en fort retrait, page numérotée acte-scène-page.</td></tr>
+  <tr><td>Cahier de régie</td><td>A4</td><td>Les répétitions : colonne de notes à droite, répliques numérotées, une scène par page.</td></tr>
+</table>
+
+<h2 id="contenu">Le contenu</h2>
+
+<ul>
+  <li><b>Inclure la liste des personnages après le titre</b>, dans l’ordre de la distribution (avec les descriptions), d’apparition, ou par nombre de répliques.</li>
+  <li><b>Personnages présents au début de chaque scène.</b></li>
+  <li><b>Typographie française</b> : guillemets « », espaces insécables avant <code>; : ! ?</code>, points de suspension, apostrophes courbes.</li>
+</ul>
+
+<p>Ce qui n’est <b>jamais</b> exporté : les notes (<code>%% … %%</code> et encadrés, repères de relations compris), les propriétés, les fichiers marqués <code>export: false</code>, et les dossiers Personnages, Carnet et Versions.</p>
+
+<h2 id="personnaliser">Personnaliser la mise en page</h2>
+
+<p>Dépliez <b>Personnaliser la mise en page</b> : chaque réglage du modèle devient modifiable, avec un aperçu en direct.</p>
+
+{{img 38-personnaliser|<b>Tous les réglages</b> du « Manuscrit de travail », et son aperçu à droite.}}
+
+<table>
+  <tr><th>Groupe</th><th>Réglages</th></tr>
+  <tr><td>Page</td><td>Format, marges, police, taille, interligne, justification, alinéa.</td></tr>
+  <tr><td>Actes et scènes</td><td>Alignement des titres, scènes en capitales, titres en gras, chaque scène sur une nouvelle page.</td></tr>
+  <tr><td>Répliques</td><td>Place du nom (au-dessus, en retrait, en tête de réplique…), casse, gras, retraits du texte, place de la didascalie d’ouverture <code>*(…)*</code> : dans la réplique, accolée au nom ou sur sa ligne.</td></tr>
+  <tr><td>Didascalies</td><td>Alignement, retrait, parenthèses, plus petites et en gris.</td></tr>
+  <tr><td>Repères</td><td>Numérotation des vers ou des répliques, colonne de notes, acte et scène en cours en en-tête ou en pied de page (avec ou sans le titre), place et forme du numéro de page.</td></tr>
+</table>
+
+<p>Dès qu’un réglage s’écarte du modèle, la mise en page devient « personnalisée ». La dernière mise en page utilisée est retenue pour l’export suivant.</p>
+
+<h3 id="mes-modeles">Enregistrer ses propres modèles</h3>
+
+<p>Sous la description, donnez un nom à votre mise en page personnalisée et cliquez sur <b>Enregistrer comme modèle</b> : elle rejoint les cartes, avec l’état de la case « Personnages présents au début de chaque scène ». Pour la mettre à jour, choisissez-la, retouchez-la, puis <b>Remplacer le modèle</b> ; pour la supprimer, survolez sa carte et cliquez sur la croix. Les noms des modèles fournis sont réservés.</p>
+
+<h2 id="pdf">Le résultat en PDF</h2>
+
+<p>La démonstration a été exportée avec le modèle <b>Édition</b> et les personnages présents à chaque scène :</p>
+
+{{img 37b-export-edition|<b>Modèle Édition choisi</b>, case « Personnages présents au début de chaque scène » cochée.}}
+
+<div class="pages">
+  {{img 40-pdf-1|<b>Page de titre</b> et liste des personnages, sans en-tête ni numéro.|page}}
+  {{img 40-pdf-2|<b>Ouverture de l’acte I</b> : la page qui ouvre un acte n’a que son numéro. Sous la scène, les personnages présents.|page}}
+  {{img 40-pdf-3|<b>Page courante</b> : titre et scène en cours en en-tête ; les vers de PAUL gardent leurs retours à la ligne.|page}}
+</div>
+
+<p>La note <code>%% trop sec ? %%</code> de MARTHE a disparu, comme les repères de relations. Le PDF coupe les répliques entre deux mots ou deux vers, et garde toujours un nom de personnage ou un titre avec ce qui le suit.</p>
+
+<p>À la fin de l’export, une notification propose <b>Ouvrir</b> : le fichier s’ouvre dans l’application par défaut du système.</p>
+
+{{img 39-notification|<b>Fin d’export</b>, avec le bouton Ouvrir.|narrow}}
+
+<h2 id="odt">Le résultat en ODT</h2>
+
+<p>L’ODT s’ouvre dans LibreOffice Writer, qui le traite comme un document ordinaire : on peut encore le retoucher. Les actes et les scènes y sont de vrais titres (navigateur, table des matières), et chaque élément a son style (<code>TheatreCharacter</code>, <code>TheatreDialogue</code>, <code>TheatreStage</code>…) : modifier un style change toute la pièce.</p>
+
+{{img 41-odt|<b>La même pièce en ODT</b>, modèle Manuscrit de travail, ouverte dans LibreOffice : noms au-dessus, répliques en retrait, didascalie d’ouverture centrée entre parenthèses.|page}}
+
+<div class="callout warn">
+  <span class="label">Différences entre ODT et PDF</span>
+  <p>En ODT, le numéro acte-scène-page du format anglo-saxon devient un numéro de page simple, et la colonne de notes du cahier de régie est séparée par un filet, sans lignes.</p>
+</div>

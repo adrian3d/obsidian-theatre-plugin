@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exporter en PDF et ODT — Théâtre Writer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Chapitres">
+    <a class="brand" href="index.html">🎭 Théâtre Writer<small>Guide d’utilisation</small></a>
+    <ol>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="installer.html">Installer et régler</a></li>
+      <li><a href="commencer.html">Commencer une pièce</a></li>
+      <li><a href="ecrire.html">Écrire au clavier</a></li>
+      <li><a href="verifier.html">Relire et corriger</a></li>
+      <li><a href="structurer.html">Organiser la pièce</a></li>
+      <li><a href="personnages.html">Personnages et carnet</a></li>
+      <li><a href="relations.html">Relations entre personnages</a></li>
+      <li><a href="suivre.html">Notes et statistiques</a></li>
+      <li><a href="versions.html">Versions de la pièce</a></li>
+      <li><a href="exporter.html" aria-current="page">Exporter en PDF et ODT</a></li>
+      <li><a href="reference.html">Aide-mémoire</a></li>
+    </ol>
+    <p class="nav-foot">Captures réalisées dans Obsidian avec la pièce de démonstration « La Dernière Lumière ».</p>
+  </nav>
+  <main>
+    <h1>Exporter en PDF et ODT</h1>
+    <p class="lede">Un manuscrit, une édition, un tapuscrit ou un cahier de régie, à partir du même texte.</p>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#fenetre">La fenêtre d’export</a></li><li><a href="#modeles">Les cinq modèles</a></li><li><a href="#contenu">Le contenu</a></li><li><a href="#personnaliser">Personnaliser la mise en page</a></li><li><a href="#pdf">Le résultat en PDF</a></li><li><a href="#odt">Le résultat en ODT</a></li></ul></div>
+<h2 id="fenetre">La fenêtre d’export<a class="anchor" href="#fenetre" aria-label="Lien vers cette section">#</a></h2>
+
+<p><b>Exporter en PDF…</b>, prêt à imprimer ou à envoyer, ou <b>Exporter en ODT…</b>, pour LibreOffice Writer. Les deux formats partagent la même mise en page. Lancez la commande depuis n’importe quel fichier de la pièce : une pièce découpée est assemblée scène par scène.</p>
+
+<figure>
+  <img src="img/37-export.webp" width="912" height="777" alt="Exporter en PDF" loading="lazy">
+  <figcaption><b>Exporter en PDF.</b> Nom du fichier, emplacement, mise en page et contenu.</figcaption>
+</figure>
+
+<ol class="steps">
+  <li><b>Nom du fichier</b> et <b>Emplacement</b> : par défaut le titre de la pièce, dans son dossier. <b>Parcourir…</b> ouvre le sélecteur du système ; le chemin complet s’affiche en dessous.</li>
+  <li><b>Mise en page</b> : un des cinq modèles, chacun avec son aperçu, ou un de vos modèles enregistrés.</li>
+  <li><b>Contenu</b> : liste des personnages, personnages présents à chaque scène, typographie française.</li>
+  <li><b>Exporter →</b></li>
+</ol>
+
+<h2 id="modeles">Les cinq modèles<a class="anchor" href="#modeles" aria-label="Lien vers cette section">#</a></h2>
+
+<table>
+  <tr><th>Modèle</th><th>Format</th><th>Pour</th></tr>
+  <tr><td>Manuscrit de travail</td><td>A4</td><td>Écrire et relire : répliques en retrait sous le nom, didascalies centrées.</td></tr>
+  <tr><td>Édition</td><td>A5</td><td>Un livre : noms centrés en petites capitales, texte justifié, vers numérotés, personnages présents sous chaque scène.</td></tr>
+  <tr><td>Tapuscrit de soumission</td><td>A4</td><td>Les comités de lecture : Times 12, interligne 1,5, noms en gras à gauche.</td></tr>
+  <tr><td>Format anglo-saxon</td><td>Lettre US</td><td>Stage play : Courier 12, nom centré, didascalies en fort retrait, page numérotée acte-scène-page.</td></tr>
+  <tr><td>Cahier de régie</td><td>A4</td><td>Les répétitions : colonne de notes à droite, répliques numérotées, une scène par page.</td></tr>
+</table>
+
+<h2 id="contenu">Le contenu<a class="anchor" href="#contenu" aria-label="Lien vers cette section">#</a></h2>
+
+<ul>
+  <li><b>Inclure la liste des personnages après le titre</b>, dans l’ordre de la distribution (avec les descriptions), d’apparition, ou par nombre de répliques.</li>
+  <li><b>Personnages présents au début de chaque scène.</b></li>
+  <li><b>Typographie française</b> : guillemets « », espaces insécables avant <code>; : ! ?</code>, points de suspension, apostrophes courbes.</li>
+</ul>
+
+<p>Ce qui n’est <b>jamais</b> exporté : les notes (<code>%% … %%</code> et encadrés, repères de relations compris), les propriétés, les fichiers marqués <code>export: false</code>, et les dossiers Personnages, Carnet et Versions.</p>
+
+<h2 id="personnaliser">Personnaliser la mise en page<a class="anchor" href="#personnaliser" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Dépliez <b>Personnaliser la mise en page</b> : chaque réglage du modèle devient modifiable, avec un aperçu en direct.</p>
+
+<figure>
+  <img src="img/38-personnaliser.webp" width="870" height="921" alt="Tous les réglages du « Manuscrit de travail », et son aperçu à droite" loading="lazy">
+  <figcaption><b>Tous les réglages</b> du « Manuscrit de travail », et son aperçu à droite.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Groupe</th><th>Réglages</th></tr>
+  <tr><td>Page</td><td>Format, marges, police, taille, interligne, justification, alinéa.</td></tr>
+  <tr><td>Actes et scènes</td><td>Alignement des titres, scènes en capitales, titres en gras, chaque scène sur une nouvelle page.</td></tr>
+  <tr><td>Répliques</td><td>Place du nom (au-dessus, en retrait, en tête de réplique…), casse, gras, retraits du texte, place de la didascalie d’ouverture <code>*(…)*</code> : dans la réplique, accolée au nom ou sur sa ligne.</td></tr>
+  <tr><td>Didascalies</td><td>Alignement, retrait, parenthèses, plus petites et en gris.</td></tr>
+  <tr><td>Repères</td><td>Numérotation des vers ou des répliques, colonne de notes, acte et scène en cours en en-tête ou en pied de page (avec ou sans le titre), place et forme du numéro de page.</td></tr>
+</table>
+
+<p>Dès qu’un réglage s’écarte du modèle, la mise en page devient « personnalisée ». La dernière mise en page utilisée est retenue pour l’export suivant.</p>
+
+<h3 id="mes-modeles">Enregistrer ses propres modèles<a class="anchor" href="#mes-modeles" aria-label="Lien vers cette section">#</a></h3>
+
+<p>Sous la description, donnez un nom à votre mise en page personnalisée et cliquez sur <b>Enregistrer comme modèle</b> : elle rejoint les cartes, avec l’état de la case « Personnages présents au début de chaque scène ». Pour la mettre à jour, choisissez-la, retouchez-la, puis <b>Remplacer le modèle</b> ; pour la supprimer, survolez sa carte et cliquez sur la croix. Les noms des modèles fournis sont réservés.</p>
+
+<h2 id="pdf">Le résultat en PDF<a class="anchor" href="#pdf" aria-label="Lien vers cette section">#</a></h2>
+
+<p>La démonstration a été exportée avec le modèle <b>Édition</b> et les personnages présents à chaque scène :</p>
+
+<figure>
+  <img src="img/37b-export-edition.webp" width="912" height="777" alt="Modèle Édition choisi, case « Personnages présents au début de chaque scène » cochée" loading="lazy">
+  <figcaption><b>Modèle Édition choisi</b>, case « Personnages présents au début de chaque scène » cochée.</figcaption>
+</figure>
+
+<div class="pages">
+  <figure class="page">
+  <img src="img/40-pdf-1.webp" width="642" height="909" alt="Page de titre et liste des personnages, sans en-tête ni numéro" loading="lazy">
+  <figcaption><b>Page de titre</b> et liste des personnages, sans en-tête ni numéro.</figcaption>
+</figure>
+  <figure class="page">
+  <img src="img/40-pdf-2.webp" width="642" height="909" alt="Ouverture de l’acte I : la page qui ouvre un acte n’a que son numéro" loading="lazy">
+  <figcaption><b>Ouverture de l’acte I</b> : la page qui ouvre un acte n’a que son numéro. Sous la scène, les personnages présents.</figcaption>
+</figure>
+  <figure class="page">
+  <img src="img/40-pdf-3.webp" width="642" height="909" alt="Page courante : titre et scène en cours en en-tête ; les vers de PAUL gardent leurs retours à la ligne" loading="lazy">
+  <figcaption><b>Page courante</b> : titre et scène en cours en en-tête ; les vers de PAUL gardent leurs retours à la ligne.</figcaption>
+</figure>
+</div>
+
+<p>La note <code>%% trop sec ? %%</code> de MARTHE a disparu, comme les repères de relations. Le PDF coupe les répliques entre deux mots ou deux vers, et garde toujours un nom de personnage ou un titre avec ce qui le suit.</p>
+
+<p>À la fin de l’export, une notification propose <b>Ouvrir</b> : le fichier s’ouvre dans l’application par défaut du système.</p>
+
+<figure class="narrow">
+  <img src="img/39-notification.webp" width="321" height="116" alt="Fin d’export, avec le bouton Ouvrir" loading="lazy">
+  <figcaption><b>Fin d’export</b>, avec le bouton Ouvrir.</figcaption>
+</figure>
+
+<h2 id="odt">Le résultat en ODT<a class="anchor" href="#odt" aria-label="Lien vers cette section">#</a></h2>
+
+<p>L’ODT s’ouvre dans LibreOffice Writer, qui le traite comme un document ordinaire : on peut encore le retoucher. Les actes et les scènes y sont de vrais titres (navigateur, table des matières), et chaque élément a son style (<code>TheatreCharacter</code>, <code>TheatreDialogue</code>, <code>TheatreStage</code>…) : modifier un style change toute la pièce.</p>
+
+<figure class="page">
+  <img src="img/41-odt.webp" width="909" height="1286" alt="La même pièce en ODT, modèle Manuscrit de travail, ouverte dans LibreOffice : noms au-dessus, répliques en retrait, didascalie d’ouverture centrée entre parenthèses" loading="lazy">
+  <figcaption><b>La même pièce en ODT</b>, modèle Manuscrit de travail, ouverte dans LibreOffice : noms au-dessus, répliques en retrait, didascalie d’ouverture centrée entre parenthèses.</figcaption>
+</figure>
+
+<div class="callout warn">
+  <span class="label">Différences entre ODT et PDF</span>
+  <p>En ODT, le numéro acte-scène-page du format anglo-saxon devient un numéro de page simple, et la colonne de notes du cahier de régie est séparée par un filet, sans lignes.</p>
+</div>
+    <div class="pager"><a class="prev" href="versions.html"><small>← Précédent</small>Versions de la pièce</a><a class="next" href="reference.html"><small>Suivant →</small>Aide-mémoire</a></div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<p>Le plugin distingue deux sortes de relations, écrites à deux endroits différents :</p>
+
+<table>
+  <tr><th></th><th>Les liens</th><th>Les rapports</th></tr>
+  <tr><td>Nature</td><td>Ce qui ne change pas : parenté, mariage, fratrie.</td><td>Ce qui évolue : amour, méfiance, colère, estime…</td></tr>
+  <tr><td>Où</td><td>Propriétés de la fiche : <code>parents</code>, <code>enfants</code>, <code>conjoint</code>, <code>fratrie</code>, <code>relations</code>.</td><td>Un encadré <code>&gt; [!relation]</code> dans la scène où le rapport change ; l’état initial dans la rubrique « Relations » de la fiche.</td></tr>
+  <tr><td>Commande</td><td><b>Ajouter un lien entre personnages…</b></td><td><b>Marquer une évolution de relation…</b></td></tr>
+</table>
+
+<h2 id="liens">Les liens : une seule commande, deux fiches</h2>
+
+<p><b>Ajouter un lien entre personnages…</b> écrit le lien dans les deux fiches à la fois, avec sa réciproque. « PAUL enfant de MARTHE » ajoute <code>parents: [[MARTHE]]</code> à la fiche de PAUL et <code>enfants: [[PAUL]]</code> à celle de MARTHE. Les fiches manquantes sont créées.</p>
+
+{{img 17-ajouter-lien|<b>Lien entre personnages.</b> Enfant de, parent de, conjoint de, frère ou sœur de, lié à.|narrow}}
+
+<h2 id="rapports">Les rapports : un repère à l’endroit où ils changent</h2>
+
+<p>Placez le curseur là où le rapport bascule, puis <b>Marquer une évolution de relation…</b> Les personnages de la scène sont proposés en premier ; <kbd>→</kbd> pour un rapport à sens unique, <kbd>↔</kbd> pour un rapport mutuel.</p>
+
+{{img 19-marquer-relation|<b>Scène 3, la nuit :</b> ROSE s’inquiète pour MARTHE.|narrow}}
+
+<p>Le plugin insère un encadré, jamais exporté :</p>
+
+<pre><code>&gt; [!relation] ROSE → MARTHE : inquiétude
+&gt; Elle a compté les éclipses de la lumière.</code></pre>
+
+{{img 20-repere-relation|<b>Deux repères dans la scène 3.</b> Celui qu’on vient d’insérer (curseur dedans, il s’affiche en source) et « MARTHE ↔ PAUL : confiance », replié en cartouche.}}
+
+<p>Le repère est daté par sa place : il reste juste si l’on déplace ou renumérote les scènes. L’état au lever du rideau s’écrit dans la rubrique « Relations » de la fiche :</p>
+
+<pre><code><span class="h">## Relations</span>
+
+- [[ANSELME]] (méfiance) : il veut automatiser le phare.
+- [[ROSE]] (amitié) : la seule visite qu'elle accepte.</code></pre>
+
+<h2 id="fiche">Dans la fiche : la frise des rapports</h2>
+
+<p>Le bloc « Dans la pièce » de chaque fiche montre ses liens et, partenaire par partenaire, la suite de ses rapports : <b>→</b> le sien, <b>←</b> celui de l’autre, <b>↔</b> mutuel. Le survol d’une étiquette donne la scène et la phrase du repère.</p>
+
+<p>Dans la fiche de MARTHE (<a href="personnages.html#fiche">voir la capture</a>), la ligne d’ANSELME se lit : il l’estime, elle se méfie, puis colère à l’aube, puis estime mutuelle dans la dernière scène. Cette dernière étiquette est <b>entourée de pointillés orange</b> : ANSELME ne parle pas dans cette scène, ce qui mérite une vérification.</p>
+
+<h2 id="page">La page « Relations »</h2>
+
+<p><b>Relations de la pièce</b> écrit <code>Carnet/Relations.md</code> : les liens, puis la chronologie de chaque paire, du lever du rideau à la dernière scène, avec un lien vers chaque scène. La page est réécrite à chaque fois : n’y écrivez pas, écrivez dans les fiches et les scènes.</p>
+
+{{img 21-page-relations|<b>Relations de La Dernière Lumière.</b> Le signalement du personnage muet y figure aussi.}}
+
+<h2 id="matrice">La matrice des relations</h2>
+
+<p><b>Matrice des relations</b> ouvre un tableau : les personnages en lignes (« de ») et en colonnes (« vers »). Le <b>curseur</b> choisit le moment, du lever du rideau à la dernière scène ; chaque case donne le rapport en vigueur à ce moment, le nombre de scènes partagées et de répliques échangées jusque-là.</p>
+
+{{img 22-matrice|<b>Au début de l’acte II.</b> MARTHE est en colère contre ANSELME ; un peu plus tard, le curseur montrerait leur estime mutuelle.}}
+
+<p><b>Carte à ce moment</b> dessine la carte Canvas de l’instant choisi.</p>
+
+<h2 id="canvas">La carte Canvas</h2>
+
+<p><b>Carte des relations (Canvas)</b> génère <code>Carnet/Relations.canvas</code> : une carte par fiche, les rapports en flèches étiquetées de leur évolution (« admiration → amour »), les liens par le bas des cartes. Les cartes déplacées à la main gardent leur place à la génération suivante : arrangez la carte une fois, elle reste lisible.</p>
+
+{{img 23-carte-canvas|<b>La carte générée</b>, avant tout réarrangement. Les flèches dans les deux sens entre ANSELME et MARTHE gagnent à être écartées à la main.}}
+
+<h2 id="bases">La distribution dans Bases</h2>
+
+<p><b>Distribution de la pièce (Bases)</b> crée une fois <code>Carnet/Distribution.base</code> : toutes les fiches en tableau, modifiables sur place (âge, emploi, groupe, liens), et en cartes. Ensuite, la base est à vous : ajoutez des colonnes, des filtres, des vues.</p>
+
+{{img 24-distribution-bases|<b>La distribution en tableau</b>, propriétés éditables directement dans les cellules.}}
+
+<div class="callout warn">
+  <span class="label">Plugins du cœur</span>
+  <p>Canvas et Bases sont des plugins du cœur d’Obsidian. Les commandes de carte et de distribution n’apparaissent que s’ils sont activés dans <b>Paramètres</b> → <b>Modules principaux</b>.</p>
+</div>

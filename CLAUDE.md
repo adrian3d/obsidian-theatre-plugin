@@ -67,6 +67,32 @@ une prop (`browse` de l'export, `render` de la relecture, qui écrit le rendu Ma
 - Composants testés par leur contrat public (props, texte, classes `theatre-*`, événements émis), jamais par leurs refs internes.
 - La CI (`.github/workflows/tests.yml`) passe typecheck, tests et build à chaque push sur `main` et sur les PR ; la release les repasse avant de publier.
 
+## Guide d'utilisation (`site/`)
+
+Site HTML statique qui explique le plugin en condition réelle, captures à l'appui, en suivant la pièce de démonstration
+« La Dernière Lumière ». **Toute modification visible par l'utilisateur (fonctionnalité ajoutée, changée ou retirée,
+commande, raccourci, réglage, fenêtre, libellé) met le guide à jour dans le même lot**, comme le README :
+- texte : le fragment du chapitre dans `site/src/pages/<chapitre>.html` (chapitres listés dans `PAGES` de
+  `site/src/build.py`), et l'aide-mémoire `reference.html` (table des commandes, raccourcis, questions fréquentes) ;
+  une nouvelle commande y est toujours ajoutée ; un nouveau chapitre = un fragment et une ligne dans `PAGES` ;
+- captures : refaire celles que le changement rend fausses, en ajouter pour une nouvelle fenêtre ou vue ;
+- `make site` régénère `site/*.html` : ne jamais modifier ces fichiers à la main (navigation, sommaire, tailles d'images
+  sont générés). Une image se place par `{{img nom|légende|classe}}` (`narrow` pour une fenêtre, `page` pour une page
+  imprimée) ; `make site` échoue si `site/img/nom.webp` manque.
+
+Captures : `make site-shots` compile le plugin et lance un Obsidian **sans fenêtre** (ozone headless, flatpak), isolé dans
+`~/.cache/theatre-site` (copie fraîche de `site/src/demo/`, jamais le coffre de l'utilisateur), piloté par le protocole de
+débogage (port 9223). Puis `site/src/capture/obsidian.sh` : `eval '<js>'` (fonctions `__d` de `helpers.js` : `open`,
+`cmd`, `cursorAt`, `top`, `fill`, `fields`…), `key Enter`, `type '**'` (vraies frappes, déclenchent les suggestions),
+`click <sélecteur> [right]`, `shot <nom> [sélecteur|@x,y,l,h] [marge]` (capture ×2 convertie en `site/img/<nom>.webp`,
+`SHOT_H=… ` pour une fenêtre plus haute) ; `make site-stop` pour finir. Pièges : avant d'ouvrir une modale, `__d.cmd()`
+remet `activeWindow` sur la fenêtre principale (sinon la modale part dans une fenêtre fantôme) ; les réglages
+d'Obsidian s'ouvrent en fenêtre séparée, d'où `app.setting.shouldUsePopout = () => false` ; les infobulles `title` ne
+se capturent pas (décrire le message dans la légende). Les captures ne montrent aucun chemin ni nom réel : remplir les
+champs d'emplacement avec un chemin fictif (`/home/camille/…`).
+Les fichiers de `site/src/demo/` évoluent avec les captures (nouvelle scène, version…) : les y recopier si une capture
+en dépend.
+
 ## Format Markdown de la pièce
 
 ```markdown

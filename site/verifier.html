@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relire et corriger — Théâtre Writer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Chapitres">
+    <a class="brand" href="index.html">🎭 Théâtre Writer<small>Guide d’utilisation</small></a>
+    <ol>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="installer.html">Installer et régler</a></li>
+      <li><a href="commencer.html">Commencer une pièce</a></li>
+      <li><a href="ecrire.html">Écrire au clavier</a></li>
+      <li><a href="verifier.html" aria-current="page">Relire et corriger</a></li>
+      <li><a href="structurer.html">Organiser la pièce</a></li>
+      <li><a href="personnages.html">Personnages et carnet</a></li>
+      <li><a href="relations.html">Relations entre personnages</a></li>
+      <li><a href="suivre.html">Notes et statistiques</a></li>
+      <li><a href="versions.html">Versions de la pièce</a></li>
+      <li><a href="exporter.html">Exporter en PDF et ODT</a></li>
+      <li><a href="reference.html">Aide-mémoire</a></li>
+    </ol>
+    <p class="nav-foot">Captures réalisées dans Obsidian avec la pièce de démonstration « La Dernière Lumière ».</p>
+  </nav>
+  <main>
+    <h1>Relire et corriger</h1>
+    <p class="lede">Les fautes de nom et les répliques mal formées sautent aux yeux, et se corrigent dans toute la pièce.</p>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#soulignements">Ce que le plugin souligne</a></li><li><a href="#corriger">Corriger dans toute la pièce</a></li><li><a href="#lecture">Relire en mode lecture</a></li></ul></div>
+<h2 id="soulignements">Ce que le plugin souligne<a class="anchor" href="#soulignements" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Une faute de frappe dans un nom crée un personnage fantôme : il fausse les statistiques, l’export et l’autocomplétion. Le plugin souligne dans l’éditeur tout ce qui a l’air d’une erreur ; une infobulle explique le problème au survol.</p>
+
+<figure>
+  <img src="img/08-verifications.webp" width="1096" height="860" alt="Trois erreurs, trois soulignements" loading="lazy">
+  <figcaption><b>Trois erreurs, trois soulignements.</b> MARHTE, faute de frappe probable ; <code>**PAUL** :</code>, réplique mal formée ; LE PÊCHEUR, absent de la distribution.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Soulignement</th><th>Signification</th><th>Message au survol</th></tr>
+  <tr><td>Vague rouge</td><td>Nom très proche d’un autre plus fréquent ou déclaré, ou qui n’en diffère que par la casse ou les accents.</td><td>« Faute de frappe ? Personnage proche : MARTHE. »</td></tr>
+  <tr><td>Vague orange</td><td>Réplique mal formée : <code>**NOM** :</code>, <code>**NOM : **</code>, <code>NOM :</code> sans gras. Elle est ignorée des statistiques et de l’export.</td><td>« Réplique non reconnue : les deux-points doivent être dans le gras. »</td></tr>
+  <tr><td>Pointillés</td><td>Nom absent de la distribution, quand la pièce en déclare une.</td><td>« LE PÊCHEUR n’est pas dans la distribution. »</td></tr>
+</table>
+
+<p>Un personnage nouveau mais voulu ? Ajoutez-le à <code>personnages:</code> et le pointillé disparaît.</p>
+
+<h2 id="corriger">Corriger dans toute la pièce<a class="anchor" href="#corriger" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Clic droit sur la réplique fautive : le menu propose la fiche du personnage et <b>Renommer le personnage…</b>, avec le nom suggéré par la vérification.</p>
+
+<figure>
+  <img src="img/09-menu-contextuel.webp" width="1096" height="860" alt="Clic droit sur MARHTE" loading="lazy">
+  <figcaption><b>Clic droit sur MARHTE.</b> Le plugin a reconnu MARTHE et le propose directement.</figcaption>
+</figure>
+
+<p>La fenêtre de renommage s’ouvre avec le bon nom prérempli. Comme MARTHE existe déjà, elle prévient que les deux personnages seront <b>fusionnés</b> : les répliques de MARHTE seront attribuées à MARTHE.</p>
+
+<figure class="narrow">
+  <img src="img/10-renommer.webp" width="592" height="399" alt="Renommer un personnage" loading="lazy">
+  <figcaption><b>Renommer un personnage.</b> Choisissez le personnage, tapez le nouveau nom, et décidez si le nom cité dans le texte suit.</figcaption>
+</figure>
+
+<p>Le renommage porte sur :</p>
+<ul>
+  <li>toutes les scènes de la pièce et sa distribution ;</li>
+  <li>en option, le nom cité dans le texte (didascalies, répliques), en mot entier et à la même casse : « MARHTE » dans une didascalie, pas « Marthe » dans une réplique ;</li>
+  <li>la fiche du personnage, renommée (fichier, titre, propriété <code>personnage</code>, liens des autres fiches et du carnet) ou versée dans la fiche existante en cas de fusion ;</li>
+  <li>toujours, les repères de relations <code>[!relation]</code>.</li>
+</ul>
+
+<p>Le même renommage s’ouvre depuis la palette : <b>Renommer un personnage…</b> Pratique pour changer d’avis sur un prénom au milieu de l’écriture.</p>
+
+<h2 id="lecture">Relire en mode lecture<a class="anchor" href="#lecture" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Le mode lecture d’Obsidian (<kbd>Ctrl</kbd>+<kbd>E</kbd>) garde la mise en forme : noms en couleur, didascalies en retrait. Les encadrés de notes et de relations y deviennent des cartouches repliables.</p>
+
+<figure>
+  <img src="img/12-mode-lecture.webp" width="1440" height="900" alt="Scène 2 en mode lecture" loading="lazy">
+  <figcaption><b>Scène 2 en mode lecture.</b> Le repère « PAUL → CLAIRE : amour » et la note « à faire » restent visibles pour l’auteur ; ni l’un ni l’autre ne sera exporté.</figcaption>
+</figure>
+
+<div class="callout">
+  <span class="label">Astuce</span>
+  <p><kbd>Ctrl</kbd>+clic sur un nom de personnage ouvre sa fiche, en mode lecture comme en édition. Voir <a href="personnages.html">Personnages et carnet</a>.</p>
+</div>
+    <div class="pager"><a class="prev" href="ecrire.html"><small>← Précédent</small>Écrire au clavier</a><a class="next" href="structurer.html"><small>Suivant →</small>Organiser la pièce</a></div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

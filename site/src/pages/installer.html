@@ -1,0 +1,52 @@
+<h2 id="brat">Avec BRAT (recommandé)</h2>
+
+<p><a href="https://github.com/TfTHacker/obsidian42-brat">BRAT</a> installe les plugins directement depuis GitHub et les tient à jour : c’est le plus simple tant que Théâtre Writer n’est pas dans le catalogue officiel.</p>
+
+<ol class="steps">
+  <li><b>Paramètres</b> → <b>Modules complémentaires</b> → <b>Parcourir</b> : cherchez <b>BRAT</b>, installez-le et activez-le.</li>
+  <li>Ouvrez la palette de commandes (<kbd>Ctrl</kbd>+<kbd>P</kbd>) et lancez <b>BRAT: Add a beta plugin for testing</b>.</li>
+  <li>Saisissez <code>adrian3d/obsidian-theatre-plugin</code>, puis <b>Add Plugin</b>.</li>
+  <li><b>Paramètres</b> → <b>Modules complémentaires</b> : activez <b>Théâtre Writer</b>.</li>
+</ol>
+
+<h2 id="manuel">Manuellement, depuis une release</h2>
+
+<ol class="steps">
+  <li>Ouvrez la <a href="https://github.com/adrian3d/obsidian-theatre-plugin/releases/latest">dernière release</a> et téléchargez <code>main.js</code>, <code>manifest.json</code> et <code>styles.css</code>.</li>
+  <li>Créez le dossier <code>&lt;votre coffre&gt;/.obsidian/plugins/theatre-writer/</code> (<code>.obsidian</code> est un dossier caché) et déposez-y les trois fichiers.</li>
+  <li>Redémarrez Obsidian, puis activez <b>Théâtre Writer</b> dans <b>Paramètres</b> → <b>Modules complémentaires</b>.</li>
+</ol>
+
+<p>Pour mettre à jour, remplacez les trois fichiers par ceux de la nouvelle release.</p>
+
+<div class="callout warn">
+  <span class="label">Mode restreint</span>
+  <p>Si Obsidian refuse les modules complémentaires, désactivez d’abord le <b>mode restreint</b> dans <b>Paramètres</b> → <b>Modules complémentaires</b>. À la première ouverture d’un coffre qui contient déjà des modules, Obsidian demande aussi si vous faites confiance à son auteur.</p>
+</div>
+
+<h2 id="verifier">Vérifier l’installation</h2>
+
+<p>Ouvrez la palette (<kbd>Ctrl</kbd>+<kbd>P</kbd>) et tapez <code>théâtre</code> : une trentaine de commandes <b>Théâtre Writer</b> apparaissent. Les deux raccourcis fournis, <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd> et <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>D</kbd>, sont affichés à droite.</p>
+
+{{img 15-palette|Les commandes du plugin dans la palette d’Obsidian.|narrow}}
+
+<h2 id="reglages">Les réglages</h2>
+
+<p><b>Paramètres</b> → <b>Théâtre Writer</b>. Les valeurs par défaut conviennent pour commencer ; dans la démonstration, seuls l’auteur et l’objectif quotidien ont été remplis.</p>
+
+{{img 14-reglages|<b>Réglages du plugin.</b> Écriture, personnages, statistiques et export.}}
+
+<table>
+  <tr><th>Réglage</th><th>Effet</th></tr>
+  <tr><td>Mise en forme dans l’éditeur</td><td>Noms en couleur, vers en retrait, didascalies grisées pendant la frappe (Aperçu en direct et mode Source).</td></tr>
+  <tr><td>Une couleur par personnage</td><td>Chaque personnage garde sa couleur partout : éditeur, mode lecture, autocomplétion, tableau de présence.</td></tr>
+  <tr><td>Vérifications</td><td>Souligne les noms suspects, absents de la distribution, et les répliques mal formées.</td></tr>
+  <tr><td>Guillemets français à la frappe</td><td>Dans une pièce, <code>"</code> devient « ou » selon le contexte, avec les espaces insécables.</td></tr>
+  <tr><td>Détection automatique des personnages</td><td>Propose les personnages trouvés dans toutes les scènes de la pièce.</td></tr>
+  <tr><td>Personnages fixes</td><td>Noms proposés dans toutes les pièces. Pour une seule pièce, préférez la distribution <code>personnages:</code>.</td></tr>
+  <tr><td>Barre d’état</td><td>Scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol.</td></tr>
+  <tr><td>Débit de parole</td><td>Mots par minute utilisés pour estimer les durées (130 par défaut).</td></tr>
+  <tr><td>Objectif quotidien</td><td>Mots à écrire par jour ; 0 pour ne pas en avoir.</td></tr>
+  <tr><td>Auteur</td><td>Nom proposé dans « Nouvelle pièce » et écrit dans les métadonnées de l’ODT.</td></tr>
+  <tr><td>Typographie française par défaut</td><td>État initial de la case « Typographie française » de la fenêtre d’export.</td></tr>
+</table>

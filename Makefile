@@ -4,7 +4,7 @@ export HOST_GID := $(shell id -g)
 RUN = docker compose run --rm node
 V  ?= patch
 
-.PHONY: install dev build typecheck test test-watch coverage npm release
+.PHONY: install dev build typecheck test test-watch coverage npm release site site-shots site-stop
 
 install:
 	$(RUN) npm install
@@ -29,6 +29,15 @@ coverage:
 
 npm:
 	$(RUN) npm $(c)
+
+site:
+	python3 site/src/build.py
+
+site-shots: build
+	site/src/capture/obsidian.sh start
+
+site-stop:
+	site/src/capture/obsidian.sh stop
 
 # npm ne fait que monter la version dans le conteneur ; commit et tag restent
 # sur l'hôte pour garder l'identité et les clés git de l'utilisateur.
