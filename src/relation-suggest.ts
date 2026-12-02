@@ -1,0 +1,131 @@
+import {
+  App, Editor, EditorPosition,
+  EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo,
+  TFile,
+} from 'obsidian';
+import type { TheatreHost } from './host';
+import { rankCharacters, rankNatures, relationInputAt, type RelationInput } from './relation-input';
+import { loadRelations } from './relations-query';
+import { characterStats, sceneAt } from './stats';
+
+type CastHost = Pick<TheatreHost, 'characters'>;
+
+type RelationSuggestion =
+  | { kind: 'callout' }
+  | { kind: 'name'; name: string; inScene: boolean; then: 'arrow' | 'nature' }
+  | { kind: 'arrow'; arrow: string; label: string }
+  | { kind: 'nature'; nature: string; uses: number };
+
+const ARROWS = [
+  { arrow: '→', label: 'son rapport envers l’autre' },
+  { arrow: '↔', label: 'rapport mutuel' },
+  { arrow: '←', label: 'le rapport de l’autre envers lui' },
+];
+
+/** Les rapports se relisent dans toute la pièce : pas à chaque frappe. */
+const NATURES_TTL = 5000;
+
+/** Saisie d'un repère `> [!relation] A → B : nature`, étape par étape. */
+export class RelationSuggest extends EditorSuggest<RelationSuggestion> {
+  private input: RelationInput | null = null;
+  /** Personnages de la pièce, lus en proposant le premier nom : de quoi savoir s'il est complet. */
+  private names: { file: string; list: string[] } = { file: '', list: [] };
+  private natures: { play: string; at: number; used: Map<string, number> } | null = null;
+
+  constructor(app: App, private host: CastHost) {
+    super(app);
+    this.limit = 12;
+  }
+
+  onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
+    const before = editor.getLine(cursor.line).slice(0, cursor.ch);
+    if (!file || !/^\s*>/.test(before)) return null;
+    // Avant toute lecture de la pièce (repère collé), le nom de la ligne fait foi.
+    const names = this.names.file === file.path ? this.names.list : this.lineNames(before);
+    this.input = relationInputAt(before, names);
+    if (!this.input) return null;
+    return { start: { line: cursor.line, ch: this.input.start }, end: cursor, query: this.input.query };
+  }
+
+  async getSuggestions(ctx: EditorSuggestContext): Promise<RelationSuggestion[]> {
+    const input = this.input;
+    if (!input || !ctx.file) return [];
+    if (input.stage === 'callout') return [{ kind: 'callout' }];
+    if (input.stage === 'arrow') return ARROWS.filter(a => !input.query || a.arrow === input.query || '-<>'.includes(input.query[0])).map(a => ({ kind: 'arrow', ...a }));
+
+    const content = ctx.editor.getValue();
+    if (input.stage === 'nature') {
+      return rankNatures(await this.usedNatures(ctx.file), input.query).map(n => ({ kind: 'nature', ...n }));
+    }
+    const cast  = await this.host.characters.playCast(ctx.file, content);
+    this.names  = { file: ctx.file.path, list: cast.names };
+    const lines = content.split('\n');
+    const span  = sceneAt(lines, ctx.start.line);
+    const scene = [...characterStats(lines.slice(span.from, span.to).join('\n')).keys()];
+    const except = input.stage === 'to' ? input.from : undefined;
+    return rankCharacters(cast.names, scene, input.query, except)
+      .map(c => ({ kind: 'name', ...c, then: input.stage === 'from' ? 'arrow' : 'nature' }));
+  }
+
+  renderSuggestion(s: RelationSuggestion, el: HTMLElement): void {
+    el.addClass('theatre-suggest-item');
+    switch (s.kind) {
+      case 'callout':
+        el.createSpan({ text: '[!relation]' });
+        el.createSpan({ cls: 'theatre-suggest-hint', text: 'rapport entre deux personnages' });
+        break;
+      case 'name':
+        el.createSpan({ cls: 'theatre-suggest-name', text: s.name });
+        if (s.inScene) el.createSpan({ cls: 'theatre-suggest-hint', text: 'dans la scène' });
+        break;
+      case 'arrow':
+        el.createSpan({ cls: 'theatre-suggest-arrow', text: s.arrow });
+        el.createSpan({ cls: 'theatre-suggest-hint', text: s.label });
+        break;
+      case 'nature':
+        el.createSpan({ text: s.nature });
+        if (s.uses > 0) el.createSpan({ cls: 'theatre-suggest-hint', text: `× ${s.uses}` });
+        break;
+    }
+  }
+
+  selectSuggestion(s: RelationSuggestion): void {
+    if (!this.context) return;
+    const { editor, start, end } = this.context;
+    const rest = editor.getLine(end.line).slice(end.ch);
+    let insertion = '';
+    let swallow = 0;
+    switch (s.kind) {
+      case 'callout':
+        insertion = '[!relation] ';
+        swallow = rest.match(/^\]?\s?/)?.[0].length ?? 0;
+        break;
+      case 'name':
+        insertion = s.then === 'arrow' ? `${s.name} ` : `${s.name} : `;
+        break;
+      case 'arrow':
+        insertion = `${s.arrow} `;
+        break;
+      case 'nature':
+        insertion = s.nature;
+        break;
+    }
+    editor.replaceRange(insertion, start, { line: end.line, ch: end.ch + swallow });
+    editor.setCursor({ line: start.line, ch: start.ch + insertion.length });
+  }
+
+  /** Les noms écrits dans la ligne, pour reconnaître la fin du premier : celui qui précède la flèche en cours. */
+  private lineNames(before: string): string[] {
+    const head = before.match(/^\s*>\s*\[!relation\][+-]?\s+(.+?)\s+\S{0,3}$/i);
+    return head ? [head[1]] : [];
+  }
+
+  private async usedNatures(file: TFile): Promise<Map<string, number>> {
+    const now = Date.now();
+    if (this.natures && this.natures.play === file.path && now - this.natures.at < NATURES_TTL) return this.natures.used;
+    const used = new Map<string, number>();
+    for (const s of (await loadRelations(this.app, file)).steps) used.set(s.nature, (used.get(s.nature) ?? 0) + 1);
+    this.natures = { play: file.path, at: now, used };
+    return used;
+  }
+}

@@ -138,7 +138,7 @@ Deux sortes de relations, à deux endroits :
   > Il la repousse pour la protéger.
   ```
 
-  `→` pour un sens, `↔` pour un rapport mutuel. Commande **« Marquer une évolution de relation… »** : les personnages de la scène d'abord, les rapports déjà employés proposés. Le repère est daté par sa place : il reste juste si l'on déplace ou renumérote les scènes. L'état au lever du rideau s'écrit dans la rubrique « Relations » de la fiche : `- [[OPHÉLIE]] (amour) : il l'aime.`
+  `→` pour un sens, `↔` pour un rapport mutuel. Commande **« Marquer une évolution de relation… »** : les personnages de la scène d'abord, les rapports déjà employés proposés. Au clavier, l'autocomplétion suit la saisie dès `> [` : `[!relation]`, les personnages (ceux de la scène d'abord), la flèche, puis les rapports de la pièce par fréquence et des rapports courants. Le repère est daté par sa place : il reste juste si l'on déplace ou renumérote les scènes. L'état au lever du rideau s'écrit dans la rubrique « Relations » de la fiche : `- [[OPHÉLIE]] (amour) : il l'aime.`
 
 Ce que le plugin en tire :
 

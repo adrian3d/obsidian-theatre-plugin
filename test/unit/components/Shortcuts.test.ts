@@ -22,10 +22,10 @@ describe('Shortcuts', () => {
     ]);
   });
 
-  it('liste 3 raccourcis clavier, 7 aides de saisie et 31 commandes', () => {
+  it('liste 3 raccourcis clavier, 8 aides de saisie et 31 commandes', () => {
     const { wrapper } = mountDialog();
 
-    expect(wrapper.findAll('table.theatre-shortcuts-table').map(t => t.findAll('tr').length)).toEqual([3, 7, 31]);
+    expect(wrapper.findAll('table.theatre-shortcuts-table').map(t => t.findAll('tr').length)).toEqual([3, 8, 31]);
   });
 
   it('écrit les raccourcis avec la touche de modification reçue : « Ctrl+Shift+R »', () => {

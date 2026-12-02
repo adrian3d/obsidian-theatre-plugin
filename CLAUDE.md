@@ -179,6 +179,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/carnet-sync.ts` | Pages générées du carnet (`Carnet.md`, `Relations.md`, `Relations.canvas`) remises à jour quand la pièce change, seulement si elles existent ; branché sur `metadataCache.on('changed')` dans `carnet-feature.ts`, au calme |
 | `src/relation-canvas-file.ts` / `src/relation-matrix-view.ts` | Écriture de `Carnet/Relations.canvas` (`updateRelationCanvas`, moment choisi retenu le temps de la session) ; vue `PlayFileView` de la matrice (`RelationMatrix.vue`) |
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
+| `src/relation-input.ts` / `src/relation-suggest.ts` | Autocomplétion d'un repère `> [!relation] A → B : nature`, étape par étape : analyse pure de la ligne (`relationInputAt`, `rankCharacters`, `rankNatures`), puis `EditorSuggest` |
 | `src/presence-view.ts` | Coquille `PlayFileView` du tableau de présence montant `PresenceTable.vue` |
 | `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
 | `src/version-view.ts` | Coquille `VueView` de comparaison montant `VersionDiff.vue` |

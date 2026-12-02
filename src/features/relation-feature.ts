@@ -9,6 +9,7 @@ import { characterStats, sceneAt } from '../stats';
 import { RELATION_MATRIX_VIEW_TYPE, RelationMatrixView } from '../relation-matrix-view';
 import { writeRelationCanvas } from '../relation-canvas-file';
 import { activeMarkdownFile, corePluginEnabled, type Feature } from './feature';
+import { RelationSuggest } from '../relation-suggest';
 import { breadcrumbsPlugin, teachKinship } from '../breadcrumbs-bridge';
 import { missingKinship } from '../breadcrumbs';
 import { syncFamilyTreePage } from '../family-tree-page';
@@ -16,6 +17,7 @@ import { ConfirmModal } from '../modals/confirm-modal';
 
 /** Relations entre personnages : liens fixes dans les fiches, rapports qui évoluent dans les scènes. */
 export const relationFeature: Feature = ({ plugin, app, host }) => {
+  plugin.registerEditorSuggest(new RelationSuggest(app, host));
   plugin.registerView(RELATION_MATRIX_VIEW_TYPE, leaf => new RelationMatrixView(leaf, () => corePluginEnabled(app, 'canvas')));
 
   plugin.addCommand({

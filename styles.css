@@ -1130,3 +1130,7 @@
 .theatre-sheet-issues .theatre-issue { background: var(--background-primary); }
 /* Le rendu Markdown d'Obsidian décale chaque élément de liste (`margin-inline-start`), même sans puce. */
 .markdown-rendered .theatre-sheet-presence li { margin-inline-start: 0; }
+
+/* ---- Saisie d'un repère de relation ---- */
+
+.theatre-suggest-arrow { font-size: 1.15em; min-width: 1.5em; }
