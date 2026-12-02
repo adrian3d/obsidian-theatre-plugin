@@ -1,5 +1,6 @@
 import type { App } from 'obsidian';
 import type { CharacterIndex } from './characters';
+import type { Signal } from './signal';
 import type { TheatreSettings } from './types';
 import type { WritingTracker } from './writing-log';
 
@@ -13,6 +14,8 @@ export interface TheatreHost {
   readonly characters: CharacterIndex;
   readonly writing:    WritingTracker;
   readonly statusBar:  { request(): void } | null;
+  /** Frappe, déplacement du curseur ou focus dans un éditeur. */
+  readonly editorActivity: Signal;
   saveSettings(): Promise<void>;
   refreshEditorExtensions(): void;
 }

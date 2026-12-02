@@ -6,12 +6,12 @@ import { theatreKeymap } from './keymap';
 import { frenchQuotes } from './quotes';
 import { characterSheetClick } from './sheet-click';
 
-type EditorHost = Pick<TheatreHost, 'app' | 'settings' | 'characters' | 'statusBar'>;
+type EditorHost = Pick<TheatreHost, 'app' | 'settings' | 'characters' | 'editorActivity'>;
 
 function editorActivity(host: EditorHost): Extension {
   return ViewPlugin.define(() => ({
     update(u: ViewUpdate) {
-      if (u.docChanged || u.selectionSet || u.focusChanged) host.statusBar?.request();
+      if (u.docChanged || u.selectionSet || u.focusChanged) host.editorActivity.emit();
     },
   }));
 }

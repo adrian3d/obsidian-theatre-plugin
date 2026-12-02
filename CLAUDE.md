@@ -29,7 +29,8 @@ n'est qu'un affichage. Bases communes dans `src/ui/` :
   `closeAfter(action)` : la modale se ferme et l'erreur s'affiche en `Notice`, au lieu de rester bloquée ouverte.
 - `VueView` (`vue-view.ts`) : `show(Composant, () => props)` ; `PlayFileView` (`play-file-view.ts`) y ajoute le fichier
   de la pièce gardé dans l'état de l'onglet et le rafraîchissement quand un fichier de la pièce change. Ne pas
-  nommer une méthode `load` ou `unload` (cycle de vie de `Component`), ni un champ `scope` (celui de `View`).
+  nommer une méthode `load`, `unload` (cycle de vie de `Component`) ou `open` (ouverture de la `View`), ni un champ
+  `scope` (celui de `View`).
 - `LiveQuery` (`live-query.ts`) : données d'une vue rechargées à la demande ; seul le dernier chargement demandé est publié.
 
 Contrat des composants : **données en props, événements émis** (`defineEmits`). La coquille passe `onConfirm`, `onCancel`…
@@ -138,7 +139,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/rename.ts` | *Pur.* Renommage d'un personnage dans un texte et dans la distribution |
 | `src/lint.ts` | *Pur.* Répliques mal formées, messages des vérifications |
 | `src/typography.ts` | *Pur.* Typographie française (export) |
-| `src/script.ts` | *Pur.* La pièce à exporter (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions` |
+| `src/script.ts` | *Pur.* La pièce à exporter (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions`  |
 | `src/layout.ts` | *Pur.* Mise en page : `LayoutOptions`, modèles (`LAYOUT_PRESETS`), `applyLayout` (répliques, didascalie d'ouverture, numérotation, acte et scène de chaque bloc), en-tête et pied (`bands`) |
 | `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) |
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
@@ -160,6 +161,9 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/status-bar.ts` | Barre d'état (scène, répliques, durée, objectif d'écriture) ; alimente `WritingTracker` |
 | `src/character-sheets.ts` | Fiches personnages : modèle (propriétés `personnage`, `âge`, `emploi`, `relations` ; bloc « Dans la pièce »), ouverture, création, `completeCharacterSheets`, choix du personnage |
 | `src/character-presence.ts` | Ce que dit un personnage dans la pièce (`summarizeCharacter` : répliques, scènes, partenaires ; `loadCharacterPresence` depuis sa fiche) |
+| `src/character-card.ts` | *Pur.* Panneau du personnage : `speakerAt` (réplique sous le curseur), `repliesIn` (répliques avec leur ligne), `characterCard` (fiche, présence, rapports en vigueur à la scène, répliques précédentes) |
+| `src/character-panel-query.ts` / `src/character-panel-view.ts` | Contexte de la pièce pour le panneau (`loadPanelContext`) ; vue latérale `CharacterPanel.vue` qui suit le curseur par `editorActivity` |
+| `src/signal.ts` | `Signal` : événement partagé sans dépendance (`host.editorActivity`, émis par l'extension d'éditeur à chaque frappe ou mouvement du curseur) |
 | `src/character-block.ts` | Bloc ` ```theatre-personnage``` ` des fiches : `MarkdownRenderChild` montant `CharacterPresence.vue`, recalculé quand une scène change, sans écrire dans la fiche |
 | `src/relations.ts` | *Pur.* Relations : repères `> [!relation] A → B : nature` (`findRelationMarkers`, `relationMarker`), liens fixes de la fiche (`LINK_KINDS`, `linkTargets`, `characterLinks`), rapports au lever du rideau (`initialRapports`), `rapportAt`, `timelineOf` |
 | `src/relations-query.ts` | Relations d'une pièce (`buildRelations` sur la présence déjà calculée, `loadRelations`, `loadRelationMatrix`) : liens des fiches, rapports des fiches puis des scènes dans l'ordre, personnages muets signalés |
@@ -284,6 +288,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `rename-character` | — | Renommer un personnage dans toute la pièce (aussi au clic droit sur une réplique) |
 | `character-sheet` | — | Fiche du personnage (aussi Ctrl/⌘+clic sur un nom et clic droit) |
 | `complete-character-sheets` | — | Créer les fiches manquantes, ajouter le bloc « Dans la pièce » aux anciennes |
+| `character-panel` | — | Panneau latéral du personnage sous le curseur (`character-panel-view.ts`) |
 | `add-link` / `mark-relation` | — | Lien fixe dans les deux fiches / repère `[!relation]` au curseur (`relation-feature.ts`) |
 | `play-relations` / `relation-matrix` / `relation-canvas` | — | Page « Relations » du carnet / matrice avec curseur / carte Canvas (si Canvas est actif) |
 | `open-distribution` | — | `Carnet/Distribution.base`, créé une fois (si Bases est actif) |

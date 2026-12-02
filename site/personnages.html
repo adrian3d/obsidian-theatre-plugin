@@ -28,7 +28,7 @@
   <main>
     <h1>Personnages et carnet</h1>
     <p class="lede">Une fiche par personnage, tenue à jour par la pièce elle-même, et un carnet pour tout le reste.</p>
-    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#creer">Créer les fiches</a></li><li><a href="#fiche">Ce que contient une fiche</a></li><li><a href="#carnet">Le carnet de la pièce</a></li></ul></div>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#creer">Créer les fiches</a></li><li><a href="#fiche">Ce que contient une fiche</a></li><li><a href="#panneau">Le panneau du personnage</a></li><li><a href="#carnet">Le carnet de la pièce</a></li></ul></div>
 <h2 id="creer">Créer les fiches<a class="anchor" href="#creer" aria-label="Lien vers cette section">#</a></h2>
 
 <p>Trois façons d’arriver à la fiche d’un personnage, créée au premier accès :</p>
@@ -68,6 +68,24 @@
   <span class="label">Propriétés exploitables</span>
   <p>Âge, emploi, groupe et liens sont de vraies propriétés Obsidian : la commande <b>Distribution de la pièce (Bases)</b> en fait un tableau modifiable (voir <a href="relations.html#bases">Relations</a>), et Dataview peut les interroger.</p>
 </div>
+
+<h2 id="panneau">Le panneau du personnage<a class="anchor" href="#panneau" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Pour garder un rôle en tête sans quitter la scène : palette → <b>Panneau du personnage</b>. Le panneau s’ouvre à droite et suit le curseur : il montre le personnage de la réplique où vous écrivez, ou de la dernière réplique de la scène au-dessus du curseur.</p>
+
+<figure>
+  <img src="img/42-panneau-personnage.webp" width="1440" height="900" alt="Le curseur dans une réplique de MARTHE : le panneau rappelle qui elle est, où en sont ses rapports dans cette scène, et ce qu’elle vient de dire" loading="lazy">
+  <figcaption><b>Le curseur dans une réplique de MARTHE</b> : le panneau rappelle qui elle est, où en sont ses rapports dans cette scène, et ce qu’elle vient de dire.</figcaption>
+</figure>
+
+<ul>
+  <li>son nom dans sa couleur, la description de la distribution, l’âge, l’emploi et le groupe de sa fiche ;</li>
+  <li>ses répliques et ses scènes dans toute la pièce, et ses liens (<b>Enfants : PAUL</b>) ;</li>
+  <li><b>Rapports dans cette scène</b> : pour chaque partenaire, le rapport en vigueur à la scène du curseur, dans les deux sens (<code>→ colère</code> envers ANSELME, <code>← estime</code> d’ANSELME envers elle, <code>↔</code> s’il est mutuel). Avant la première scène, ce sont les rapports du lever du rideau ;</li>
+  <li><b>Ses répliques précédentes</b> : les trois dernières avant celle du curseur, même dans une scène antérieure.</li>
+</ul>
+
+<p>Un clic sur un partenaire ouvre sa fiche, sur un rapport le repère qui l’a fixé, sur une réplique l’endroit où elle est dite. <b>Ouvrir la fiche</b> crée la fiche si elle n’existe pas encore. Le panneau ne modifie rien : il se recalcule pendant que vous écrivez.</p>
 
 <h2 id="carnet">Le carnet de la pièce<a class="anchor" href="#carnet" aria-label="Lien vers cette section">#</a></h2>
 

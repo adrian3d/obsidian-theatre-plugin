@@ -41,6 +41,7 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: ['renommer'],          label: 'Renommer un personnage dans toute la pièce' },
       { keys: ['fiche'],             label: 'Ouvrir la fiche d’un personnage' },
       { keys: ['compléter'],         label: 'Créer les fiches personnages manquantes, compléter les anciennes' },
+      { keys: ['panneau'],           label: 'Panneau du personnage qui parle sous le curseur' },
       { keys: ['évolution'],         label: 'Marquer au curseur une évolution de relation (> [!relation])' },
       { keys: ['lien'],              label: 'Lien entre personnages (parenté…), écrit dans les deux fiches' },
       { keys: ['matrice'],           label: 'Matrice des relations, au fil de la pièce' },

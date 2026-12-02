@@ -17,6 +17,7 @@ import { versionFeature } from './features/version-feature';
 import { viewFeature } from './features/view-feature';
 import type { TheatreHost } from './host';
 import { TheatreSettingTab } from './settings-tab';
+import { Signal } from './signal';
 import { TheatreStatusBar } from './status-bar';
 import { DEFAULT_SETTINGS, type TheatreSettings } from './types';
 import { WritingTracker, pruneLog } from './writing-log';
@@ -43,6 +44,7 @@ export default class TheatreWriterPlugin extends Plugin implements TheatreHost {
   characters!: CharacterIndex;
   writing!: WritingTracker;
   statusBar: TheatreStatusBar | null = null;
+  readonly editorActivity = new Signal();
   private editorExtensions: Extension[] = [];
 
   async onload(): Promise<void> {
@@ -54,6 +56,7 @@ export default class TheatreWriterPlugin extends Plugin implements TheatreHost {
     this.editorExtensions.push(...buildEditorExtensions(this));
     this.registerEditorExtension(this.editorExtensions);
     this.statusBar = new TheatreStatusBar(this, this.addStatusBarItem());
+    this.register(this.editorActivity.on(() => this.statusBar?.request()));
 
     for (const feature of FEATURES) feature({ plugin: this, app: this.app, host: this });
 

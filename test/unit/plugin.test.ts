@@ -49,6 +49,7 @@ describe('TheatreWriterPlugin', () => {
       ['rename-character', 'Renommer un personnage…', null],
       ['character-sheet', 'Fiche du personnage…', null],
       ['complete-character-sheets', 'Créer et compléter les fiches personnages', null],
+      ['character-panel', 'Panneau du personnage', null],
       ['mark-relation', 'Marquer une évolution de relation…', null],
       ['add-link', 'Ajouter un lien entre personnages…', null],
       ['relation-matrix', 'Matrice des relations', null],
@@ -63,9 +64,9 @@ describe('TheatreWriterPlugin', () => {
     ].sort(byId));
   });
 
-  it('enregistre les six vues', async () => {
+  it('enregistre les sept vues', async () => {
     const { views } = await load();
-    expect(views.sort()).toEqual(['theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
+    expect(views.sort()).toEqual(['theatre-character-panel', 'theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
   });
 
   it('les commandes liées à un fichier ne sont proposées qu’avec un fichier Markdown actif', async () => {
