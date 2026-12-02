@@ -1,5 +1,6 @@
-import { TFile, TFolder, type App } from 'obsidian';
-import { editorContent, resolvePlay, sideFolderPath, sortedMdFiles, type PlayInfo } from './assembler';
+import type { App, TFile } from 'obsidian';
+import { editorContent, resolvePlay, sideFolderPath, type PlayInfo } from './assembler';
+import { playSheets } from './play-sheets';
 import { nameKey, parseCast } from './cast';
 import { repliesIn, type CardInput, type SheetInfo } from './character-card';
 import { loadPresence } from './presence-query';
@@ -21,19 +22,13 @@ function propertyText(value: unknown): string {
 }
 
 function sheetsOf(app: App, play: PlayInfo): Record<string, SheetInfo> {
-  const folder = app.vault.getAbstractFileByPath(sideFolderPath(play, 'Personnages'));
-  const sheets: Record<string, SheetInfo> = {};
-  if (!(folder instanceof TFolder)) return sheets;
-  for (const sheet of sortedMdFiles(folder)) {
-    const fm        = app.metadataCache.getFileCache(sheet)?.frontmatter;
-    const character = typeof fm?.personnage === 'string' && fm.personnage.trim() ? fm.personnage.trim() : sheet.basename;
+  return Object.fromEntries(playSheets(app, play).map(({ character, file, frontmatter }) => {
     const properties = SHEET_PROPERTIES.flatMap(([key, label]) => {
-      const value = propertyText(fm?.[key]);
+      const value = propertyText(frontmatter[key]);
       return value ? [{ label, value }] : [];
     });
-    sheets[nameKey(character)] = { path: sheet.path, properties };
-  }
-  return sheets;
+    return [nameKey(character), { path: file.path, properties }];
+  }));
 }
 
 /** Tout ce que le panneau « Personnage » sait de la pièce du fichier ; le curseur fait le reste. */

@@ -12,10 +12,10 @@ const DATA: PresenceData = {
   ],
   acts: [],
   rows: [
-    { name: 'HAMLET', hue: null, replies: [2, 0, 3], words: [20, 0, 130], total: 5 },
-    { name: 'OPHÉLIE', hue: null, replies: [1, 2, 0], words: [5, 10, 0], total: 3 },
-    { name: 'HORATIO', hue: null, replies: [0, 0, 1], words: [0, 0, 4], total: 1 },
-    { name: 'SPECTRE', hue: null, replies: [0, 0, 0], words: [0, 0, 0], total: 0 },
+    { name: 'HAMLET', hue: null, group: null, replies: [2, 0, 3], words: [20, 0, 130], total: 5 },
+    { name: 'OPHÉLIE', hue: null, group: null, replies: [1, 2, 0], words: [5, 10, 0], total: 3 },
+    { name: 'HORATIO', hue: null, group: null, replies: [0, 0, 1], words: [0, 0, 4], total: 1 },
+    { name: 'SPECTRE', hue: null, group: null, replies: [0, 0, 0], words: [0, 0, 0], total: 0 },
   ],
   maxWords: 130,
 };
@@ -33,7 +33,7 @@ describe('summarizeCharacter', () => {
   });
 
   it('classe les partenaires par scènes partagées, puis par ordre de la distribution', () => {
-    expect(summarizeCharacter({ ...DATA, rows: [...DATA.rows, { name: 'LAERTE', hue: null, replies: [1, 0, 2], words: [1, 0, 2], total: 3 }] }, 'HAMLET', 130).partners).toEqual([
+    expect(summarizeCharacter({ ...DATA, rows: [...DATA.rows, { name: 'LAERTE', hue: null, group: null, replies: [1, 0, 2], words: [1, 0, 2], total: 3 }] }, 'HAMLET', 130).partners).toEqual([
       { name: 'LAERTE', scenes: 2 },
       { name: 'OPHÉLIE', scenes: 1 },
       { name: 'HORATIO', scenes: 1 },

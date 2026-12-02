@@ -1067,3 +1067,19 @@
 }
 .theatre-panel-reply:hover { background: var(--background-modifier-hover); }
 .theatre-panel-reply-scene { font-size: 0.8em; color: var(--text-muted); }
+
+/* ---- Groupes de personnages (propriété « groupe » des fiches) ---- */
+
+.theatre-group-row th,
+.theatre-group-heads th {
+  text-align: left;
+  font-size: 0.8em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+}
+.theatre-group-heads th { text-align: center; }
+.theatre-matrix-table .theatre-group-start { border-left: 2px solid var(--text-faint); }
+.theatre-matrix-table .theatre-group-top > * { border-top: 2px solid var(--text-faint); }

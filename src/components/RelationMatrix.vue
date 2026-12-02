@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
+import { groupBlocks, hasGroups } from '../groups';
 import { relationMatrix } from '../relation-matrix';
 import type { MatrixData } from '../relations-query';
 import type { RelationStep } from '../relations';
@@ -18,7 +19,16 @@ const moment = shallowRef(-1);
 watch(last, value => { moment.value = value; }, { immediate: true });
 
 const momentLabel = computed(() => (moment.value < 0 ? 'Au lever du rideau' : data?.scenes[moment.value]?.title ?? ''));
-const matrix      = computed(() => (data ? relationMatrix(data, moment.value) : null));
+// Les personnages d'un même groupe côte à côte, en lignes comme en colonnes.
+const blocks  = computed(() => groupBlocks(data?.characters.map((name, i) => ({ name, group: data.groups[i] ?? null })) ?? [], c => c.group));
+const grouped = computed(() => hasGroups(blocks.value));
+const matrix  = computed(() => (data ? relationMatrix({ ...data, characters: blocks.value.flatMap(b => b.items.map(c => c.name)) }, moment.value) : null));
+/** Rang, dans la matrice, du premier personnage de chaque groupe. */
+const starts  = computed(() => {
+  let at = 0;
+  return blocks.value.map(b => { const start = at; at += b.items.length; return { ...b, start }; });
+});
+const opensGroup = (i: number) => grouped.value && starts.value.some(b => b.start === i && i > 0);
 
 function arrow(step: RelationStep): string {
   return step.mutual ? '↔' : '→';
@@ -49,19 +59,34 @@ function cellTitle(a: string, b: string, shared: number, exchanged: number, rapp
       <div class="theatre-presence-scroll">
         <table class="theatre-matrix-table">
           <thead>
+            <tr v-if="grouped" class="theatre-group-heads">
+              <th></th>
+              <th
+                v-for="block in starts"
+                :key="block.group ?? ''"
+                :colspan="block.items.length"
+                :class="{ 'theatre-group-start': block.start > 0 }"
+              >{{ block.group ?? 'Sans groupe' }}</th>
+            </tr>
             <tr>
               <th class="theatre-presence-corner">De ↓ vers →</th>
-              <th v-for="name in matrix.characters" :key="name" class="theatre-matrix-head" @click="emit('openCharacter', name)">{{ name }}</th>
+              <th
+                v-for="(name, j) in matrix.characters"
+                :key="name"
+                class="theatre-matrix-head"
+                :class="{ 'theatre-group-start': opensGroup(j) }"
+                @click="emit('openCharacter', name)"
+              >{{ name }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row, i) in matrix.cells" :key="matrix.characters[i]">
+            <tr v-for="(row, i) in matrix.cells" :key="matrix.characters[i]" :class="{ 'theatre-group-top': opensGroup(i) }">
               <th class="theatre-presence-name" @click="emit('openCharacter', matrix.characters[i])">{{ matrix.characters[i] }}</th>
               <td
                 v-for="(cell, j) in row"
                 :key="matrix.characters[j]"
                 class="theatre-matrix-cell"
-                :class="{ 'theatre-matrix-self': !cell, 'theatre-matrix-empty': cell && !cell.rapport && !cell.shared }"
+                :class="{ 'theatre-matrix-self': !cell, 'theatre-matrix-empty': cell && !cell.rapport && !cell.shared, 'theatre-group-start': opensGroup(j) }"
                 :title="cell ? cellTitle(matrix.characters[i], matrix.characters[j], cell.shared, cell.exchanged, cell.rapport) : ''"
               >
                 <template v-if="cell">

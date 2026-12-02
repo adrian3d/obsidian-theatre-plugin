@@ -81,7 +81,7 @@ L'éditeur souligne (infobulle au survol) :
 
 **Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche (personnage, lieu, accessoire…)… »**, genre « Personnage ».
 
-- **Propriétés** : `personnage`, `âge`, `emploi`, `groupe`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview.
+- **Propriétés** : `personnage`, `âge`, `emploi`, `groupe`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview. Le `groupe` (une famille, un camp) range les personnages par blocs dans le tableau de présence, la matrice des relations et la distribution.
 - **Dans la pièce** : le bloc ` ```theatre-personnage``` ` de la fiche affiche, à jour, ses répliques, ses mots et sa durée, les scènes où il parle (un clic ouvre la scène), sa première et sa dernière apparition, et les personnages avec qui il partage la scène (un clic ouvre leur fiche). Rien n'est écrit dans la fiche : le bloc se recalcule à l'affichage et quand une scène change.
 - Commande **« Créer et compléter les fiches personnages »** : une fiche pour chaque personnage de la distribution ou des répliques qui n'en a pas, et le bloc « Dans la pièce » ajouté aux fiches écrites avant lui.
 - Commande **« Panneau du personnage »** : un panneau latéral qui suit le curseur et montre le personnage de la réplique en cours (description, âge, emploi, groupe, liens), ses rapports en vigueur dans la scène, dans les deux sens, et ses trois répliques précédentes ; chaque élément est cliquable.
@@ -144,9 +144,9 @@ Ce que le plugin en tire :
 
 - **Dans la fiche**, le bloc « Dans la pièce » montre les liens et la frise des rapports partenaire par partenaire (→ le sien, ← celui de l'autre, ↔ mutuel) ; un repère qui cite un personnage muet dans sa scène est signalé.
 - **« Relations de la pièce »** : une page du carnet avec les liens et la chronologie de chaque paire. Une fois créée, elle se met à jour toute seule quand une fiche ou une scène change ; la carte Canvas et la page d'accueil du carnet aussi.
-- **« Matrice des relations »** : les personnages en lignes et en colonnes ; un curseur choisit le moment (du lever du rideau à la dernière scène) et chaque case donne le rapport en vigueur, les scènes partagées et les répliques échangées jusque-là.
+- **« Matrice des relations »** : les personnages en lignes et en colonnes ; un curseur choisit le moment (du lever du rideau à la dernière scène) et chaque case donne le rapport en vigueur, les scènes partagées et les répliques échangées jusque-là. Les personnages d'un même groupe sont côte à côte.
 - **« Carte des relations (Canvas) »** : `Carnet/Relations.canvas`, fiches en cartes, rapports en flèches étiquetées de leur évolution (« amour → rejet »), liens par le bas des cartes. Les cartes déplacées à la main gardent leur place. Depuis la matrice, « Carte à ce moment » dessine la carte du moment choisi.
-- **« Distribution de la pièce (Bases) »** : `Carnet/Distribution.base`, toutes les fiches en tableau modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter.
+- **« Distribution de la pièce (Bases) »** : `Carnet/Distribution.base`, toutes les fiches en tableau groupé par `groupe`, modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter.
 
 Canvas et Bases sont des plugins du cœur d'Obsidian : leurs commandes ne paraissent que s'ils sont activés.
 
@@ -172,7 +172,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 - Icône 🎭 dans la barre ruban pour l'ouvrir
 - Sur `index.md` : statistiques de la **pièce entière** ; sur une scène : statistiques de cette scène uniquement
 - Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol (débit réglable)
-- **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris.
+- **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris, rangés par groupe s'ils en ont un.
 
 ### ✍️ Objectif d'écriture
 

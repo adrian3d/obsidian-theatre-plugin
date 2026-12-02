@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { groupBlocks, hasGroups } from '../groups';
 import type { PresenceData } from '../presence-query';
 
 const { data } = defineProps<{ data: PresenceData | null }>();
 const emit = defineEmits<{ refresh: []; openScene: [index: number] }>();
+
+const blocks  = computed(() => groupBlocks(data?.rows ?? [], row => row.group));
+const grouped = computed(() => hasGroups(blocks.value));
 
 function intensity(words: number): string {
   const max = data?.maxWords ?? 0;
@@ -43,8 +48,11 @@ function cellTitle(name: string, scene: string, replies: number, words: number):
             <th class="theatre-presence-total">Total</th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="row in data.rows" :key="row.name">
+        <tbody v-for="block in blocks" :key="block.group ?? ''">
+          <tr v-if="grouped" class="theatre-group-row">
+            <th :colspan="data.scenes.length + 2">{{ block.group ?? 'Sans groupe' }}</th>
+          </tr>
+          <tr v-for="row in block.items" :key="row.name">
             <th
               class="theatre-presence-name"
               :class="{ 'theatre-colored': row.hue !== null }"

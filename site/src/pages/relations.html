@@ -47,9 +47,9 @@
 
 <h2 id="matrice">La matrice des relations</h2>
 
-<p><b>Matrice des relations</b> ouvre un tableau : les personnages en lignes (« de ») et en colonnes (« vers »). Le <b>curseur</b> choisit le moment, du lever du rideau à la dernière scène ; chaque case donne le rapport en vigueur à ce moment, le nombre de scènes partagées et de répliques échangées jusque-là.</p>
+<p><b>Matrice des relations</b> ouvre un tableau : les personnages en lignes (« de ») et en colonnes (« vers »). Le <b>curseur</b> choisit le moment, du lever du rideau à la dernière scène ; chaque case donne le rapport en vigueur à ce moment, le nombre de scènes partagées et de répliques échangées jusque-là. Les personnages d’un même <b>groupe</b> (la propriété <code>groupe</code> de leur fiche) sont côte à côte, sous le nom du groupe ; un trait sépare les groupes, ceux sans groupe viennent à la fin.</p>
 
-{{img 22-matrice|<b>Au début de l’acte II.</b> MARTHE est en colère contre ANSELME ; un peu plus tard, le curseur montrerait leur estime mutuelle.}}
+{{img 22-matrice|<b>Au début de l’acte II.</b> MARTHE est en colère contre ANSELME ; un peu plus tard, le curseur montrerait leur estime mutuelle. Le phare, le village : chaque groupe forme un bloc.}}
 
 <p><b>Carte à ce moment</b> dessine la carte Canvas de l’instant choisi.</p>
 
@@ -61,9 +61,11 @@
 
 <h2 id="bases">La distribution dans Bases</h2>
 
-<p><b>Distribution de la pièce (Bases)</b> crée une fois <code>Carnet/Distribution.base</code> : toutes les fiches en tableau, modifiables sur place (âge, emploi, groupe, liens), et en cartes. Ensuite, la base est à vous : ajoutez des colonnes, des filtres, des vues.</p>
+<p><b>Distribution de la pièce (Bases)</b> crée une fois <code>Carnet/Distribution.base</code> : toutes les fiches en tableau groupé par <code>groupe</code>, modifiables sur place (âge, emploi, groupe, liens), et en cartes. Ensuite, la base est à vous : ajoutez des colonnes, des filtres, des vues.</p>
 
-{{img 24-distribution-bases|<b>La distribution en tableau</b>, propriétés éditables directement dans les cellules.}}
+<p>Une distribution créée avant l’arrivée des groupes ne l’est pas : choisissez <b>Groupe</b> → <code>groupe</code> dans la barre de la vue, ou supprimez le fichier pour que la commande le recrée.</p>
+
+{{img 24-distribution-bases|<b>La distribution en tableau</b>, groupée par groupe, propriétés éditables directement dans les cellules.}}
 
 <div class="callout warn">
   <span class="label">Plugins du cœur</span>

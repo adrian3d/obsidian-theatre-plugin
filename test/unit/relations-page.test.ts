@@ -5,6 +5,7 @@ import type { RelationsData } from '../../src/relations-query';
 const DATA: RelationsData = {
   title: 'Hamlet',
   characters: ['HAMLET', 'OPHÉLIE', 'GERTRUDE', 'HORATIO'],
+  groups: [null, null, null, null],
   scenes: [{ title: 'Acte I › Scène 1', file: 'H/Acte I/Scène 1.md', line: null }, { title: 'Acte I › Scène 2', file: 'H/Acte I/Scène 2.md', line: null }],
   links: [{ from: 'HAMLET', to: 'GERTRUDE', kind: 'parents' }, { from: 'HAMLET', to: 'HORATIO', kind: 'relations' }],
   steps: [

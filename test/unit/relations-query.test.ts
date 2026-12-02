@@ -48,4 +48,17 @@ describe('loadRelations', () => {
     const data = await loadRelations(app as never, app.file('H/Personnages/A.md') as never);
     expect(data.steps.map(s => s.nature)).toEqual(['x']);
   });
+
+  it('donne le groupe de chaque personnage, lu dans sa fiche (propriété groupe)', async () => {
+    const app = FakeApp.with({
+      'H/index.md': '---\npersonnages:\n  - HAMLET\n  - OPHÉLIE\n  - YORICK\n---\n# Hamlet\n',
+      'H/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.',
+      'H/Personnages/HAMLET.md': '---\npersonnage: HAMLET\ngroupe: La cour\n---\n# HAMLET\n',
+      'H/Personnages/OPHÉLIE.md': '---\ngroupe:\n  - Les Polonius\n---\n# OPHÉLIE\n',
+    });
+    const data = await loadRelations(app as never, app.file('H/Scène 1.md') as never);
+    expect(data.characters).toEqual(['HAMLET', 'OPHÉLIE', 'YORICK']);
+    expect(data.groups).toEqual(['La cour', 'Les Polonius', null]);
+  });
 });
+

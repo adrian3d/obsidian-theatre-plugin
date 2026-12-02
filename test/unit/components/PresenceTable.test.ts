@@ -12,8 +12,8 @@ const HAMLET: PresenceData = {
   ],
   acts: [{ title: 'Acte I', span: 2 }, { title: 'Acte II', span: 1 }],
   rows: [
-    { name: 'HAMLET', hue: 210, replies: [2, 0, 4], words: [20, 0, 40], total: 6 },
-    { name: 'OPHÉLIE', hue: null, replies: [1, 1, 0], words: [5, 10, 0], total: 2 },
+    { name: 'HAMLET', hue: 210, group: null, replies: [2, 0, 4], words: [20, 0, 40], total: 6 },
+    { name: 'OPHÉLIE', hue: null, group: null, replies: [1, 1, 0], words: [5, 10, 0], total: 2 },
   ],
   maxWords: 40,
 };
@@ -125,7 +125,7 @@ describe('PresenceTable', () => {
 
   it('laisse toutes les cases claires quand personne ne parle', async () => {
     const { wrapper } = await mountTable(async () => ({
-      ...HAMLET, maxWords: 0, rows: [{ name: 'HAMLET', hue: null, replies: [0, 0, 0], words: [0, 0, 0], total: 0 }],
+      ...HAMLET, maxWords: 0, rows: [{ name: 'HAMLET', hue: null, group: null, replies: [0, 0, 0], words: [0, 0, 0], total: 0 }],
     }));
 
     expect(wrapper.findAll('td.theatre-presence-cell').map(c => cssVar(c.element, '--presence'))).toEqual(['0', '0', '0']);
@@ -178,4 +178,26 @@ describe('PresenceTable', () => {
     expect(wrapper.find('.theatre-reader-title').text()).toBe('🎭 Hamlet (révisé)');
   });
 
+});
+
+describe('PresenceTable : groupes', () => {
+  it('range les personnages par groupe, ceux sans groupe à la fin, sous un intertitre', async () => {
+    const rows = [
+      { name: 'HAMLET', hue: null, group: 'Le château', replies: [1, 0, 0], words: [1, 0, 0], total: 1 },
+      { name: 'YORICK', hue: null, group: null, replies: [0, 0, 1], words: [0, 0, 1], total: 1 },
+      { name: 'OPHÉLIE', hue: null, group: 'La maison Polonius', replies: [0, 1, 0], words: [0, 1, 0], total: 1 },
+      { name: 'GERTRUDE', hue: null, group: 'le château', replies: [0, 1, 0], words: [0, 1, 0], total: 1 },
+    ];
+    const { wrapper } = await mountTable(async () => ({ ...HAMLET, rows }));
+
+    expect(bodyRows(wrapper).map(r => r.find('th').text())).toEqual([
+      'Le château', 'HAMLET', 'GERTRUDE', 'La maison Polonius', 'OPHÉLIE', 'Sans groupe', 'YORICK',
+    ]);
+    expect(wrapper.findAll('tr.theatre-group-row th').map(t => t.attributes('colspan'))).toEqual(['5', '5', '5']);
+  });
+
+  it('sans aucun groupe, pas d’intertitre', async () => {
+    const { wrapper } = await mountTable(async () => HAMLET);
+    expect(wrapper.find('tr.theatre-group-row').exists()).toBe(false);
+  });
 });

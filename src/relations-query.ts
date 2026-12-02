@@ -1,5 +1,6 @@
-import { TFile, TFolder, type App } from 'obsidian';
-import { editorContent, playTitle, resolvePlayFrom, sideFolderPath, sortedMdFiles, type PlayInfo } from './assembler';
+import type { App, TFile } from 'obsidian';
+import { editorContent, playTitle, resolvePlayFrom, type PlayInfo } from './assembler';
+import { playSheets } from './play-sheets';
 import { loadPresence, type PlayScene, type PresenceResult } from './presence-query';
 import { LINK_KINDS, findRelationMarkers, initialRapports, linkTargets, type FixedLink, type RelationStep } from './relations';
 import { nameKey } from './cast';
@@ -9,6 +10,8 @@ export interface RelationsData {
   title:      string;
   /** Personnages de la pièce, distribution d'abord. */
   characters: string[];
+  /** Groupe de chaque personnage (propriété `groupe` de sa fiche), dans l'ordre de `characters`. */
+  groups:     (string | null)[];
   scenes:     { title: string; file: string; line: number | null }[];
   links:      FixedLink[];
   /** Rapports dans l'ordre de la pièce, ceux du lever du rideau d'abord. */
@@ -46,18 +49,14 @@ async function sceneSteps(app: App, play: PlayInfo, presence: PresenceResult): P
 }
 
 async function sheetRelations(app: App, play: PlayInfo): Promise<{ links: FixedLink[]; steps: RelationStep[] }> {
-  const folder = app.vault.getAbstractFileByPath(sideFolderPath(play, 'Personnages'));
   const links: FixedLink[] = [];
   const steps: RelationStep[] = [];
-  if (!(folder instanceof TFolder)) return { links, steps };
-  for (const sheet of sortedMdFiles(folder)) {
-    const fm        = app.metadataCache.getFileCache(sheet)?.frontmatter;
-    const character = typeof fm?.personnage === 'string' && fm.personnage.trim() ? fm.personnage.trim() : sheet.basename;
+  for (const { character, file, frontmatter } of playSheets(app, play)) {
     for (const kind of Object.keys(LINK_KINDS)) {
-      for (const to of linkTargets(fm?.[kind])) links.push({ from: character, to, kind });
+      for (const to of linkTargets(frontmatter[kind])) links.push({ from: character, to, kind });
     }
-    for (const r of initialRapports(await app.vault.cachedRead(sheet), character)) {
-      steps.push({ ...r, scene: -1, sceneTitle: CURTAIN, file: sheet.path, line: null, absent: [] });
+    for (const r of initialRapports(await app.vault.cachedRead(file), character)) {
+      steps.push({ ...r, scene: -1, sceneTitle: CURTAIN, file: file.path, line: null, absent: [] });
     }
   }
   return { links, steps };
@@ -70,6 +69,7 @@ export async function buildRelations(app: App, play: PlayInfo, presence: Presenc
   return {
     title,
     characters: presence.data.rows.map(r => r.name),
+    groups:     presence.data.rows.map(r => r.group),
     scenes:     presence.scenes.map((s, i) => ({ title: presence.data.scenes[i].title, file: s.file.path, line: s.line })),
     links:      sheets.links,
     steps:      [...sheets.steps, ...inScenes].sort((a, b) => a.scene - b.scene || (a.line ?? -1) - (b.line ?? -1)),

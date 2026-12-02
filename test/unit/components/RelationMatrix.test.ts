@@ -6,6 +6,7 @@ import type { MatrixData } from '../../../src/relations-query';
 const DATA: MatrixData = {
   title: 'Hamlet',
   characters: ['HAMLET', 'OPHÉLIE'],
+  groups: [null, null],
   scenes: [{ title: 'Acte I › Scène 1', file: 'S1.md', line: null }, { title: 'Acte I › Scène 2', file: 'S2.md', line: null }],
   links: [],
   steps: [
@@ -56,3 +57,30 @@ describe('RelationMatrix', () => {
     expect(wrapper.findAll('.theatre-refresh-btn').map(b => b.text())).toEqual(['↻ Actualiser']);
   });
 });
+
+describe('RelationMatrix : groupes', () => {
+  it('met côte à côte les personnages d’un même groupe, en lignes comme en colonnes, sous le nom du groupe', () => {
+    const data: MatrixData = {
+      ...DATA,
+      characters: ['HAMLET', 'OPHÉLIE', 'GERTRUDE'],
+      groups: ['Le château', null, 'Le château'],
+      replies: { ...DATA.replies, GERTRUDE: [0, 0] },
+    };
+    const wrapper = mount(RelationMatrix, { props: { data } });
+
+    expect(wrapper.findAll('.theatre-group-heads th').map(t => [t.text(), t.attributes('colspan') ?? null])).toEqual([
+      ['', null], ['Le château', '2'], ['Sans groupe', '1'],
+    ]);
+    expect(wrapper.findAll('.theatre-matrix-head').map(h => h.text())).toEqual(['HAMLET', 'GERTRUDE', 'OPHÉLIE']);
+    expect(wrapper.findAll('tbody .theatre-presence-name').map(h => h.text())).toEqual(['HAMLET', 'GERTRUDE', 'OPHÉLIE']);
+    expect(wrapper.findAll('tbody tr')[2].classes()).toContain('theatre-group-top');
+    expect(wrapper.findAll('tbody tr')[0].find('.theatre-matrix-rapport').text()).toBe('rejet');
+  });
+
+  it('sans aucun groupe, ni ligne de groupes ni séparation', () => {
+    const wrapper = mount(RelationMatrix, { props: { data: DATA } });
+    expect(wrapper.find('.theatre-group-heads').exists()).toBe(false);
+    expect(wrapper.find('.theatre-group-start').exists()).toBe(false);
+  });
+});
+

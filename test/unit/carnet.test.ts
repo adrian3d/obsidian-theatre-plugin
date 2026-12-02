@@ -127,7 +127,7 @@ describe('page « Relations »', () => {
 });
 
 describe('distribution dans Bases', () => {
-  it('écrit Carnet/Distribution.base : les fiches du dossier Personnages, en tableau et en cartes', async () => {
+  it('écrit Carnet/Distribution.base : les fiches du dossier Personnages, en tableau groupé par groupe et en cartes', async () => {
     const { distributionBase } = await import('../../src/carnet');
     expect(distributionBase('Hamlet/Personnages')).toBe([
       'filters:',
@@ -141,6 +141,9 @@ describe('distribution dans Bases', () => {
       'views:',
       '  - type: table',
       '    name: Distribution',
+      '    groupBy:',
+      '      property: groupe',
+      '      direction: ASC',
       '    order:',
       '      - file.name',
       '      - personnage',

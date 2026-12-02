@@ -145,13 +145,15 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
 | `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes` (retirées de l'export et des statistiques), `findNotes` |
 | `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
+| `src/groups.ts` | *Pur.* Groupes de personnages (propriété `groupe`) : `groupValue`, `groupBlocks` (ordre de la distribution, sans groupe à la fin) |
+| `src/play-sheets.ts` | `playSheets` : les fiches personnages d'une pièce et leurs propriétés, lues une fois pour la présence, les relations et le panneau |
 | `src/stages.ts` | *Pur.* Didascalies employées dans la pièce et courantes, classement pour l'autocomplétion |
 | `src/writing-log.ts` | *Pur.* Mots écrits par jour (`WritingTracker`), historique |
 | `src/diff.ts` | *Pur.* Différence ligne à ligne (Myers) et regroupement avec contexte |
 | `src/assembler.ts` | `resolvePlay` (situer un fichier dans sa pièce), scènes dans l'ordre, assemblage par scan physique, dossiers annexes, `editorContent` |
 | `src/characters.ts` | `CharacterIndex` : personnages de toute la pièce, cache par fichier (mtime), contenu de l'éditeur en direct |
 | `src/new-play.ts` / `src/new-scene.ts` | Création d'une pièce et d'une scène (Markdown du modèle, chemin libre, insertion après la scène active) |
-| `src/stats-query.ts` / `src/presence-query.ts` / `src/version-query.ts` | Données des vues statistiques, présence et comparaison, calculées depuis le coffre |
+| `src/stats-query.ts` / `src/presence-query.ts` / `src/version-query.ts` | Données des vues statistiques, présence (avec le `group` de chaque personnage) et comparaison, calculées depuis le coffre |
 | `src/notes-query.ts` / `src/notes-view.ts` | Notes de toute la pièce rangées par scène ; onglet « Notes de la pièce » (`NotesPanel.vue`) |
 | `src/carnet.ts` | Carnet : genres de fiches (`CARNET_SHEETS`), modèles, création, page d'accueil `Carnet.md` (listes de liens par `rebuildIndex`) |
 | `src/play-ops.ts` | Opérations sur le vault : `syncPlayIndex`, renumérotation des fichiers, `makeRoomAfter`, renommage |
