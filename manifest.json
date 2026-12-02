@@ -1,7 +1,7 @@
 {
   "id": "theatre-writer",
   "name": "Théâtre Writer",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "minAppVersion": "1.4.4",
   "description": "Écriture de pièces de théâtre : mise en forme, autocomplétion, personnages et relations, carnet, versions, statistiques, export ODT et PDF.",
   "author": "Adrian Vaucoret",
