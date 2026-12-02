@@ -20,7 +20,7 @@ export async function loadVersionDiff(app: App, filePath: string, versionPath: s
   const fm = app.metadataCache.getFileCache(version)?.frontmatter;
 
   const before = (await versionText(app, version)).split('\n');
-  const after  = (await currentPlayText(app, file)).text.split('\n');
+  const after  = (await currentPlayText(app, file)).split('\n');
   const lines  = diffLines(before, after);
   return {
     label:   typeof fm?.version === 'string' ? fm.version : version.basename,

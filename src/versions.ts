@@ -1,5 +1,5 @@
 import { App, FuzzySuggestModal, TFile, TFolder, normalizePath } from 'obsidian';
-import { assemblePlay, editorContent, ensureFolder, playTitle, resolvePlay, safeFilename, sideFolderPath } from './assembler';
+import { assemblePlay, editorContent, ensureFolder, resolvePlay, safeFilename, sideFolderPath } from './assembler';
 import { saveOpenViews } from './play-ops';
 import { splitFrontmatter } from './parser';
 
@@ -10,14 +10,14 @@ export interface PlayVersion {
 }
 
 /** Texte de toute la pièce tel qu'il est maintenant (assemblé si elle est découpée), sans frontmatter. */
-export async function currentPlayText(app: App, file: TFile): Promise<{ title: string; text: string }> {
+export async function currentPlayText(app: App, file: TFile): Promise<string> {
   const play = resolvePlay(app, file);
   if (play.root) {
     await saveOpenViews(app, play.files);
-    return { title: await playTitle(app, play.root), text: await assemblePlay(app, play.root) };
+    return assemblePlay(app, play.root);
   }
   const raw = editorContent(app, file) ?? await app.vault.read(file);
-  return { title: file.basename, text: splitFrontmatter(raw).body.trim() };
+  return splitFrontmatter(raw).body.trim();
 }
 
 const stamp = (d: Date) => {
@@ -33,7 +33,7 @@ export async function saveVersion(app: App, file: TFile, label: string): Promise
   let path   = `${base}.md`;
   for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = `${base} (${i}).md`;
 
-  const { text } = await currentPlayText(app, file);
+  const text = await currentPlayText(app, file);
   return app.vault.create(path, `---\nversion: ${JSON.stringify(label)}\ndate: ${now.toISOString()}\n---\n\n${text}\n`);
 }
 

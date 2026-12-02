@@ -54,24 +54,20 @@ describe('saveVersion', () => {
 });
 
 describe('currentPlayText', () => {
-  it('donne le titre de l’index et la pièce assemblée, après avoir enregistré les éditeurs des scènes', async () => {
+  it('donne la pièce assemblée, après avoir enregistré les éditeurs des scènes', async () => {
     const app = splitPlay();
     const view = openMarkdownView(app, app.file('Hamlet/Acte I/Scène 1.md'), '');
 
-    expect(await currentPlayText(app as never, app.file('Hamlet/index.md') as never)).toEqual({
-      title: 'Hamlet',
-      text: '# Hamlet\n\n## Acte I\n\n### Scène 1\n\n**HAMLET :** Être.',
-    });
+    expect(await currentPlayText(app as never, app.file('Hamlet/index.md') as never))
+      .toBe('# Hamlet\n\n## Acte I\n\n### Scène 1\n\n**HAMLET :** Être.');
     expect(view.saves).toBe(1);
   });
 
   it('donne pour un fichier unique son nom de fichier, et non son titre #, et le texte du disque', async () => {
     const app = FakeApp.with({ 'Hamlet (brouillon).md': '# Hamlet\n\n**HAMLET :** Être.\n' });
 
-    expect(await currentPlayText(app as never, app.file('Hamlet (brouillon).md') as never)).toEqual({
-      title: 'Hamlet (brouillon)',
-      text: '# Hamlet\n\n**HAMLET :** Être.',
-    });
+    expect(await currentPlayText(app as never, app.file('Hamlet (brouillon).md') as never))
+      .toBe('# Hamlet\n\n**HAMLET :** Être.');
   });
 });
 
