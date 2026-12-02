@@ -4,7 +4,7 @@ export HOST_GID := $(shell id -g)
 RUN = docker compose run --rm node
 V  ?= patch
 
-.PHONY: install dev build typecheck npm release
+.PHONY: install dev build typecheck test test-watch coverage npm release
 
 install:
 	$(RUN) npm install
@@ -16,7 +16,16 @@ build:
 	$(RUN) npm run build
 
 typecheck:
-	$(RUN) npx tsc --noEmit
+	$(RUN) npm run typecheck
+
+test:
+	$(RUN) npm test
+
+test-watch:
+	$(RUN) npm run test:watch
+
+coverage:
+	$(RUN) npm run coverage
 
 npm:
 	$(RUN) npm $(c)
