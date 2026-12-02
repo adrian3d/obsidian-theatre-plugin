@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue';
-import type { CarnetSheet } from '../carnet';
 import { useAutofocus } from '../composables/useAutofocus';
 
 export interface NewCarnetSheetSpec {
@@ -8,7 +7,7 @@ export interface NewCarnetSheetSpec {
   name:  string;
 }
 
-const { initialSheet } = defineProps<{ sheets: CarnetSheet[]; initialSheet: string }>();
+const { initialSheet } = defineProps<{ sheets: { id: string; label: string }[]; initialSheet: string }>();
 const emit = defineEmits<{ confirm: [spec: NewCarnetSheetSpec]; cancel: [] }>();
 
 const sheet = shallowRef(initialSheet);
@@ -22,8 +21,8 @@ function confirm(): void {
 </script>
 
 <template>
-  <h3>Nouvelle fiche du carnet</h3>
-  <p class="theatre-save-hint">Rangée dans le carnet de la pièce : rien n’en est exporté.</p>
+  <h3>Nouvelle fiche</h3>
+  <p class="theatre-save-hint">Rangée avec la pièce (Personnages ou Carnet) : rien n’en est exporté.</p>
 
   <p class="theatre-modal-label">Genre</p>
   <div class="theatre-character-grid">
@@ -40,7 +39,7 @@ function confirm(): void {
   <input
     ref="nameInput"
     type="text"
-    placeholder="Ex : Le quai de la gare"
+    placeholder="Nom de la fiche"
     class="theatre-character-input theatre-input-plain theatre-input-full"
     v-model="name"
     @keydown.enter="confirm"

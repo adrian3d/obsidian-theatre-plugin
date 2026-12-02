@@ -6,7 +6,7 @@ import { activeMarkdownFile, type Feature } from './feature';
 export const carnetFeature: Feature = ({ plugin, app }) => {
   plugin.addCommand({
     id: 'new-carnet-sheet',
-    name: 'Nouvelle fiche du carnet…',
+    name: 'Nouvelle fiche (personnage, lieu, accessoire…)…',
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;

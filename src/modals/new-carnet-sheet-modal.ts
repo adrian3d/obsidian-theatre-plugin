@@ -1,5 +1,6 @@
 import type { App, TFile } from 'obsidian';
-import { CARNET_SHEETS, createCarnetSheet } from '../carnet';
+import { CARNET_SHEETS, CHARACTER_SHEET, SHEET_CHOICES, createCarnetSheet } from '../carnet';
+import { openCharacterSheet } from '../character-sheets';
 import { VueModal } from '../ui/vue-modal';
 import NewCarnetSheet, { type NewCarnetSheetSpec } from '../components/NewCarnetSheet.vue';
 
@@ -12,14 +13,15 @@ export class NewCarnetSheetModal extends VueModal {
 
   protected props() {
     return {
-      sheets:       CARNET_SHEETS,
-      initialSheet: CARNET_SHEETS[0].id,
+      sheets:       SHEET_CHOICES,
+      initialSheet: SHEET_CHOICES[0].id,
       onConfirm:    (spec: NewCarnetSheetSpec) => this.closeAfter(() => this.create(spec)),
       onCancel:     () => this.close(),
     };
   }
 
   private async create({ sheet, name }: NewCarnetSheetSpec): Promise<void> {
+    if (sheet === CHARACTER_SHEET) return openCharacterSheet(this.app, this.from, name.toLocaleUpperCase('fr-FR'));
     const kind = CARNET_SHEETS.find(s => s.id === sheet) ?? CARNET_SHEETS[0];
     const file = await createCarnetSheet(this.app, this.from, kind, name);
     await this.app.workspace.getLeaf().openFile(file);

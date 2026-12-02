@@ -20,6 +20,15 @@ export const CARNET_SHEETS: CarnetSheet[] = [
   { id: 'mise-en-scene', label: 'Mise en scène', folder: 'Mise en scène', sections: ['Intention', 'Décor', 'Costumes', 'Lumière et son'] },
 ];
 
+/** Les fiches personnages vivent dans le dossier Personnages, mais se créent depuis la même fenêtre. */
+export const CHARACTER_SHEET = 'personnage';
+
+/** Genres proposés par « Nouvelle fiche du carnet… » : les personnages d'abord, puis le carnet. */
+export const SHEET_CHOICES: { id: string; label: string }[] = [
+  { id: CHARACTER_SHEET, label: 'Personnage' },
+  ...CARNET_SHEETS.map(({ id, label }) => ({ id, label })),
+];
+
 const HOME_NAME = 'Carnet';
 
 export function sheetMarkdown(sheet: CarnetSheet, name: string): string {

@@ -35,6 +35,15 @@ describe('openCharacterSheet', () => {
     );
   });
 
+  it('depuis le carnet de la pièce, range la fiche avec la pièce', async () => {
+    const app = play();
+    app.vault.put('Hamlet/Carnet/Carnet.md', '# Carnet — Hamlet\n');
+
+    await openCharacterSheet(app as never, app.file('Hamlet/Carnet/Carnet.md') as never, 'OPHÉLIE');
+
+    expect(app.vault.text('Hamlet/Personnages/OPHÉLIE.md')).toMatch(/^# OPHÉLIE\n/);
+  });
+
   it('ne recrée pas une fiche existante', async () => {
     const app = play();
     app.vault.put('Hamlet/Personnages/HAMLET.md', 'mes notes');

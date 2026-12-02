@@ -1,5 +1,5 @@
 import { App, FuzzySuggestModal, MarkdownView, TFile, normalizePath } from 'obsidian';
-import { ensureFolder, resolvePlay, safeFilename, sideFolderPath } from './assembler';
+import { ensureFolder, resolvePlayFrom, safeFilename, sideFolderPath } from './assembler';
 import { nameKey, parseCast } from './cast';
 
 function sheetTemplate(name: string, description: string): string {
@@ -20,7 +20,7 @@ function sheetTemplate(name: string, description: string): string {
 
 /** Ouvre la fiche du personnage, rangée avec la pièce ; la crée au premier accès. */
 export async function openCharacterSheet(app: App, file: TFile, name: string): Promise<void> {
-  const play   = resolvePlay(app, file);
+  const play   = resolvePlayFrom(app, file);
   const folder = sideFolderPath(play, 'Personnages');
   const path   = normalizePath(`${folder}/${safeFilename(name)}.md`);
 
