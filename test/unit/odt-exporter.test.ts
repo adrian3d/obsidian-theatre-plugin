@@ -8,7 +8,6 @@ import type { ExportOptions } from '../../src/script';
 import type { LayoutOptions } from '../../src/layout';
 import { readLocalEntries, unzipText } from './helpers/unzip';
 import { SAMPLE_PLAY, exportOptions, presetOptions, sampleContext } from './helpers/sample-play';
-import { FakeApp } from '../obsidian/fake-app';
 
 vi.mock('../../src/export-notice');
 
@@ -23,7 +22,7 @@ afterAll(() => { fs.rmSync(dir, { recursive: true, force: true }); });
 async function exportOdt(options?: ExportOptions, raw = SAMPLE_PLAY, title?: string): Promise<{ file: string; xml: Record<string, string>; zip: Buffer }> {
   const file = path.join(dir, `piece-${++count}.odt`);
   const ctx = { ...sampleContext(raw), ...(title === undefined ? {} : { title }) };
-  await writeOdt(app(), ctx, file, 'William Shakespeare', options);
+  await writeOdt(ctx, file, 'William Shakespeare', options);
   const zip = fs.readFileSync(file);
   return { file, xml: unzipText(zip), zip };
 }
@@ -44,8 +43,6 @@ const pageLayout = (styles: string, name: string) =>
 const style = (styles: string, name: string) =>
   styles.match(new RegExp(`<style:style style:name="${name}" .*?</style:style>`, 's'))?.[0] ?? '';
 
-const app = () => FakeApp.with({}) as never;
-
 describe('writeOdt : fichier', () => {
   it('écrit le fichier au chemin donné et l’annonce par une notification', async () => {
     const { file } = await exportOdt();
@@ -55,8 +52,8 @@ describe('writeOdt : fichier', () => {
   });
 
   it('ajoute l’extension .odt, ou la remet en minuscules', async () => {
-    await writeOdt(app(), sampleContext(), path.join(dir, 'sans-extension'), '');
-    await writeOdt(app(), sampleContext(), path.join(dir, 'MAJUSCULES.ODT'), '');
+    await writeOdt(sampleContext(), path.join(dir, 'sans-extension'), '');
+    await writeOdt(sampleContext(), path.join(dir, 'MAJUSCULES.ODT'), '');
 
     expect(fs.existsSync(path.join(dir, 'sans-extension.odt'))).toBe(true);
     expect(fs.existsSync(path.join(dir, 'MAJUSCULES.odt'))).toBe(true);
@@ -66,7 +63,7 @@ describe('writeOdt : fichier', () => {
   it('crée les dossiers manquants', async () => {
     const file = path.join(dir, 'Exports', 'Hamlet', 'Hamlet.odt');
 
-    await writeOdt(app(), sampleContext(), file, '');
+    await writeOdt(sampleContext(), file, '');
 
     expect(fs.existsSync(file)).toBe(true);
   });

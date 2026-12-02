@@ -10,16 +10,16 @@ import { activeMarkdownFile, type Feature } from './feature';
 
 const FORMATS: ExportFormat[] = ['odt', 'pdf'];
 
-function writers(app: App, host: Pick<TheatreHost, 'settings'>): Record<ExportFormat, PlayWriter> {
+function writers(host: Pick<TheatreHost, 'settings'>): Record<ExportFormat, PlayWriter> {
   return {
-    odt: (ctx, path, options) => writeOdt(app, ctx, path, host.settings.authorName, options),
+    odt: (ctx, path, options) => writeOdt(ctx, path, host.settings.authorName, options),
     pdf: writePdf,
   };
 }
 
 /** Exports ODT et PDF, par la même fenêtre de mise en page. */
 export const exportFeature: Feature = ({ plugin, app, host }) => {
-  const write = writers(app, host);
+  const write = writers(host);
 
   for (const format of FORMATS) {
     plugin.addCommand({
