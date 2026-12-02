@@ -5,6 +5,7 @@ import { FakeApp } from '../obsidian/fake-app';
 import { editorInfoField } from '../obsidian/index';
 import { theatreDecorations } from '../../src/editor/decorations';
 import { CharacterIndex } from '../../src/characters';
+import { CharacterHues } from '../../src/character-hues';
 import { hueFor } from '../../src/cast';
 import { DEFAULT_SETTINGS, type TheatreSettings } from '../../src/types';
 
@@ -16,7 +17,7 @@ afterEach(() => { views.splice(0).forEach(v => v.destroy()); });
 const mount = (doc: string, settings: Partial<TheatreSettings> = {}, path?: string) => {
   const app = FakeApp.with(path ? { [path]: doc } : {});
   const s = { ...DEFAULT_SETTINGS, ...settings };
-  const plugin = { app, settings: s, characters: new CharacterIndex(app as never, () => s) };
+  const plugin = { app, settings: s, characters: new CharacterIndex(app as never, () => s), hues: new CharacterHues(app as never) };
   const extension = theatreDecorations(plugin as never);
   const view = new EditorView({
     state: EditorState.create({

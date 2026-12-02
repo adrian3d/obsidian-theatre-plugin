@@ -1,5 +1,7 @@
 import { TFile, normalizePath, type App } from 'obsidian';
 import { ensureFolder, resolvePlayFrom, safeFilename, sideFolderPath } from './assembler';
+import { playGroupHues } from './character-hues';
+import { groupKey } from './groups';
 import { relationCanvas, type CanvasData } from './relation-canvas';
 import { loadRelationMatrix } from './relations-query';
 import { openAt } from './ui/open-at';
@@ -39,7 +41,13 @@ export async function updateRelationCanvas(app: App, from: TFile, upTo?: number)
     const sheet = normalizePath(`${sheetsFolder}/${safeFilename(name)}.md`);
     return app.vault.getAbstractFileByPath(sheet) instanceof TFile ? [[name, sheet]] : [];
   }));
-  const canvas = relationCanvas({ characters: data.characters, steps: data.steps, links: data.links, sheets }, moment, previous);
+  const hues      = playGroupHues(app, play).groups;
+  const groupHues = Object.fromEntries(data.characters.flatMap((name, i) => {
+    const group = data.groups[i];
+    const hue   = group === null ? undefined : hues.get(groupKey(group));
+    return hue === undefined ? [] : [[name, hue]];
+  }));
+  const canvas = relationCanvas({ characters: data.characters, steps: data.steps, links: data.links, sheets, groupHues }, moment, previous);
   const json   = JSON.stringify(canvas, null, '\t');
 
   if (!(existing instanceof TFile)) return app.vault.create(path, json);

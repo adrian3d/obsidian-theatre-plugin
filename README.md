@@ -52,7 +52,7 @@ La distribution accepte une liste (`- NOM, description`) ou une table (`NOM: des
 
 ### ✏️ Écriture
 
-Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnages sont mis en forme, chacun avec sa couleur, les vers sont en retrait et les didascalies grisées.
+Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnages sont mis en forme, chacun avec sa couleur (voisine de celles de son groupe, s'il en a un), les vers sont en retrait et les didascalies grisées.
 
 | Raccourci | Action |
 |-----------|--------|
@@ -146,7 +146,7 @@ Ce que le plugin en tire :
 - **Dans la fiche**, le bloc « Dans la pièce » montre les liens et la frise des rapports partenaire par partenaire (→ le sien, ← celui de l'autre, ↔ mutuel) ; ce qui est à vérifier pour ce personnage y est listé.
 - **« Relations de la pièce »** : une page du carnet avec les liens et la chronologie de chaque paire. Une fois créée, elle se met à jour toute seule quand une fiche ou une scène change ; la carte Canvas et la page d'accueil du carnet aussi.
 - **« Matrice des relations »** : les personnages en lignes et en colonnes ; un curseur choisit le moment (du lever du rideau à la dernière scène) et chaque case donne le rapport en vigueur, les scènes partagées et les répliques échangées jusque-là. Les personnages d'un même groupe sont côte à côte.
-- **« Carte des relations (Canvas) »** : `Carnet/Relations.canvas`, fiches en cartes, rapports en flèches étiquetées de leur évolution (« amour → rejet »), liens par le bas des cartes. Les cartes déplacées à la main gardent leur place. Depuis la matrice, « Carte à ce moment » dessine la carte du moment choisi.
+- **« Carte des relations (Canvas) »** : `Carnet/Relations.canvas`, fiches en cartes, rapports en flèches étiquetées de leur évolution (« amour → rejet »), liens par le bas des cartes, chaque carte à la couleur de son groupe. Les cartes déplacées à la main gardent leur place. Depuis la matrice, « Carte à ce moment » dessine la carte du moment choisi.
 - **« Tableau des fiches (Bases) »** : `Carnet/Fiches personnages.base`, toutes les fiches en tableau groupé par `groupe`, modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter ; une base déjà créée sous son ancien nom, `Distribution.base`, reste celle qu'on ouvre.
 
 - **« Cohérence de la pièce »** : un onglet qui rassemble, sans rien imposer, ce qui cloche. *Parenté* : son propre parent ou ancêtre, enfant et frère ou sœur de son parent, parent plus jeune que son enfant (propriété `âge`) sont incohérents ; parent à peine plus âgé, conjoints de la même famille, plus de deux parents sont à vérifier. *Liens et rapports* : lien écrit dans une seule fiche (bouton pour compléter l'autre), rapport entre personnages qui ne se croisent jamais, repère qui cite un muet de la scène, bascule sans rencontre, deux rapports dans la même scène. *Présence* : partenaires fréquents sans lien noté, personnage qui disparaît dans le dernier tiers, rôle muet jamais nommé. « Ajouter un lien… » vérifie la parenté avant d'écrire et demande confirmation.
@@ -395,7 +395,7 @@ Les releases sont produites par GitHub Actions (`.github/workflows/release.yml`)
 | Paramètre | Description |
 |-----------|-------------|
 | Mise en forme dans l'éditeur | Noms, vers et didascalies mis en forme pendant la frappe |
-| Une couleur par personnage | Même couleur pour un personnage, dans l'éditeur comme en lecture |
+| Une couleur par personnage | Même couleur pour un personnage, dans l'éditeur comme en lecture ; couleurs voisines dans un même groupe |
 | Vérifications | Noms suspects, absents de la distribution, répliques mal formées |
 | Guillemets français à la frappe | `"` devient « ou » dans une pièce |
 | Détection automatique des personnages | Propose les personnages de toutes les scènes de la pièce |

@@ -12,7 +12,7 @@ describe('formatReadingView', () => {
   it('marque le nom d’une réplique et son paragraphe', () => {
     const el = rendered('<p><strong>HAMLET :</strong> Être ou ne pas être.</p>');
 
-    formatReadingView(el, { colors: false, openSheet: null });
+    formatReadingView(el, { hue: null, openSheet: null });
 
     const strong = el.querySelector('strong')!;
     expect(strong.className).toBe('theatre-character-name');
@@ -22,14 +22,14 @@ describe('formatReadingView', () => {
   it('plusieurs répliques sans ligne vide : chaque nom en début de ligne est une étiquette', () => {
     const el = rendered('<p><strong>HAMLET :</strong> Oui.<br><strong>OPHÉLIE :</strong> Non.<br>Puis <strong>rien</strong>.</p>');
 
-    formatReadingView(el, { colors: false, openSheet: null });
+    formatReadingView(el, { hue: null, openSheet: null });
 
     expect([...el.querySelectorAll('strong')].map(s => s.className)).toEqual(['theatre-character-name', 'theatre-character-name', '']);
   });
 
   it('du gras au milieu d’une ligne n’est pas un nom', () => {
     const el = rendered('<p>Il dit <strong>HAMLET :</strong> fort.</p>');
-    formatReadingView(el, { colors: false, openSheet: null });
+    formatReadingView(el, { hue: null, openSheet: null });
     expect(el.querySelector('strong')!.className).toBe('');
     expect(el.querySelector('p')!.className).toBe('');
   });
@@ -37,7 +37,7 @@ describe('formatReadingView', () => {
   it('couleur par personnage : classe et teinte', () => {
     const el = rendered('<p><strong>HAMLET :</strong> Oui.</p>');
 
-    formatReadingView(el, { colors: true, openSheet: null });
+    formatReadingView(el, { hue: hueFor, openSheet: null });
 
     const strong = el.querySelector('strong')!;
     expect(strong.classList.contains('theatre-colored')).toBe(true);
@@ -48,7 +48,7 @@ describe('formatReadingView', () => {
     const el = rendered('<p><strong>OPHÉLIE :</strong> Non.</p>');
     const openSheet = vi.fn();
 
-    formatReadingView(el, { colors: false, openSheet });
+    formatReadingView(el, { hue: null, openSheet });
     const strong = el.querySelector('strong')!;
     strong.dispatchEvent(new MouseEvent('click'));
     strong.dispatchEvent(new MouseEvent('click', { ctrlKey: true }));
@@ -60,7 +60,7 @@ describe('formatReadingView', () => {
 
   it('paragraphe réduit à une emphase : didascalie', () => {
     const el = rendered('<p><em>Il sort.</em></p><p><em>Il</em> sort.</p>');
-    formatReadingView(el, { colors: false, openSheet: null });
+    formatReadingView(el, { hue: null, openSheet: null });
     expect([...el.querySelectorAll('p')].map(p => p.className)).toEqual(['theatre-stage-direction', '']);
   });
 });

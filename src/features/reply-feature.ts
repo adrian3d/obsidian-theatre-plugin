@@ -20,10 +20,16 @@ export const replyFeature: Feature = ctx => {
   plugin.registerMarkdownPostProcessor((el, info) => {
     const source = app.vault.getAbstractFileByPath(info.sourcePath);
     formatReadingView(el, {
-      colors:    host.settings.characterColors,
+      hue:       host.settings.characterColors ? name => host.hues.hueOf(source instanceof TFile ? source : null, name) : null,
       openSheet: source instanceof TFile ? name => void openCharacterSheet(app, source, name) : null,
     });
   });
+  // Le mode lecture garde son rendu : une fiche qui change de groupe le fait redessiner.
+  plugin.register(host.hues.changed.on(() => {
+    for (const leaf of app.workspace.getLeavesOfType('markdown')) {
+      if (leaf.view instanceof MarkdownView && leaf.view.getMode() === 'preview') leaf.view.previewMode.rerender(true);
+    }
+  }));
   plugin.registerEditorSuggest(new CharacterSuggest(app, host));
   plugin.registerEditorSuggest(new StageSuggest(app, host));
 
@@ -86,7 +92,6 @@ async function openInsertCharacter({ app, host }: FeatureContext, editor: Editor
   new InsertCharacterModal(app, editor, choices).open();
 }
 
-/** Personnages de la pièce, du plus bavard au plus discret, puis ceux de la distribution qui ne parlent pas. */
 /** Personnages de la pièce, du plus bavard au plus discret, rôles muets de la distribution à la fin. */
 async function charactersByReplies({ host }: FeatureContext, file: TFile, content: string) {
   const cast       = await host.characters.playCast(file, content);

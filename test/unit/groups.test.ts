@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { groupBlocks, groupValue, hasGroups } from '../../src/groups';
+import { groupBlocks, groupHues, groupValue, hasGroups } from '../../src/groups';
+import { hueFor } from '../../src/cast';
 
 describe('groupValue', () => {
   it('lit la propriété groupe : texte, nombre, premier élément d’une liste ; rien si vide', () => {
@@ -31,5 +32,34 @@ describe('groupBlocks', () => {
     expect(blocks).toEqual([{ group: null, items: [item('A', null), item('B', null)] }]);
     expect(hasGroups(blocks)).toBe(false);
     expect(groupBlocks([], () => null)).toEqual([{ group: null, items: [] }]);
+  });
+});
+
+describe('groupHues', () => {
+  const distance = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+
+  it('donne à chaque groupe sa part du cercle, à ses membres des teintes voisines et distinctes ; rien pour les sans-groupe', () => {
+    const hues = groupHues(groupBlocks(['ROMÉO', 'JULIETTE', 'BENVOLIO', 'TYBALT', 'FRÈRE LAURENT'],
+      n => ({ ROMÉO: 'Montaigu', BENVOLIO: 'Montaigu', JULIETTE: 'Capulet', TYBALT: 'Capulet' } as Record<string, string>)[n] ?? null));
+
+    const montaigu = hues.groups.get('montaigu')!;
+    const capulet  = hues.groups.get('capulet')!;
+    expect(montaigu).toBe(hueFor('Montaigu'));
+    expect(distance(montaigu, capulet)).toBe(180);
+    expect([hues.members.get('ROMÉO'), hues.members.get('BENVOLIO')]).toEqual([(montaigu + 353) % 360, (montaigu + 7) % 360]);
+    expect(distance(hues.members.get('JULIETTE')!, capulet)).toBe(7);
+    expect(hues.members.has('FRÈRE LAURENT')).toBe(false);
+  });
+
+  it('resserre les membres d’un grand groupe pour qu’il ne déborde pas sur le voisin', () => {
+    const names = Array.from({ length: 11 }, (_, i) => `P${i}`);
+    const hues  = groupHues(groupBlocks([...names, 'X'], n => (n === 'X' ? 'B' : 'A')));
+    const spread = names.map(n => distance(hues.members.get(n)!, hues.groups.get('a')!));
+    expect(Math.max(...spread)).toBeLessThanOrEqual(54);
+    expect(new Set(names.map(n => hues.members.get(n))).size).toBe(11);
+  });
+
+  it('sans groupe : aucune teinte', () => {
+    expect(groupHues(groupBlocks(['A', 'B'], () => null))).toEqual({ members: new Map(), groups: new Map() });
   });
 });

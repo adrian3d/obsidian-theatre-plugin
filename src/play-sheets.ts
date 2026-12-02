@@ -1,5 +1,7 @@
 import { TFolder, type App, type TFile } from 'obsidian';
 import { sideFolderPath, sortedMdFiles, type PlayInfo } from './assembler';
+import { nameKey } from './cast';
+import { groupValue } from './groups';
 
 export interface PlaySheet {
   /** La propriété `personnage`, sinon le nom du fichier. */
@@ -18,4 +20,9 @@ export function playSheets(app: App, play: PlayInfo): PlaySheet[] {
     const character   = typeof declared === 'string' && declared.trim() ? declared.trim() : file.basename;
     return { character, file, frontmatter };
   });
+}
+
+/** Le groupe de chaque fiche, par `nameKey` du personnage. */
+export function sheetGroups(sheets: PlaySheet[]): Map<string, string | null> {
+  return new Map(sheets.map(s => [nameKey(s.character), groupValue(s.frontmatter.groupe)]));
 }

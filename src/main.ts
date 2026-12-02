@@ -1,6 +1,7 @@
 import { Plugin, debounce } from 'obsidian';
 import type { Extension } from '@codemirror/state';
 
+import { CharacterHues } from './character-hues';
 import { CharacterIndex } from './characters';
 import { buildEditorExtensions } from './editor';
 import { carnetFeature } from './features/carnet-feature';
@@ -44,6 +45,7 @@ const WRITING_SAVE_DELAY = 5000;
 export default class TheatreWriterPlugin extends Plugin implements TheatreHost {
   settings: TheatreSettings = { ...DEFAULT_SETTINGS };
   characters!: CharacterIndex;
+  hues!: CharacterHues;
   writing!: WritingTracker;
   statusBar: TheatreStatusBar | null = null;
   readonly editorActivity = new Signal();
@@ -52,6 +54,7 @@ export default class TheatreWriterPlugin extends Plugin implements TheatreHost {
   async onload(): Promise<void> {
     await this.loadSettings();
     this.characters = new CharacterIndex(this.app, () => this.settings);
+    this.hues = new CharacterHues(this.app);
     this.settings.writingLog = pruneLog(this.settings.writingLog);
     this.writing = new WritingTracker(() => this.settings.writingLog, debounce(() => void this.saveSettings(), WRITING_SAVE_DELAY, true));
 
@@ -64,6 +67,14 @@ export default class TheatreWriterPlugin extends Plugin implements TheatreHost {
 
     this.registerEvent(this.app.vault.on('delete', f => this.characters.forget(f.path)));
     this.registerEvent(this.app.vault.on('rename', (_f, oldPath) => this.characters.forget(oldPath)));
+    this.registerEvent(this.app.metadataCache.on('changed', file => this.hues.fileChanged(file)));
+    // Obsidian annonce chaque fichier du coffre à l'ouverture : on n'écoute qu'une fois le coffre chargé.
+    this.app.workspace.onLayoutReady(() => {
+      const reset = debounce(() => this.hues.reset(), 500, true);
+      this.registerEvent(this.app.vault.on('create', reset));
+      this.registerEvent(this.app.vault.on('delete', reset));
+      this.registerEvent(this.app.vault.on('rename', reset));
+    });
     this.addSettingTab(new TheatreSettingTab(this.app, this, this));
   }
 

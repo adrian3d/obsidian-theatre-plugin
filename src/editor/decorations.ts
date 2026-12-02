@@ -3,11 +3,11 @@ import { StateEffect, type Extension, type Line, type Range } from '@codemirror/
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import type { TheatreHost } from '../host';
 import { LABEL_RE } from '../parser';
-import { findSuspiciousNames, hueFor, type NameIssue } from '../cast';
+import { findSuspiciousNames, type NameIssue } from '../cast';
 import { malformedReplique, nameIssueMessage } from '../lint';
 import { isTheatreDoc, lineKinds, type EditorLineKind } from './context';
 
-type DecorationsHost = Pick<TheatreHost, 'app' | 'settings' | 'characters'>;
+type DecorationsHost = Pick<TheatreHost, 'app' | 'settings' | 'characters' | 'hues'>;
 
 export const refreshDecorations = StateEffect.define<null>();
 
@@ -25,11 +25,13 @@ export function theatreDecorations(host: DecorationsHost): Extension {
     private issuesKey = '[]';
     private destroyed = false;
     private loadIssues = debounce(() => void this.refreshIssues(), 500, true);
+    private offHues: () => void;
 
     constructor(private view: EditorView) {
       this.theatre     = isTheatreDoc(host.app, view.state);
       this.decorations = this.build();
       this.loadIssues();
+      this.offHues     = host.hues.changed.on(() => this.view.dispatch({ effects: refreshDecorations.of(null) }));
     }
 
     update(u: ViewUpdate): void {
@@ -44,6 +46,7 @@ export function theatreDecorations(host: DecorationsHost): Extension {
     destroy(): void {
       this.destroyed = true;
       this.loadIssues.cancel();
+      this.offHues();
     }
 
     private async refreshIssues(): Promise<void> {
@@ -94,7 +97,7 @@ export function theatreDecorations(host: DecorationsHost): Extension {
         if (formatting) classes.push('theatre-name');
         if (formatting && colors) {
           classes.push('theatre-colored');
-          attributes.style = `--theatre-hue: ${hueFor(name)}`;
+          attributes.style = `--theatre-hue: ${host.hues.hueOf(this.view.state.field(editorInfoField, false)?.file ?? null, name)}`;
         }
         if (issue) {
           classes.push('theatre-lint', `theatre-lint-${issue.kind}`);

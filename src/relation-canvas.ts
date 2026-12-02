@@ -10,6 +10,7 @@ export interface CanvasNode {
   y:      number;
   width:  number;
   height: number;
+  color?: string;
 }
 
 export interface CanvasEdge {
@@ -35,6 +36,8 @@ export interface CanvasInput {
   links:      FixedLink[];
   /** Fiche de chaque personnage qui en a une. */
   sheets:     Record<string, string>;
+  /** Teinte du groupe de chaque personnage qui en a un. */
+  groupHues?: Record<string, number>;
 }
 
 const WIDTH = 220;
@@ -45,17 +48,36 @@ const LINK_COLOR = '5';
 
 const nodeId = (name: string) => `personnage-${name}`;
 
-/** Les nouveaux venus sont posés en cercle ; ceux que l'auteur a déplacés gardent leur place. */
-function placeNodes(names: string[], sheets: Record<string, string>, previous: CanvasData | null): CanvasNode[] {
-  const kept = new Map((previous?.nodes ?? []).map(n => [n.id, n]));
+/** Canvas accepte une couleur `#rrggbb` : celle des noms dans l'éditeur, assez soutenue pour le thème clair comme le sombre. */
+export function canvasColor(hue: number): string {
+  const s = 0.55, l = 0.5;
+  const f = (n: number) => {
+    const k = (n + hue / 30) % 12;
+    const c = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(c * 255).toString(16).padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+/**
+ * Les nouveaux venus sont posés en cercle ; ceux que l'auteur a déplacés gardent leur place. Une carte prend la couleur de
+ * son groupe ; sans groupe, elle garde celle que l'auteur lui a donnée, sauf si c'est celle d'un groupe qu'elle a quitté.
+ */
+function placeNodes(names: string[], input: CanvasInput, previous: CanvasData | null): CanvasNode[] {
+  const { sheets, groupHues = {} } = input;
+  const kept   = new Map((previous?.nodes ?? []).map(n => [n.id, n]));
+  const groupColors = new Set(Object.values(groupHues).map(canvasColor));
   return names.map((name, i) => {
     const angle = (2 * Math.PI * i) / Math.max(1, names.length);
     const old   = kept.get(nodeId(name));
     const place = old
       ? { x: old.x, y: old.y, width: old.width, height: old.height }
       : { x: Math.round(RADIUS * Math.cos(angle)), y: Math.round(RADIUS * Math.sin(angle)), width: WIDTH, height: HEIGHT };
+    const hue   = groupHues[name];
+    const color = hue !== undefined ? canvasColor(hue) : old?.color && !groupColors.has(old.color) ? old.color : undefined;
     const sheet = sheets[name];
-    return sheet ? { id: nodeId(name), type: 'file', file: sheet, ...place } : { id: nodeId(name), type: 'text', text: name, ...place };
+    const node: CanvasNode = sheet ? { id: nodeId(name), type: 'file', file: sheet, ...place } : { id: nodeId(name), type: 'text', text: name, ...place };
+    return color ? { ...node, color } : node;
   });
 }
 
@@ -99,5 +121,5 @@ export function relationCanvas(input: CanvasInput, upTo: number, previous: Canva
       fromSide: 'bottom', toSide: 'bottom',
     });
   });
-  return { nodes: placeNodes(names, input.sheets, previous), edges };
+  return { nodes: placeNodes(names, input, previous), edges };
 }

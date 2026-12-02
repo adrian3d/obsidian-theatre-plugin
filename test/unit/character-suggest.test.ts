@@ -3,6 +3,7 @@ import { FakeApp } from '../obsidian/fake-app';
 import { FakeEditor } from '../obsidian/fake-editor';
 import { CharacterSuggest } from '../../src/character-suggest';
 import { CharacterIndex, type CharacterChoice } from '../../src/characters';
+import { CharacterHues } from '../../src/character-hues';
 import { hueFor } from '../../src/cast';
 import { DEFAULT_SETTINGS } from '../../src/types';
 
@@ -15,7 +16,7 @@ const CHOICES: CharacterChoice[] = [
 const suggest = (choices = CHOICES, characterColors = true) => {
   const app = FakeApp.with({ 'Hamlet.md': '' });
   const characters = { choices: vi.fn(async () => choices) };
-  const plugin = { app, characters, settings: { ...DEFAULT_SETTINGS, characterColors } };
+  const plugin = { app, characters, settings: { ...DEFAULT_SETTINGS, characterColors }, hues: new CharacterHues(app as never) };
   return { app, characters, suggest: new CharacterSuggest(app as never, plugin as never) };
 };
 

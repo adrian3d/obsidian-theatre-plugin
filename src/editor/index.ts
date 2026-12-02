@@ -6,7 +6,7 @@ import { theatreKeymap } from './keymap';
 import { frenchQuotes } from './quotes';
 import { characterSheetClick } from './sheet-click';
 
-type EditorHost = Pick<TheatreHost, 'app' | 'settings' | 'characters' | 'editorActivity'>;
+type EditorHost = Pick<TheatreHost, 'app' | 'settings' | 'characters' | 'hues' | 'editorActivity'>;
 
 function editorActivity(host: EditorHost): Extension {
   return ViewPlugin.define(() => ({

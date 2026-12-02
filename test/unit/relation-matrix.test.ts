@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { relationMatrix, speakerSequence } from '../../src/relation-matrix';
-import { relationCanvas } from '../../src/relation-canvas';
+import { canvasColor, relationCanvas } from '../../src/relation-canvas';
 import type { RapportStep } from '../../src/relations';
 
 const step = (scene: number, from: string, to: string, nature: string, mutual = false): RapportStep =>
@@ -38,6 +38,17 @@ describe('relationMatrix', () => {
 });
 
 describe('relationCanvas', () => {
+  it('colore les cartes par groupe ; une carte sans groupe garde la couleur de l’auteur, pas celle d’un groupe quitté', () => {
+    expect(canvasColor(0)).toBe('#c63939');
+    expect(canvasColor(120)).toBe('#39c639');
+    const input = { characters: ['HAMLET', 'OPHÉLIE', 'HORATIO'], steps: [], links: [], sheets: {}, groupHues: { HAMLET: 0 } };
+    const previous = { nodes: [
+      { id: 'personnage-OPHÉLIE', type: 'text', text: 'OPHÉLIE', x: 0, y: 0, width: 1, height: 1, color: '#c63939' },
+      { id: 'personnage-HORATIO', type: 'text', text: 'HORATIO', x: 0, y: 0, width: 1, height: 1, color: '3' },
+    ], edges: [] };
+    expect(relationCanvas(input, 0, previous).nodes.map(n => n.color)).toEqual(['#c63939', undefined, '3']);
+  });
+
   const sheets = { HAMLET: 'H/Personnages/HAMLET.md', OPHÉLIE: 'H/Personnages/OPHÉLIE.md' } as Record<string, string>;
   const links = [{ from: 'HAMLET', to: 'GERTRUDE', kind: 'parents' }];
 

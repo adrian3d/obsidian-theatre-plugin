@@ -4,9 +4,9 @@ import {
   TFile,
 } from 'obsidian';
 import type { TheatreHost } from './host';
-import { fold, hueFor, matchCharacters, nameKey } from './cast';
+import { fold, matchCharacters, nameKey } from './cast';
 
-type SuggestHost = Pick<TheatreHost, 'characters' | 'settings'>;
+type SuggestHost = Pick<TheatreHost, 'characters' | 'settings' | 'hues'>;
 
 interface Suggestion {
   name: string;
@@ -54,7 +54,7 @@ export class CharacterSuggest extends EditorSuggest<Suggestion> {
     const name = el.createSpan({ cls: 'theatre-suggest-name', text: s.name });
     if (!s.isNew && this.host.settings.characterColors) {
       name.addClass('theatre-colored');
-      name.style.setProperty('--theatre-hue', String(hueFor(s.name)));
+      name.style.setProperty('--theatre-hue', String(this.host.hues.hueOf(this.context?.file ?? null, s.name)));
     }
     if (s.description) el.createSpan({ cls: 'theatre-suggest-desc', text: s.description });
     if (s.predicted)   el.createSpan({ cls: 'theatre-suggest-hint', text: 'suivant probable' });

@@ -1,11 +1,11 @@
 import { TFile, type App } from 'obsidian';
 import { editorContent, playScope, playTitle, resolvePlay } from './assembler';
 import { hueFor, nameKey, parseCast } from './cast';
-import { groupValue } from './groups';
+import { playGroupHues } from './character-hues';
 import { sceneNumberOf } from './numbering';
 import { splitFrontmatter, SCENE_RE } from './parser';
 import { buildPresence, splitScenes, type SceneText } from './presence';
-import { playSheets } from './play-sheets';
+import { playSheets, sheetGroups } from './play-sheets';
 
 export interface PresenceData {
   title:    string;
@@ -71,7 +71,9 @@ export async function loadPresence(app: App, file: TFile, colors: boolean): Prom
 
   const declared = play.castFile && app.metadataCache.getFileCache(play.castFile)?.frontmatter?.personnages;
   const presence = buildPresence(scenes, parseCast(declared).map(m => m.name));
-  const groups   = new Map(playSheets(app, play).map(s => [nameKey(s.character), groupValue(s.frontmatter.groupe)]));
+  const sheets   = playSheets(app, play);
+  const groups   = sheetGroups(sheets);
+  const hues     = playGroupHues(app, play, sheets).members;
   const data: PresenceData = {
     title,
     scenes: scenes.map((s, i) => ({
@@ -80,7 +82,7 @@ export async function loadPresence(app: App, file: TFile, colors: boolean): Prom
       replies: presence.rows.reduce((n, r) => n + r.replies[i], 0),
     })),
     acts:     actSpans(scenes),
-    rows:     presence.rows.map(r => ({ ...r, hue: colors ? hueFor(r.name) : null, group: groups.get(nameKey(r.name)) ?? null })),
+    rows:     presence.rows.map(r => ({ ...r, hue: colors ? hues.get(nameKey(r.name)) ?? hueFor(r.name) : null, group: groups.get(nameKey(r.name)) ?? null })),
     maxWords: presence.maxWords,
   };
   return { data, scenes, scope };

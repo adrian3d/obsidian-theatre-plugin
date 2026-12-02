@@ -173,8 +173,9 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
 | `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes` (retirées de l'export et des statistiques), `findNotes` |
 | `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
-| `src/groups.ts` | *Pur.* Groupes de personnages (propriété `groupe`) : `groupValue`, `groupBlocks` (ordre de la distribution, sans groupe à la fin) |
-| `src/play-sheets.ts` | `playSheets` : les fiches personnages d'une pièce et leurs propriétés, lues une fois pour la présence, les relations et le panneau |
+| `src/groups.ts` | *Pur.* Groupes de personnages (propriété `groupe`) : `groupValue`, `groupBlocks` (ordre de la distribution, sans groupe à la fin), `groupHues` (une part du cercle des teintes par groupe, des teintes voisines pour ses membres) |
+| `src/character-hues.ts` | Couleur de chaque personnage (`CharacterHues`, `host.hues`) : celle de son groupe, gardée par pièce pour l'éditeur, le mode lecture et l'autocomplétion ; `changed` quand une fiche ou la distribution change les couleurs ; `playGroupHues` pour les vues et la carte |
+| `src/play-sheets.ts` | `playSheets` : les fiches personnages d'une pièce et leurs propriétés, lues une fois pour la présence, les relations et le panneau ; `sheetGroups` : le groupe de chacune |
 | `src/stages.ts` | *Pur.* Didascalies employées dans la pièce et courantes, classement pour l'autocomplétion |
 | `src/writing-log.ts` | *Pur.* Mots écrits par jour (`WritingTracker`), historique |
 | `src/diff.ts` | *Pur.* Différence ligne à ligne (Myers) et regroupement avec contexte |
@@ -199,7 +200,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/relations-query.ts` | Relations d'une pièce (`buildRelations` sur la présence déjà calculée, `loadRelations`, `loadRelationMatrix`) : liens des fiches, rapports des fiches puis des scènes dans l'ordre, personnages muets signalés |
 | `src/relation-ops.ts` | `addFixedLink` : lien écrit dans les deux fiches (`LINK_CHOICES`, propriété et sa réciproque) |
 | `src/relations-page.ts` | *Pur.* Page « Relations » du carnet (liens, chronologie par paire) |
-| `src/relation-matrix.ts` / `src/relation-canvas.ts` | *Purs.* Matrice au moment choisi (rapport, scènes partagées, répliques échangées) ; données Canvas (positions conservées, liens réciproques fusionnés) |
+| `src/relation-matrix.ts` / `src/relation-canvas.ts` | *Purs.* Matrice au moment choisi (rapport, scènes partagées, répliques échangées) ; données Canvas (positions conservées, liens réciproques fusionnés, cartes à la couleur du groupe) |
 | `src/coherence.ts` | *Pur.* Signalements de cohérence (`checkCoherence`) : parenté (cycles, frère ou sœur d'un ancêtre, âges, conjoints de la famille), liens à sens unique (correction proposée), rapports jamais joués, muets, bascules sans rencontre, présence ; `stageMentions` |
 | `src/coherence-query.ts` / `src/coherence-view.ts` | `buildCoherence` (vue, bloc de la fiche), `newKinshipErrors` (vérification avant « Ajouter un lien… ») ; onglet `CoherencePanel.vue` |
 | `src/kinship.ts` / `src/breadcrumbs.ts` | *Purs.* Familles de la pièce (`families` : ancêtre et membres) ; réglages de Breadcrumbs pour la parenté (`missingKinship`, `addKinship`), bloc ` ```breadcrumbs``` ` de l'arbre |

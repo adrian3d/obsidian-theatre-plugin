@@ -1,8 +1,8 @@
-import { hueFor } from './cast';
 import { NAME_LABEL_RE } from './parser';
 
 export interface ReadingViewOptions {
-  colors:    boolean;
+  /** Teinte d'un personnage ; null quand les couleurs sont désactivées. */
+  hue:       ((name: string) => number) | null;
   /** Fiche du personnage au Ctrl/⌘+clic ; null quand le rendu n'a pas de fichier source. */
   openSheet: ((name: string) => void) | null;
 }
@@ -16,9 +16,9 @@ function markCharacterName(strong: HTMLElement, name: string, options: ReadingVi
     strong.setAttr('title', 'Ctrl/⌘+clic : fiche du personnage');
     strong.addEventListener('click', e => { if (e.ctrlKey || e.metaKey) openSheet(name); });
   }
-  if (options.colors) {
+  if (options.hue) {
     strong.addClass('theatre-colored');
-    strong.style.setProperty('--theatre-hue', String(hueFor(name)));
+    strong.style.setProperty('--theatre-hue', String(options.hue(name)));
   }
 }
 
