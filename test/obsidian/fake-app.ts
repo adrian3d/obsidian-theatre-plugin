@@ -116,6 +116,10 @@ export class FakeVault extends Events {
     this.trigger('delete', file);
   }
 
+  async trash(file: TAbstractFile, _system: boolean): Promise<void> {
+    await this.delete(file);
+  }
+
   /** Raccourci de test : crée le fichier et ses dossiers parents. */
   put(path: string, data: string): TFile {
     const existing = this.files.get(path);
@@ -222,6 +226,8 @@ export class FakeWorkspace extends Events {
 }
 
 export class FakeApp {
+  enabledCorePlugins = new Set(['bases', 'canvas', 'page-preview']);
+  internalPlugins = { getEnabledPluginById: (id: string) => (this.enabledCorePlugins.has(id) ? {} : null) };
   vault = new FakeVault();
   metadataCache = new FakeMetadataCache(this.vault);
   fileManager = new FakeFileManager(this.vault);

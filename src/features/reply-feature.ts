@@ -105,8 +105,10 @@ async function openRenameCharacter(ctx: FeatureContext, file: TFile, content: st
   new RenameCharacterModal(app, characters, from ?? '', suggestion ?? '', async ({ from: oldName, to, alsoInText }) => {
     const summary = await renameCharacterInPlay(app, host.settings, file, oldName, to, alsoInText);
     await host.saveSettings();
-    new Notice(`${oldName} → ${to} : ${summary.labels} réplique(s) et ${summary.mentions} mention(s) `
-      + `dans ${summary.files} fichier(s).`);
+    const sheet = summary.sheet === 'renamed' ? ' Fiche renommée.' : summary.sheet === 'merged' ? ' Fiches fusionnées.' : '';
+    const markers = summary.markers ? `, ${summary.markers} repère(s) de relation` : '';
+    new Notice(`${oldName} → ${to} : ${summary.labels} réplique(s), ${summary.mentions} mention(s)${markers} `
+      + `dans ${summary.files} fichier(s).${sheet}`);
   }).open();
 }
 

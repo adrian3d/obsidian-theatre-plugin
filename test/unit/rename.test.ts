@@ -29,6 +29,7 @@ describe('renameInContent', () => {
       ].join('\n'),
       labels: 2,
       mentions: 0,
+      markers: 0,
     });
   });
 
@@ -47,6 +48,7 @@ describe('renameInContent', () => {
       ].join('\n'),
       labels: 2,
       mentions: 4,
+      markers: 0,
     });
   });
 
@@ -55,6 +57,7 @@ describe('renameInContent', () => {
       content: '**Hamlet :** Oui',
       labels: 0,
       mentions: 0,
+      markers: 0,
     });
   });
 
@@ -63,6 +66,7 @@ describe('renameInContent', () => {
       content: '**MONSIEUR X :** Bonjour MAX et MONSIEUR X.',
       labels: 1,
       mentions: 1,
+      markers: 0,
     });
   });
 
@@ -75,6 +79,7 @@ describe('renameInContent', () => {
       content: 'Texte sans nom.',
       labels: 0,
       mentions: 0,
+      markers: 0,
     });
   });
 });
@@ -151,5 +156,22 @@ describe('renameInCastValue', () => {
 
   it.each([[null], [undefined], [42]])('renvoie tel quel %s', value => {
     expect(renameInCastValue(value, 'HAMLET', 'LE PRINCE')).toBe(value);
+  });
+});
+
+describe('renameInContent : repères de relation', () => {
+  it('renomme toujours les noms d’un repère [!relation], même sans « aussi dans le texte »', () => {
+    const text = '**HAMLET :** Va.\n> [!relation] HAMLET → OPHÉLIE : rejet\n> HAMLET la repousse.';
+
+    const result = renameInContent(text, 'HAMLET', 'LE PRINCE', false);
+
+    expect(result.content).toBe('**LE PRINCE :** Va.\n> [!relation] LE PRINCE → OPHÉLIE : rejet\n> HAMLET la repousse.');
+    expect([result.labels, result.mentions, result.markers]).toEqual([1, 0, 1]);
+  });
+
+  it('renomme les deux côtés d’un repère, et seulement le mot entier', () => {
+    const result = renameInContent('> [!relation] OPHÉLIE ↔ HAMLET : amour\n> [!relation] HAMLETTE → HAMLET : jalousie', 'HAMLET', 'LE PRINCE', false);
+    expect(result.content).toBe('> [!relation] OPHÉLIE ↔ LE PRINCE : amour\n> [!relation] HAMLETTE → LE PRINCE : jalousie');
+    expect(result.markers).toBe(2);
   });
 });

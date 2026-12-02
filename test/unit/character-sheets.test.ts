@@ -16,14 +16,14 @@ describe('openCharacterSheet', () => {
     await openCharacterSheet(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never, 'hamlet');
 
     expect(app.vault.text('Hamlet/Personnages/hamlet.md')).toBe([
-      '---', 'personnage: hamlet', 'âge: ', 'emploi: ', 'relations: []', '---',
+      '---', 'personnage: hamlet', 'âge: ', 'emploi: ', 'groupe: ', 'relations: []', '---',
       '# hamlet', '', '> prince de Danemark', '',
       '## Portrait', '', '',
       '## Dans la pièce', '', '```theatre-personnage', '```', '',
       '## Relations', '',
     ].join('\n'));
     expect(app.metadataCache.getFileCache(app.file('Hamlet/Personnages/hamlet.md'))?.frontmatter)
-      .toEqual({ personnage: 'hamlet', 'âge': null, emploi: null, relations: [] });
+      .toEqual({ personnage: 'hamlet', 'âge': null, emploi: null, groupe: null, relations: [] });
     expect(getLeaf).toHaveBeenCalledWith('tab');
     expect(app.workspace.getActiveFile()).toBe(app.file('Hamlet/Personnages/hamlet.md'));
   });
@@ -34,7 +34,7 @@ describe('openCharacterSheet', () => {
     await openCharacterSheet(app as never, app.file('Théâtre/Farce.md') as never, 'M. DUPONT/FILS');
 
     expect(app.vault.text('Théâtre/Farce - Personnages/M. DUPONT-FILS.md')).toBe(
-      '---\npersonnage: M. DUPONT/FILS\nâge: \nemploi: \nrelations: []\n---\n# M. DUPONT/FILS\n\n## Portrait\n\n\n## Dans la pièce\n\n```theatre-personnage\n```\n\n## Relations\n',
+      '---\npersonnage: M. DUPONT/FILS\nâge: \nemploi: \ngroupe: \nrelations: []\n---\n# M. DUPONT/FILS\n\n## Portrait\n\n\n## Dans la pièce\n\n```theatre-personnage\n```\n\n## Relations\n',
     );
   });
 

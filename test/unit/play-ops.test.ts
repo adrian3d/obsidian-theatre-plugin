@@ -266,7 +266,7 @@ describe('renameCharacterInPlay', () => {
 
     const summary = await renameCharacterInPlay(app as never, s, app.file('Hamlet/Acte I/Scène 2.md') as never, 'HAMLET', 'LE PRINCE', true);
 
-    expect(summary).toEqual({ labels: 1, mentions: 2, files: 2 });
+    expect(summary).toEqual({ labels: 1, mentions: 2, markers: 0, files: 2, sheet: null });
     expect(app.vault.text('Hamlet/Acte I/Scène 1.md')).toBe('**LE PRINCE :** Être.\n**OPHÉLIE :** Ô LE PRINCE, HAMLETTE !\n');
     expect(app.vault.text('Hamlet/Acte I/Scène 2.md')).toBe('**OPHÉLIE :** Seule.\n');
     expect(app.vault.text('Ailleurs/Note.md')).toBe('**HAMLET :** hors pièce\n');
@@ -289,12 +289,54 @@ describe('renameCharacterInPlay', () => {
     expect(app.vault.text('P/Acte I/Scène 1.md')).toBe('**HAMLET :** Être.\n**OPHÉLIE :** Non.\n');
   });
 
+  it('renomme la fiche du personnage : fichier, titre, propriété, et les liens des autres fiches et du carnet', async () => {
+    const app = FakeApp.with({
+      'P/index.md': '# P\n',
+      'P/Acte I/Scène 1.md': '**HAMLET :** Être.\n\n> [!relation] OPHÉLIE → HAMLET : amour',
+      'P/Personnages/HAMLET.md': '---\npersonnage: HAMLET\n---\n# HAMLET\n\nMes notes.',
+      'P/Personnages/OPHÉLIE.md': '---\nrelations:\n  - "[[HAMLET]]"\n---\n# OPHÉLIE\n\n- [[HAMLET]] (amour) : tout.\n- [[HAMLET|le prince]]',
+      'P/Carnet/Carnet.md': '## Personnages\n\n- [[HAMLET]]\n- [[HAMLETTE]]\n',
+    });
+
+    const summary = await renameCharacterInPlay(app as never, settings([]), app.file('P/Acte I/Scène 1.md') as never, 'HAMLET', 'LE PRINCE', false);
+
+    expect(summary).toMatchObject({ labels: 1, markers: 1, sheet: 'renamed' });
+    expect(app.paths()).toContain('P/Personnages/LE PRINCE.md');
+    expect(app.paths()).not.toContain('P/Personnages/HAMLET.md');
+    expect(app.vault.text('P/Personnages/LE PRINCE.md')).toBe('---\npersonnage: LE PRINCE\n---\n# LE PRINCE\n\nMes notes.');
+    expect(app.vault.text('P/Personnages/OPHÉLIE.md')).toBe('---\nrelations:\n  - "[[LE PRINCE]]"\n---\n# OPHÉLIE\n\n- [[LE PRINCE]] (amour) : tout.\n- [[LE PRINCE|le prince]]');
+    expect(app.vault.text('P/Carnet/Carnet.md')).toBe('## Personnages\n\n- [[LE PRINCE]]\n- [[HAMLETTE]]\n');
+    expect(app.vault.text('P/Acte I/Scène 1.md')).toBe('**LE PRINCE :** Être.\n\n> [!relation] OPHÉLIE → LE PRINCE : amour');
+  });
+
+  it('fusionne la fiche dans celle du nom existant, sans rien perdre', async () => {
+    const app = FakeApp.with({
+      'P/index.md': '# P\n',
+      'P/Scène 1.md': '**HAMLE :** Être.\n**HAMLET :** Ou ne pas être.',
+      'P/Personnages/HAMLE.md': '---\npersonnage: HAMLE\n---\n# HAMLE\n\nUne idée.',
+      'P/Personnages/HAMLET.md': '# HAMLET\n\nMes notes.',
+    });
+
+    const summary = await renameCharacterInPlay(app as never, settings([]), app.file('P/Scène 1.md') as never, 'HAMLE', 'HAMLET', false);
+
+    expect(summary.sheet).toBe('merged');
+    expect(app.paths()).not.toContain('P/Personnages/HAMLE.md');
+    expect(app.vault.text('P/Personnages/HAMLET.md')).toBe('# HAMLET\n\nMes notes.\n\n## Repris de la fiche HAMLE\n\nUne idée.\n');
+  });
+
+  it('sans fiche, ne crée rien', async () => {
+    const app = FakeApp.with({ 'P/index.md': '# P\n', 'P/Scène 1.md': '**A :** a' });
+    const summary = await renameCharacterInPlay(app as never, settings([]), app.file('P/Scène 1.md') as never, 'A', 'B', false);
+    expect(summary.sheet).toBeNull();
+    expect(app.paths().some(p => p.includes('Personnages'))).toBe(false);
+  });
+
   it('ne renomme que les étiquettes sans « aussi dans le texte »', async () => {
     const app = play();
 
     const summary = await renameCharacterInPlay(app as never, settings([]), app.file('Hamlet/Acte I/Scène 1.md') as never, 'HAMLET', 'LE PRINCE', false);
 
-    expect(summary).toEqual({ labels: 1, mentions: 0, files: 1 });
+    expect(summary).toEqual({ labels: 1, mentions: 0, markers: 0, files: 1, sheet: null });
     expect(app.vault.text('Hamlet/Acte I/Scène 1.md')).toBe('**LE PRINCE :** Être.\n**OPHÉLIE :** Ô HAMLET, HAMLETTE !\n');
     expect(app.metadataCache.getFileCache(app.file('Hamlet/index.md'))?.frontmatter)
       .toEqual({ personnages: ['LE PRINCE, prince de Danemark', 'OPHÉLIE'] });
@@ -307,7 +349,7 @@ describe('renameCharacterInPlay', () => {
 
     const summary = await renameCharacterInPlay(app as never, s, app.file('Hamlet/Acte I/Scène 1.md') as never, 'POLONIUS', 'POLONIUS LE VIEUX', true);
 
-    expect(summary).toEqual({ labels: 0, mentions: 0, files: 0 });
+    expect(summary).toEqual({ labels: 0, mentions: 0, markers: 0, files: 0, sheet: null });
     expect(app.vault.text('Hamlet/index.md')).toBe(before);
     expect(s.characters).toEqual(['OPHÉLIE']);
   });
@@ -319,7 +361,7 @@ describe('renameCharacterInPlay', () => {
 
     const summary = await renameCharacterInPlay(app as never, settings([]), app.file('Farce.md') as never, 'ARLEQUIN', 'SCAPIN', false);
 
-    expect(summary).toEqual({ labels: 1, mentions: 0, files: 1 });
+    expect(summary).toEqual({ labels: 1, mentions: 0, markers: 0, files: 1, sheet: null });
     expect(app.metadataCache.getFileCache(app.file('Farce.md'))?.frontmatter)
       .toEqual({ personnages: { SCAPIN: 'valet', COLOMBINE: 'servante' } });
     expect(app.vault.text('Farce.md')).toMatch(/\n# Farce\n\n\*\*SCAPIN :\*\* Hé !\n$/);

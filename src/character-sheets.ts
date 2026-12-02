@@ -1,4 +1,4 @@
-import { App, FuzzySuggestModal, MarkdownView, TFile, normalizePath } from 'obsidian';
+import { App, FuzzySuggestModal, MarkdownView, TAbstractFile, TFile, TFolder, normalizePath } from 'obsidian';
 import { ensureFolder, resolvePlayFrom, safeFilename, sideFolderPath, type PlayInfo } from './assembler';
 import { yamlScalar } from './new-play';
 import { loadPresence } from './presence-query';
@@ -8,7 +8,7 @@ export const PRESENCE_BLOCK = '```theatre-personnage\n```';
 
 function sheetTemplate(name: string, description: string): string {
   return [
-    '---', `personnage: ${yamlScalar(name)}`, 'âge: ', 'emploi: ', 'relations: []', '---',
+    '---', `personnage: ${yamlScalar(name)}`, 'âge: ', 'emploi: ', 'groupe: ', 'relations: []', '---',
     `# ${name}`,
     '',
     ...(description ? [`> ${description}`, ''] : []),
@@ -42,6 +42,12 @@ function sheetPath(play: PlayInfo, name: string): string {
 function castDescription(app: App, play: PlayInfo, name: string): string {
   const declared = play.castFile && app.metadataCache.getFileCache(play.castFile)?.frontmatter?.personnages;
   return parseCast(declared).find(m => nameKey(m.name) === nameKey(name))?.description ?? '';
+}
+
+/** La fiche du personnage, créée si elle n'existe pas encore. */
+export async function ensureCharacterSheet(app: App, play: PlayInfo, name: string): Promise<TFile> {
+  const existing = app.vault.getAbstractFileByPath(sheetPath(play, name));
+  return existing instanceof TFile ? existing : createSheet(app, play, name);
 }
 
 async function createSheet(app: App, play: PlayInfo, name: string): Promise<TFile> {
@@ -103,4 +109,64 @@ export async function completeCharacterSheets(app: App, from: TFile): Promise<{ 
     completed++;
   }
   return { created, completed };
+}
+
+/** `renamed` : la fiche porte le nouveau nom ; `merged` : versée dans la fiche existante du nouveau nom. */
+export type SheetRename = 'renamed' | 'merged' | null;
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Notes Markdown d'un dossier et de ses sous-dossiers. */
+function notesIn(folder: TAbstractFile | null): TFile[] {
+  if (folder instanceof TFile) return folder.extension === 'md' ? [folder] : [];
+  if (!(folder instanceof TFolder)) return [];
+  return folder.children.flatMap(notesIn);
+}
+
+/** `[[ANCIEN]]`, `[[ANCIEN|…]]` et `[[ANCIEN#…]]` deviennent des liens vers la fiche renommée. */
+async function relinkSheet(app: App, play: PlayInfo, fromBase: string, toBase: string): Promise<void> {
+  const link = new RegExp(`\\[\\[${escapeRegExp(fromBase)}(?=[\\]|#])`, 'g');
+  const notes = [sideFolderPath(play, 'Personnages'), sideFolderPath(play, 'Carnet')]
+    .flatMap(path => notesIn(app.vault.getAbstractFileByPath(path)));
+  for (const note of notes) {
+    const content = await app.vault.read(note);
+    const next    = content.replace(link, `[[${toBase}`);
+    if (next !== content) await app.vault.modify(note, next);
+  }
+}
+
+/** Le texte propre de la fiche : sans son frontmatter ni son titre. */
+function sheetBody(content: string, name: string): string {
+  const body = content.replace(/^---\n[\s\S]*?\n---\n?/, '');
+  return body.replace(new RegExp(`^#\\s+${escapeRegExp(name)}\\s*\\n`), '').trim();
+}
+
+/**
+ * La fiche suit le personnage renommé : nom de fichier, titre, propriété `personnage`, liens des autres
+ * fiches et du carnet. Si le nouveau nom a déjà sa fiche (fusion de deux personnages), l'ancienne y est versée
+ * puis mise à la corbeille du coffre : rien n'est perdu.
+ */
+export async function renameCharacterSheet(app: App, play: PlayInfo, from: string, to: string): Promise<SheetRename> {
+  const old = app.vault.getAbstractFileByPath(sheetPath(play, from));
+  if (!(old instanceof TFile)) return null;
+  const targetPath = sheetPath(play, to);
+  const target     = app.vault.getAbstractFileByPath(targetPath);
+  const fromBase   = safeFilename(from);
+  const toBase     = safeFilename(to);
+
+  if (target instanceof TFile && target !== old) {
+    const body = sheetBody(await app.vault.read(old), from);
+    if (body) await app.vault.process(target, c => `${c.trimEnd()}\n\n## Repris de la fiche ${from}\n\n${body}\n`);
+    await app.vault.trash(old, false);
+    await relinkSheet(app, play, fromBase, toBase);
+    return 'merged';
+  }
+
+  if (app.metadataCache.getFileCache(old)?.frontmatter?.personnage === from) {
+    await app.fileManager.processFrontMatter(old, fm => { fm.personnage = to; });
+  }
+  await app.vault.process(old, c => c.replace(new RegExp(`^#[ \\t]+${escapeRegExp(from)}[ \\t]*$`, 'm'), `# ${to}`));
+  await relinkSheet(app, play, fromBase, toBase);
+  await app.vault.rename(old, targetPath);
+  return 'renamed';
 }

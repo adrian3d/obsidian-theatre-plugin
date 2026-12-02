@@ -1,8 +1,9 @@
 import { App, MarkdownView, TFile, TFolder, normalizePath } from 'obsidian';
-import { resolvePlay, sortedMdFiles, sortedSubfolders } from './assembler';
+import { resolvePlay, sortedMdFiles, sortedSubfolders, resolvePlayFrom } from './assembler';
 import { nameKey, parseCast } from './cast';
 import { rebuildIndex, type IndexSection } from './index-content';
 import { sceneNumberOf, setFirstSceneNumber, withSceneNumber } from './numbering';
+import { renameCharacterSheet, type SheetRename } from './character-sheets';
 import { renameInCastValue, renameInContent } from './rename';
 import type { TheatreSettings } from './types';
 
@@ -15,7 +16,10 @@ interface SceneMove {
 export interface RenameSummary {
   labels: number;
   mentions: number;
+  markers: number;
   files: number;
+  /** Ce qu'est devenue la fiche du personnage, s'il en avait une. */
+  sheet: SheetRename;
 }
 
 /** Enregistre les éditeurs ouverts sur ces fichiers, pour ne pas perdre la frappe des dernières secondes. */
@@ -144,17 +148,18 @@ export async function renameCharacterInPlay(
   to: string,
   alsoInText: boolean,
 ): Promise<RenameSummary> {
-  const play    = resolvePlay(app, file);
+  const play    = resolvePlayFrom(app, file);
   const targets = [...new Set([...play.files, ...(play.castFile ? [play.castFile] : [])])];
   await saveOpenViews(app, targets);
 
-  const summary: RenameSummary = { labels: 0, mentions: 0, files: 0 };
+  const summary: RenameSummary = { labels: 0, mentions: 0, markers: 0, files: 0, sheet: null };
   for (const f of targets) {
     const preview = renameInContent(await app.vault.read(f), from, to, alsoInText);
-    if (preview.labels + preview.mentions === 0) continue;
+    if (preview.labels + preview.mentions + preview.markers === 0) continue;
     await app.vault.process(f, c => renameInContent(c, from, to, alsoInText).content);
     summary.labels   += preview.labels;
     summary.mentions += preview.mentions;
+    summary.markers  += preview.markers;
     summary.files++;
   }
 
@@ -170,5 +175,6 @@ export async function renameCharacterInPlay(
     const renamed = settings.characters.map(c => (nameKey(c) === nameKey(from) ? to : c));
     settings.characters = [...new Set(renamed)];
   }
+  summary.sheet = await renameCharacterSheet(app, play, from, to);
   return summary;
 }
