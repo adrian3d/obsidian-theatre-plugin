@@ -171,7 +171,7 @@ Titre de la pièce/
   Versions/             ← versions enregistrées (versions.ts)
 ```
 
-Une pièce sans actes donne ses scènes directement à la racine du dossier. Pour une pièce en un seul
+Une pièce sans actes donne ses scènes directement à la racine du dossier. Dans une pièce avec actes, les fichiers à la racine sont les scènes d'avant le premier acte (le prologue) : `playSceneFiles()` et `assemblePlay()` les placent en tête. Un acte sans scènes garde son texte dans `Acte/index.md` (`## Titre` puis le texte), que l'assemblage reprend à sa place parmi les actes. Pour une pièce en un seul
 fichier `Pièce.md`, les dossiers annexes sont `Pièce - Personnages/` et `Pièce - Versions/` à côté
 (`sideFolderPath`). `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
 

@@ -81,31 +81,30 @@ describe('splitPlayIntoFiles', () => {
     expect(colon.vault.text('Roméo - Juliette/index.md')).toBe('# Roméo : Juliette\n\n- [[Scène 1]]\n');
   });
 
-  it('écrit un acte sans scènes dans un fichier à la racine et crée quand même son dossier vide', async () => {
+  it('garde le texte d’un acte sans scènes dans le dossier de l’acte, et l’assemble à sa place', async () => {
     const app = await split({
       'P.md': '# P\n\n## Acte I\n\n### Scène 1\n\n**A :** a\n\n## Épilogue\n\n*Rideau.*\n',
     }, 'P.md');
 
-    expect(app.paths()).toEqual(['P.md', 'P/Acte I/Scène 1.md', 'P/index.md', 'P/Épilogue.md']);
-    expect(app.folder('P/Épilogue').children).toEqual([]);
-    expect(app.vault.text('P/Épilogue.md')).toBe('## Épilogue\n\n*Rideau.*');
-    // NOTE: comportement actuel discutable : le lien de l’acte sans scènes est listé sous le titre, avant les actes.
+    expect(app.paths()).toEqual(['P.md', 'P/Acte I/Scène 1.md', 'P/index.md', 'P/Épilogue/index.md']);
+    expect(app.vault.text('P/Épilogue/index.md')).toBe('## Épilogue\n\n*Rideau.*');
     expect(app.vault.text('P/index.md')).toBe([
-      '# P', '', '- [[Épilogue]]', '',
+      '# P', '',
       '## Acte I', '', '- [[Scène 1]]', '',
       '## Épilogue', '', '*Rideau.*', '',
     ].join('\n'));
+    expect(await assemblePlay(app as never, app.folder('P') as never))
+      .toBe('# P\n\n## Acte I\n\n### Scène 1\n\n**A :** a\n\n## Épilogue\n\n*Rideau.*');
   });
 
-  it('range à la racine les scènes qui précèdent le premier acte, que l’assemblage replace après les actes', async () => {
+  it('range à la racine les scènes qui précèdent le premier acte, et l’assemblage les remet en tête', async () => {
     const app = await split({
       'P.md': '# P\n\n### Prologue\n\n**A :** avant\n\n## Acte I\n\n### Scène 1\n\n**B :** pendant\n',
     }, 'P.md');
 
     expect(app.paths()).toEqual(['P.md', 'P/Acte I/Scène 1.md', 'P/Prologue.md', 'P/index.md']);
-    // NOTE: comportement actuel discutable : découper puis assembler déplace le prologue après l’acte I.
     expect(await assemblePlay(app as never, app.folder('P') as never)).toBe(
-      '# P\n\n## Acte I\n\n### Scène 1\n\n**B :** pendant\n\n### Prologue\n\n**A :** avant',
+      '# P\n\n### Prologue\n\n**A :** avant\n\n## Acte I\n\n### Scène 1\n\n**B :** pendant',
     );
   });
 

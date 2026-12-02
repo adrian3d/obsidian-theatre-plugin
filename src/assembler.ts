@@ -93,8 +93,9 @@ export function sortedSubfolders(folder: TFolder): TFolder[] {
     );
 }
 
+/** Les fichiers à la racine de la pièce découpée sont les scènes d'avant le premier acte : le prologue. */
 export function playSceneFiles(root: TFolder): TFile[] {
-  return [...sortedSubfolders(root).flatMap(sortedMdFiles), ...sortedMdFiles(root)];
+  return [...sortedMdFiles(root), ...sortedSubfolders(root).flatMap(sortedMdFiles)];
 }
 
 function indexFile(app: App, folder: TFolder): TFile | null {
@@ -166,16 +167,26 @@ export async function playTitle(app: App, root: TFolder): Promise<string> {
  */
 export async function assemblePlay(app: App, playRoot: TFolder): Promise<string> {
   let result = `# ${await playTitle(app, playRoot)}\n\n`;
+  for (const f of sortedMdFiles(playRoot)) result += await sceneBlock(app, f);
 
   for (const actFolder of sortedSubfolders(playRoot)) {
     const scenes = sortedMdFiles(actFolder);
-    if (scenes.length === 0) continue;
+    if (scenes.length === 0) {
+      result += await actWithoutScenes(app, actFolder);
+      continue;
+    }
     result += `## ${(await titleFromActFolder(app, actFolder)) ?? actFolder.name}\n\n`;
     for (const sceneFile of scenes) result += await sceneBlock(app, sceneFile);
   }
-  for (const f of sortedMdFiles(playRoot)) result += await sceneBlock(app, f);
 
   return result.trim();
+}
+
+/** Acte sans scènes (un épilogue réduit à une didascalie, par exemple) : son texte est dans son index.md. */
+async function actWithoutScenes(app: App, folder: TFolder): Promise<string> {
+  const index = indexFile(app, folder);
+  const text  = index ? splitFrontmatter(await app.vault.cachedRead(index)).body.trim() : '';
+  return text.startsWith('## ') ? `${text}\n\n` : '';
 }
 
 /**

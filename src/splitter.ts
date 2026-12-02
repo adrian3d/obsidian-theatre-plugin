@@ -113,9 +113,8 @@ export async function splitPlayIntoFiles(app: App, file: TFile): Promise<void> {
         await writeFile(app, scenePath, renderBlocks(scene.blocks));
       }
     } else {
-      // Acte sans scènes : fichier unique
-      await writeFile(app, normalizePath(`${playFolder}/${act.title}.md`),
-        `## ${act.title}\n\n${actPre}`);
+      // Acte sans scènes : son texte reste dans son dossier, que l'assemblage lit à la place des scènes.
+      await writeFile(app, normalizePath(`${actFolder}/index.md`), `## ${act.title}\n\n${actPre}`.trim());
     }
 
     indexMd += '\n';

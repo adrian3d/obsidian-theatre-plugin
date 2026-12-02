@@ -170,13 +170,23 @@ describe('dossiers et fichiers de la pièce', () => {
     expect(sortedMdFiles(app.folder('P') as never).map(f => f.name)).toEqual(['Scène 1.md', 'Scène 9.md', 'scène 10.md']);
   });
 
-  it('place les fichiers à la racine de la pièce après les scènes des actes', () => {
+  it('place les fichiers à la racine de la pièce (le prologue) avant les scènes des actes', () => {
     const app = FakeApp.with({
       'P/Prologue.md': '', 'P/Acte I/Scène 1.md': '', 'P/Acte II/Scène 1.md': '',
     });
 
-    // NOTE: comportement actuel discutable : un prologue rangé à la racine passe après tous les actes.
-    expect(paths(playSceneFiles(app.folder('P') as never))).toEqual(['P/Acte I/Scène 1.md', 'P/Acte II/Scène 1.md', 'P/Prologue.md']);
+    expect(paths(playSceneFiles(app.folder('P') as never))).toEqual(['P/Prologue.md', 'P/Acte I/Scène 1.md', 'P/Acte II/Scène 1.md']);
+  });
+
+  it('assemble un acte sans scènes depuis le texte de son index.md, à sa place parmi les actes', async () => {
+    const app = FakeApp.with({
+      'P/index.md': '# P\n',
+      'P/Acte I/Scène 1.md': '### Scène 1\n\n**A :** a',
+      'P/Épilogue/index.md': '## Épilogue\n\n*Rideau.*',
+    });
+
+    expect(await assemblePlay(app as never, app.folder('P') as never))
+      .toBe('# P\n\n## Acte I\n\n### Scène 1\n\n**A :** a\n\n## Épilogue\n\n*Rideau.*');
   });
 
   it('range les annexes dans la pièce découpée, ou à côté du fichier unique', () => {
@@ -246,7 +256,7 @@ describe('assemblage', () => {
     expect(await playTitle(app as never, app.folder('C') as never)).toBe('C');
   });
 
-  it('assemble la pièce par scan physique : actes triés, scènes sans frontmatter, annexes et actes vides écartés', async () => {
+  it('assemble la pièce par scan physique : prologue à la racine, actes triés, scènes sans frontmatter, annexes et actes vides écartés', async () => {
     const app = FakeApp.with({
       'P/index.md': '# La Pièce\n\n## Acte I\n\n- [[Scène fantôme]]\n',
       'P/Acte II/Scène 1.md': '---\nstatut: brouillon\n---\n**B :** Deux.\n',
@@ -255,13 +265,17 @@ describe('assemblage', () => {
       'P/Acte I/Scène 1 - Début.md': '### Scène 1 - Début\n\n**A :** Un.',
       'P/Acte III/notes.txt': 'pas une scène',
       'P/Versions/v.md': '# Ancienne version',
-      'P/Épilogue.md': '*Rideau.*',
+      'P/Prologue.md': '*Le rideau se lève.*',
     });
 
     const text = await assemblePlay(app as never, app.folder('P') as never);
 
     expect(text).toBe([
       '# La Pièce',
+      '',
+      '### Prologue',
+      '',
+      '*Le rideau se lève.*',
       '',
       '## Acte I - L’exposition',
       '',
@@ -278,10 +292,6 @@ describe('assemblage', () => {
       '### Scène 1',
       '',
       '**B :** Deux.',
-      '',
-      '### Épilogue',
-      '',
-      '*Rideau.*',
     ].join('\n'));
   });
 

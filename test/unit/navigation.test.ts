@@ -18,7 +18,7 @@ const SINGLE = [
 
 const split = () => FakeApp.with({
   'P/index.md': '# P',
-  'P/Acte I/Scène 1.md': '', 'P/Acte I/Scène 2.md': '', 'P/Acte II/Scène 1.md': '', 'P/Épilogue.md': '',
+  'P/Acte I/Scène 1.md': '', 'P/Acte I/Scène 2.md': '', 'P/Acte II/Scène 1.md': '', 'P/Prologue.md': '',
 });
 
 const brief = (t: { label: string; line: number | null; isScene: boolean; file: { path: string } }) =>
@@ -40,14 +40,14 @@ describe('sceneTargets', () => {
     ]);
   });
 
-  it('liste les fichiers de scène d’une pièce découpée, préfixés par leur acte', () => {
+  it('liste les fichiers de scène d’une pièce découpée, le prologue en tête, préfixés par leur acte', () => {
     const app = split();
 
-    expect(sceneTargets(app as never, app.file('P/Épilogue.md') as never, null).map(brief)).toEqual([
+    expect(sceneTargets(app as never, app.file('P/Prologue.md') as never, null).map(brief)).toEqual([
+      ['Prologue', 'P/Prologue.md', true],
       ['Acte I › Scène 1', 'P/Acte I/Scène 1.md', true],
       ['Acte I › Scène 2', 'P/Acte I/Scène 2.md', true],
       ['Acte II › Scène 1', 'P/Acte II/Scène 1.md', true],
-      ['Épilogue', 'P/Épilogue.md', true],
     ]);
   });
 
@@ -121,7 +121,7 @@ describe('stepScene dans une pièce découpée', () => {
     expect(app.workspace.getActiveFile()).toBe(app.file('P/Acte I/Scène 1.md'));
   });
 
-  it('depuis index.md, Suivante ouvre la première scène et Précédente prévient', async () => {
+  it('depuis index.md, Suivante ouvre la première scène (le prologue) et Précédente prévient', async () => {
     const app = split();
     const view = openMarkdownView(app, app.file('P/index.md'), '# P', { active: true });
 
@@ -129,7 +129,7 @@ describe('stepScene dans une pièce découpée', () => {
     await stepScene(app as never, view as never, 1);
 
     expect(notices.map(n => n.message)).toEqual(['Première scène.']);
-    expect(app.workspace.getActiveFile()).toBe(app.file('P/Acte I/Scène 1.md'));
+    expect(app.workspace.getActiveFile()).toBe(app.file('P/Prologue.md'));
   });
 });
 
@@ -148,10 +148,10 @@ describe('openTarget et SceneSuggestModal', () => {
     const targets = sceneTargets(app as never, app.file('P/index.md') as never, null);
     const modal = new SceneSuggestModal(app as never, targets);
 
-    modal.onChooseItem(modal.getItems()[2]);
+    modal.onChooseItem(modal.getItems()[3]);
     await Promise.resolve();
 
-    expect(modal.getItems().map(t => modal.getItemText(t))).toEqual(['Acte I › Scène 1', 'Acte I › Scène 2', 'Acte II › Scène 1', 'Épilogue']);
+    expect(modal.getItems().map(t => modal.getItemText(t))).toEqual(['Prologue', 'Acte I › Scène 1', 'Acte I › Scène 2', 'Acte II › Scène 1']);
     expect(app.workspace.getActiveFile()).toBe(app.file('P/Acte II/Scène 1.md'));
   });
 });
