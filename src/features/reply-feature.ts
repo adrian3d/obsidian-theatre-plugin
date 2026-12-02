@@ -1,4 +1,5 @@
 import { MarkdownView, Notice, TFile, type Editor, type Menu } from 'obsidian';
+import { resolvePlayFrom } from '../assembler';
 import { findSuspiciousNames } from '../cast';
 import { CharacterPickerModal, openCharacterSheet } from '../character-sheets';
 import { CharacterSuggest } from '../character-suggest';
@@ -115,6 +116,10 @@ async function openSheetFromView({ app, host }: FeatureContext, view: MarkdownVi
     const m = view.editor.getLine(view.editor.getCursor().line).trim().match(CHARACTER_RE);
     if (m) return openCharacterSheet(app, file, m[1].trim());
   }
-  const names = (await host.characters.playCast(file, view.editor.getValue())).names;
+  // Depuis une fiche ou le carnet, les personnages sont ceux de la pièce, pas ceux de la page ouverte.
+  const play   = resolvePlayFrom(app, file);
+  const inPlay = play.files.includes(file);
+  const anchor = inPlay ? file : play.castFile ?? play.files[0];
+  const names  = (await host.characters.playCast(anchor, inPlay ? view.editor.getValue() : undefined)).names;
   new CharacterPickerModal(app, names, name => void openCharacterSheet(app, file, name)).open();
 }

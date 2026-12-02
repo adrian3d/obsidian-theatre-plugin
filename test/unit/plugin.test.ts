@@ -40,7 +40,7 @@ describe('TheatreWriterPlugin', () => {
       ['go-to-scene', 'Aller à la scène…', null],
       ['insert-note', 'Insérer une note (non exportée)', null],
       ['play-notes', 'Notes de la pièce', null],
-      ['new-carnet-sheet', 'Nouvelle fiche du carnet…', null],
+      ['new-carnet-sheet', 'Nouvelle fiche (personnage, lieu, accessoire…)…', null],
       ['open-carnet', 'Ouvrir le carnet de la pièce', null],
       ['read-play', 'Relire la pièce entière', null],
       ['presence-table', 'Tableau de présence', null],
@@ -112,5 +112,29 @@ describe('TheatreWriterPlugin', () => {
     expect(plugin.settings.lint).toBe(true);
     expect(plugin.settings.savedLayouts).toEqual([]);
     expect(plugin.settings.exportSceneCast).toBeNull();
+  });
+});
+
+describe('Fiche du personnage…', () => {
+  it('depuis la page du carnet, propose les personnages de la pièce', async () => {
+    const { MarkdownView } = await import('../obsidian');
+    const { openMarkdownView } = await import('../obsidian/fake-editor');
+    const { CharacterPickerModal } = await import('../../src/character-sheets');
+    const opened = vi.spyOn(CharacterPickerModal.prototype, 'open').mockImplementation(function (this: { names?: string[] }) { /* rien */ });
+    const app = FakeApp.with({
+      'H/index.md': '# H\n',
+      'H/Acte I/Scène 1.md': '**HAMLET :** Être.\n**OPHÉLIE :** Non.',
+      'H/Carnet/Carnet.md': '# Carnet — H\n',
+    });
+    const commands: Command[] = [];
+    vi.spyOn(Plugin.prototype, 'addCommand').mockImplementation(c => { commands.push(c as Command); return c; });
+    await new TheatreWriterPlugin(app as never, { id: 'theatre-writer', version: '0' } as never).onload();
+    const view = openMarkdownView(app, app.file('H/Carnet/Carnet.md') as never, '# Carnet — H\n', { active: true, mode: 'preview' });
+    expect(view).toBeInstanceOf(MarkdownView);
+
+    commands.find(c => c.id === 'character-sheet')!.checkCallback!(false);
+    await vi.waitFor(() => expect(opened).toHaveBeenCalled());
+
+    expect((opened.mock.contexts[0] as unknown as { names: string[] }).names).toEqual(['HAMLET', 'OPHÉLIE']);
   });
 });
