@@ -257,15 +257,20 @@ Sans Hot-Reload : désactiver puis réactiver le plugin dans les paramètres, ou
 
 ```bash
 make typecheck
+make test
 make build
 ```
 
-`make build` produit le `main.js` de production. Ce fichier n'est pas versionné : il est publié dans les releases.
+- `make typecheck` vérifie les types de tout le code, composants `.vue` et tests compris (`vue-tsc`).
+- `make test` lance les tests (Vitest) ; `make test-watch` les relance à chaque modification, `make coverage` mesure la couverture (rapport HTML dans `coverage/`).
+- `make build` produit le `main.js` de production. Ce fichier n'est pas versionné : il est publié dans les releases.
+
+Les tests vivent dans `test/` : `test/unit/` pour les modules, `test/unit/components/` pour les composants Vue (Vue Test Utils, DOM simulé par happy-dom). Le paquet `obsidian` ne contient que des types : les tests le remplacent par un double, `test/obsidian/`, avec un coffre en mémoire (`FakeApp.with({ 'Pièce/index.md': '…' })`) et un éditeur réduit à un texte et un curseur (`FakeEditor.at('ab|c')`).
 
 Toute autre commande npm passe par `make npm c="…"`, par exemple :
 
 ```bash
-make npm c="install -D vue-tsc"
+make npm c="install -D un-paquet"
 ```
 
 Le conteneur tourne avec l'UID/GID de l'utilisateur courant : `node_modules` et `main.js` lui appartiennent, pas à root.
