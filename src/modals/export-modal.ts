@@ -2,7 +2,7 @@ import type { App, TFolder } from 'obsidian';
 import type { ExportContext } from '../export-context';
 import type { ExportFormat } from '../exporters';
 import type { LayoutOptions, SavedLayout } from '../layout';
-import type { ExportOptions } from '../script';
+import { roleChoices, type ExportOptions } from '../script';
 import { showNativeSaveDialog } from '../ui/save-dialog';
 import { VueModal } from '../ui/vue-modal';
 import { vaultBasePath } from '../vault-path';
@@ -17,6 +17,8 @@ export interface ExportSetup {
   typography:   boolean;
   layout:       LayoutOptions;
   sceneCast:    boolean | null;
+  /** Rôle choisi d'avance (commande « texte d'un rôle »). */
+  role?:        string | null;
   savedLayouts: SavedLayout[];
   saveLayouts:  (saved: SavedLayout[]) => void;
   confirm:      (absolutePath: string, options: ExportOptions) => void;
@@ -42,7 +44,7 @@ export class ExportModal extends VueModal {
   protected component() { return ExportDialog; }
 
   protected props() {
-    const { ctx, format, typography, layout, sceneCast, savedLayouts, saveLayouts } = this.setup;
+    const { ctx, format, typography, layout, sceneCast, role, savedLayouts, saveLayouts } = this.setup;
     return {
       format,
       initialFilename:   ctx.defaultFilename,
@@ -52,6 +54,8 @@ export class ExportModal extends VueModal {
       initialLayout:     layout,
       initialSaved:      savedLayouts,
       initialSceneCast:  sceneCast,
+      roles:             roleChoices(ctx.raw, ctx.cast),
+      initialRole:       role ?? null,
       onSaveLayouts:     saveLayouts,
       onBrowse:          (dir: string, name: string) => this.browse(dir, name),
       onConfirm:         (absolutePath: string, options: ExportOptions) => {

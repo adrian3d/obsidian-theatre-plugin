@@ -35,7 +35,7 @@ export async function paginate(cfg: PaginateConfig): Promise<number> {
     pages.appendChild(page);
   };
   const fits = () => body.scrollHeight <= body.clientHeight + 1;
-  const keepWithNext = (el: Element | null) => !!el && el.matches('.act, .scene, .scene-cast, .character, .aside, .cast-heading');
+  const keepWithNext = (el: Element | null) => !!el && el.matches('.act, .scene, .scene-cast, .character, .aside, .cast-heading, .cue');
   const splittable   = (el: Element) => el.matches('.dialogue, .reply, .text, .stage');
 
   // Coupures possibles : après chaque espace et après chaque <br> (fin de vers).

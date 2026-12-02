@@ -118,6 +118,12 @@ ${sceneStyle('TheatreSceneAfterAct', '')}
         fo:text-transform="none" fo:font-variant="normal" fo:letter-spacing="normal"/>
     </style:style>
 
+    <style:style style:name="TheatreCue" style:family="paragraph">
+      <style:paragraph-properties fo:margin-top="${gap(0.9)}" fo:margin-bottom="0cm" fo:margin-left="${cm(o.dialogueIndent)}"
+        fo:margin-right="${cm(o.dialogueRightIndent)}" fo:keep-with-next="always"/>
+      <style:text-properties fo:font-size="${fs - 1}pt" fo:color="#666666"/>
+    </style:style>
+
     <style:style style:name="TheatreStage" style:family="paragraph">
       <style:paragraph-properties fo:text-align="${stageAlign}" fo:margin-top="${gap(0.7)}" fo:margin-bottom="${gap(0.7)}"
         fo:margin-left="${cm(o.stageIndent)}" fo:margin-right="${cm(stageRight)}"/>

@@ -16,6 +16,8 @@ interface Overrides {
   initialLayout?: LayoutOptions;
   initialSaved?: SavedLayout[];
   initialSceneCast?: boolean | null;
+  roles?: string[];
+  initialRole?: string | null;
   browseResult?: BrowseResult;
 }
 
@@ -34,6 +36,8 @@ function mountDialog(o: Overrides = {}) {
       initialLayout:     { ...(o.initialLayout ?? DEFAULT_LAYOUT) },
       initialSaved:      o.initialSaved ?? [],
       initialSceneCast:  o.initialSceneCast ?? null,
+      roles:             o.roles,
+      initialRole:       o.initialRole,
       onSaveLayouts,
       onBrowse,
       onConfirm,
@@ -539,6 +543,7 @@ describe('ExportDialog', () => {
         includeSceneCast:     false,
         frenchTypography:     true,
         layout:               DEFAULT_LAYOUT,
+        role:                 null,
       });
     });
 
@@ -784,5 +789,42 @@ describe('ExportDialog', () => {
 
     expect(before).toBe(false);
     expect(wrapper.find('.theatre-layout-big .page-notes').exists()).toBe(true);
+  });
+});
+
+describe('ExportDialog : texte d’un rôle', () => {
+  const roleSelect = (w: VueWrapper) => w.find('.theatre-role-choice select');
+
+  it('sans personnage connu, ne propose pas de rôle', () => {
+    const { wrapper } = mountDialog();
+    expect(roleSelect(wrapper).exists()).toBe(false);
+  });
+
+  it('choisir un rôle : la liste des personnages s’efface, le nom du fichier suit, le rôle part avec les options', async () => {
+    const { wrapper, onConfirm } = mountDialog({ roles: ['HAMLET', 'OPHÉLIE'] });
+
+    expect(roleSelect(wrapper).findAll('option').map(o => o.text())).toEqual([
+      'toute la pièce', 'le rôle : HAMLET', 'le rôle : OPHÉLIE',
+    ]);
+    await roleSelect(wrapper).setValue('OPHÉLIE');
+
+    expect(wrapper.text()).not.toContain('Inclure la liste des personnages');
+    expect(wrapper.find('.theatre-option-hint').text()).toContain('précédée de la fin de la réplique qui l’appelle');
+    expect((filenameInput(wrapper).element as HTMLInputElement).value).toBe('Hamlet - OPHÉLIE');
+
+    await exportButton(wrapper).trigger('click');
+    expect(onConfirm.mock.calls[0][0]).toBe('/home/moi/Exports/Hamlet - OPHÉLIE');
+    expect(onConfirm.mock.calls[0][1].role).toBe('OPHÉLIE');
+  });
+
+  it('un rôle choisi d’avance (commande « texte d’un rôle ») ; un nom de fichier retouché n’est plus changé', async () => {
+    const { wrapper } = mountDialog({ roles: ['HAMLET', 'OPHÉLIE'], initialRole: 'HAMLET' });
+
+    expect((roleSelect(wrapper).element as HTMLSelectElement).value).toBe('HAMLET');
+    expect((filenameInput(wrapper).element as HTMLInputElement).value).toBe('Hamlet - HAMLET');
+
+    await filenameInput(wrapper).setValue('Pour Paul');
+    await roleSelect(wrapper).setValue('OPHÉLIE');
+    expect((filenameInput(wrapper).element as HTMLInputElement).value).toBe('Pour Paul');
   });
 });

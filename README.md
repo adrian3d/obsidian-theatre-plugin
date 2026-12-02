@@ -222,6 +222,7 @@ Une mise en page personnalisée peut être **enregistrée comme modèle** : donn
 La page de titre ne porte ni en-tête ni numéro ; la page qui ouvre un acte n'affiche que son numéro. En ODT, le numéro acte-scène-page devient un numéro de page simple, et la colonne de notes est séparée par un filet, sans lignes.
 
 **Contenu :**
+- Exporter toute la pièce, ou **le texte d'un rôle** : ses scènes et ses répliques, chacune précédée de sa **réplique d'appel** (le nom de celui qui parle avant lui et ses huit derniers mots, en gris). Commande **« Exporter le texte d'un rôle… »** : export PDF avec le personnage de la réplique sous le curseur déjà choisi.
 - ☑ Inclure la liste des personnages après le titre (ordre de la distribution avec les descriptions, d'apparition, ou par nombre de répliques)
 - ☑ Personnages présents au début de chaque scène
 - ☑ Typographie française : « », espaces insécables avant `; : ! ?`, `…`, apostrophes courbes
@@ -263,6 +264,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Afficher les statistiques | Ouvrir le panneau latéral des répliques et de l'objectif d'écriture |
 | Découper en actes/scènes | Éclater la pièce en dossiers et fichiers |
 | Exporter en ODT… / en PDF… | Générer un fichier `.odt` ou `.pdf` |
+| Exporter le texte d'un rôle… | Ses répliques et leurs répliques d'appel, pour le comédien |
 | **Afficher les raccourcis** | Récapitulatif de tous les raccourcis du plugin |
 
 ---

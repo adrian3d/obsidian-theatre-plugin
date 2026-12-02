@@ -31,6 +31,9 @@ em { font-style: italic; } strong { font-weight: bold; }
 .reply { margin-top: .6em; }
 .reply .name { font-variant: small-caps; letter-spacing: .06em; font-weight: normal; }
 .cont { text-indent: 0 !important; }
+.cue { margin: .9em 0mm 0 0mm; font-size: 9.5pt; color: #666; }
+.cue .name { font-variant: small-caps; letter-spacing: .06em; font-weight: normal; }
+.cue + .character, .cue + .reply { margin-top: .2em; }
 .stage { font-style: italic; text-align: justify; margin: .7em 6mm .7em 6mm;
    }
 .stage em { font-style: normal; }

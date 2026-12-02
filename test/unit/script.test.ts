@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildScript, type ScriptItem } from '../../src/script';
+import { buildScript, roleChoices, type ScriptItem } from '../../src/script';
 import { NO_EXTRAS, SAMPLE_CAST, SAMPLE_PLAY } from './helpers/sample-play';
 
 const NBSP  = '\u00A0';
@@ -188,5 +188,64 @@ describe('buildScript : typographie française', () => {
     const plain = buildScript(SAMPLE_PLAY, SAMPLE_CAST, NO_EXTRAS);
 
     expect(plain.filter(i => i.kind === 'dialogue')[4]).toEqual({ kind: 'dialogue', lines: ['"Parle"... je t\'écoute.'] });
+  });
+});
+
+describe('buildScript : texte d’un rôle', () => {
+  const PLAY = [
+    '# Hamlet', '',
+    '## Acte I', '',
+    '### Scène 1', '',
+    '**BERNARDO :** Qui est là ?', '',
+    '### Scène 2', '',
+    '*Entre HAMLET, en noir.*', '',
+    '**CLAUDIUS :** Mais maintenant, Hamlet, mon cousin et mon fils, *(il s’approche)* pourquoi ces nuages ?', '',
+    '**HAMLET :** *(à part)* Un peu plus que cousin,',
+    'et moins que fils.', '',
+    '*Il se détourne.*', '',
+    '**HAMLET :** Non, monseigneur.', '',
+    '**GERTRUDE :** Quitte cette couleur de nuit.', '',
+    '*Sortent les autres.*', '',
+    '## Acte II', '',
+    '### Scène 1', '',
+    '**POLONIUS :** Donne-lui cet argent.',
+  ].join('\n');
+  const cast = [{ name: 'HAMLET', description: 'prince de Danemark' }];
+  const role = (name: string) => buildScript(PLAY, cast, { ...NO_EXTRAS, includeCharacterList: true, role: name });
+
+  it('garde le titre, le rôle, les actes et scènes où il est, ses répliques précédées de leur réplique d’appel', () => {
+    expect(role('HAMLET')).toEqual([
+      { kind: 'title', text: 'Hamlet' },
+      { kind: 'charListHeading', text: 'Texte du rôle' },
+      { kind: 'charListItem', text: 'HAMLET, prince de Danemark' },
+      { kind: 'act', text: 'Acte I' },
+      { kind: 'scene', text: 'Scène 2' },
+      { kind: 'stage', text: 'Entre HAMLET, en noir.' },
+      { kind: 'cue', name: 'CLAUDIUS', text: '… cousin et mon fils, pourquoi ces nuages ?' },
+      { kind: 'character', text: 'HAMLET' },
+      { kind: 'dialogue', lines: ['*(à part)* Un peu plus que cousin,', 'et moins que fils.'] },
+      { kind: 'stage', text: 'Il se détourne.' },
+      { kind: 'character', text: 'HAMLET' },
+      { kind: 'dialogue', lines: ['Non, monseigneur.'] },
+    ]);
+  });
+
+  it('une réplique d’appel courte est donnée entière ; un rôle sans titre de pièce reçoit tout de même son en-tête', () => {
+    const items = buildScript('### Scène 1\n\n**A :** Viens.\n\n**B :** Oui.', [], { ...NO_EXTRAS, role: 'b' });
+    expect(items).toEqual([
+      { kind: 'charListHeading', text: 'Texte du rôle' },
+      { kind: 'charListItem', text: 'b' },
+      { kind: 'scene', text: 'Scène 1' },
+      { kind: 'cue', name: 'A', text: 'Viens.' },
+      { kind: 'character', text: 'B' },
+      { kind: 'dialogue', lines: ['Oui.'] },
+    ]);
+  });
+});
+
+describe('roleChoices', () => {
+  it('la distribution d’abord, puis ceux qui parlent sans y être, sans les répliques en note', () => {
+    expect(roleChoices('**B :** x\n**A :** y\n%% **Z :** brouillon %%\n**C :** z', [{ name: 'A', description: '' }]))
+      .toEqual(['A', 'B', 'C']);
   });
 });

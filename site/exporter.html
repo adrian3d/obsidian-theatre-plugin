@@ -28,20 +28,20 @@
   <main>
     <h1>Exporter en PDF et ODT</h1>
     <p class="lede">Un manuscrit, une édition, un tapuscrit ou un cahier de régie, à partir du même texte.</p>
-    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#fenetre">La fenêtre d’export</a></li><li><a href="#modeles">Les cinq modèles</a></li><li><a href="#contenu">Le contenu</a></li><li><a href="#personnaliser">Personnaliser la mise en page</a></li><li><a href="#pdf">Le résultat en PDF</a></li><li><a href="#odt">Le résultat en ODT</a></li></ul></div>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#fenetre">La fenêtre d’export</a></li><li><a href="#modeles">Les cinq modèles</a></li><li><a href="#contenu">Le contenu</a></li><li><a href="#personnaliser">Personnaliser la mise en page</a></li><li><a href="#pdf">Le résultat en PDF</a></li><li><a href="#role">Le texte d’un rôle</a></li><li><a href="#odt">Le résultat en ODT</a></li></ul></div>
 <h2 id="fenetre">La fenêtre d’export<a class="anchor" href="#fenetre" aria-label="Lien vers cette section">#</a></h2>
 
 <p><b>Exporter en PDF…</b>, prêt à imprimer ou à envoyer, ou <b>Exporter en ODT…</b>, pour LibreOffice Writer. Les deux formats partagent la même mise en page. Lancez la commande depuis n’importe quel fichier de la pièce : une pièce découpée est assemblée scène par scène.</p>
 
 <figure>
-  <img src="img/37-export.webp" width="912" height="777" alt="Exporter en PDF" loading="lazy">
+  <img src="img/37-export.webp" width="912" height="811" alt="Exporter en PDF" loading="lazy">
   <figcaption><b>Exporter en PDF.</b> Nom du fichier, emplacement, mise en page et contenu.</figcaption>
 </figure>
 
 <ol class="steps">
   <li><b>Nom du fichier</b> et <b>Emplacement</b> : par défaut le titre de la pièce, dans son dossier. <b>Parcourir…</b> ouvre le sélecteur du système ; le chemin complet s’affiche en dessous.</li>
   <li><b>Mise en page</b> : un des cinq modèles, chacun avec son aperçu, ou un de vos modèles enregistrés.</li>
-  <li><b>Contenu</b> : liste des personnages, personnages présents à chaque scène, typographie française.</li>
+  <li><b>Contenu</b> : toute la pièce ou le texte d’un rôle, liste des personnages, personnages présents à chaque scène, typographie française.</li>
   <li><b>Exporter →</b></li>
 </ol>
 
@@ -59,6 +59,7 @@
 <h2 id="contenu">Le contenu<a class="anchor" href="#contenu" aria-label="Lien vers cette section">#</a></h2>
 
 <ul>
+  <li><b>Exporter</b> : toute la pièce, ou le texte d’un rôle (voir <a href="#role">plus bas</a>).</li>
   <li><b>Inclure la liste des personnages après le titre</b>, dans l’ordre de la distribution (avec les descriptions), d’apparition, ou par nombre de répliques.</li>
   <li><b>Personnages présents au début de chaque scène.</b></li>
   <li><b>Typographie française</b> : guillemets « », espaces insécables avant <code>; : ! ?</code>, points de suspension, apostrophes courbes.</li>
@@ -95,7 +96,7 @@
 <p>La démonstration a été exportée avec le modèle <b>Édition</b> et les personnages présents à chaque scène :</p>
 
 <figure>
-  <img src="img/37b-export-edition.webp" width="912" height="777" alt="Modèle Édition choisi, case « Personnages présents au début de chaque scène » cochée" loading="lazy">
+  <img src="img/37b-export-edition.webp" width="912" height="811" alt="Modèle Édition choisi, case « Personnages présents au début de chaque scène » cochée" loading="lazy">
   <figcaption><b>Modèle Édition choisi</b>, case « Personnages présents au début de chaque scène » cochée.</figcaption>
 </figure>
 
@@ -122,6 +123,30 @@
   <img src="img/39-notification.webp" width="321" height="116" alt="Fin d’export, avec le bouton Ouvrir" loading="lazy">
   <figcaption><b>Fin d’export</b>, avec le bouton Ouvrir.</figcaption>
 </figure>
+
+<h2 id="role">Le texte d’un rôle<a class="anchor" href="#role" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Pour qu’un comédien apprenne son texte : ses scènes, ses répliques, et avant chacune la fin de la réplique qui l’appelle. Placez le curseur dans une réplique du personnage, puis palette → <b>Exporter le texte d’un rôle…</b> : la fenêtre d’export s’ouvre en PDF, ce rôle déjà choisi, et le nom du fichier le porte (<code>La Dernière Lumière - MARTHE</code>). Depuis <b>Exporter en PDF…</b> ou <b>Exporter en ODT…</b>, le même choix se fait dans <b>Contenu</b>.</p>
+
+<figure>
+  <img src="img/43-texte-du-role.webp" width="880" height="189" alt="Contenu : « le rôle : MARTHE » à la place de toute la pièce" loading="lazy">
+  <figcaption><b>Contenu</b> : « le rôle : MARTHE » à la place de toute la pièce. La liste des personnages laisse la place au nom du rôle.</figcaption>
+</figure>
+
+<ul>
+  <li>la page de titre porte « Texte du rôle » et le personnage, avec sa description ;</li>
+  <li>seuls restent les actes et les scènes où il parle, les didascalies qui le nomment ou qui suivent ses répliques ;</li>
+  <li>la <b>réplique d’appel</b>, en gris : le nom de celui qui parle avant lui, et ses huit derniers mots, sans les didascalies ; les vers y sont séparés par « / ».</li>
+</ul>
+
+<p>La mise en page choisie s’applique au rôle comme à la pièce.</p>
+
+<div class="pages">
+  <figure class="page">
+  <img src="img/44-role-pdf.webp" width="642" height="908" alt="Le rôle de MARTHE, modèle Manuscrit de travail : chaque réplique de PAUL est réduite à sa fin, en gris, au-dessus de la réponse de MARTHE" loading="lazy">
+  <figcaption><b>Le rôle de MARTHE</b>, modèle Manuscrit de travail : chaque réplique de PAUL est réduite à sa fin, en gris, au-dessus de la réponse de MARTHE.</figcaption>
+</figure>
+</div>
 
 <h2 id="odt">Le résultat en ODT<a class="anchor" href="#odt" aria-label="Lien vers cette section">#</a></h2>
 

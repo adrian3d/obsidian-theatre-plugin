@@ -76,6 +76,9 @@ em { font-style: italic; } strong { font-weight: bold; }
 .reply { margin-top: .6em; }
 .reply .name { ${nameCss(o)} }
 .cont { text-indent: 0 !important; }
+.cue { margin: .9em ${o.dialogueRightIndent}mm 0 ${o.dialogueIndent}mm; font-size: ${fs - 1}pt; color: #666; }
+.cue .name { ${nameCss(o)} }
+.cue + .character, .cue + .reply { margin-top: .2em; }
 .stage { font-style: italic; text-align: ${o.stageAlign}; margin: .7em ${stageRight}mm .7em ${o.stageIndent}mm;
   ${o.stageSmall ? `font-size: ${fs - 2}pt; color: #555;` : ''} }
 .stage em { font-style: normal; }
@@ -113,7 +116,7 @@ ${rules}`;
 const placeData = (at: Place) =>
   `data-act="${h(at.act)}" data-scene="${h(at.scene)}" data-act-no="${at.actNo}" data-scene-no="${at.sceneNo}"`;
 
-const TAG: Record<Exclude<LaidItem['kind'], 'reply' | 'text'>, [string, string]> = {
+const TAG: Record<Exclude<LaidItem['kind'], 'reply' | 'text' | 'cue'>, [string, string]> = {
   title:           ['h1', 'title'],
   charListHeading: ['h2', 'cast-heading'],
   charListItem:    ['p', 'cast-item'],
@@ -149,6 +152,7 @@ export function laidToHtml(items: LaidItem[], o: LayoutOptions): string {
       case 'reply':     return replyHtml(item, o, data);
       case 'text':      return `<p class="text" ${data}>${inline(item.text)}</p>`;
       case 'stage':     return `<p class="stage" ${data}>${inline(item.text)}</p>`;
+      case 'cue':       return `<p class="cue" ${data}><span class="name">${h(displayName(item.name, o))}</span>&nbsp;: ${inline(item.text)}</p>`;
       case 'sceneCast': return `<p class="scene-cast" ${data}>${h(o.nameCase === 'small-caps' ? displayName(item.text, o) : item.text)}</p>`;
       default: {
         const [tag, cls] = TAG[item.kind];

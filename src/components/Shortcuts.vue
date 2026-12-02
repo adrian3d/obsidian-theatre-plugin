@@ -57,6 +57,7 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: ['statistiques'],      label: 'Répliques par personnage et objectif d’écriture' },
       { keys: ['découper'],          label: 'Découper la pièce en dossiers / fichiers' },
       { keys: ['exporter'],          label: 'Exporter la pièce en .odt ou en .pdf' },
+      { keys: ['rôle'],              label: 'Texte d’un rôle, avec ses répliques d’appel, pour le comédien' },
       { keys: ['raccourcis'],        label: 'Afficher cette fenêtre' },
     ],
   },

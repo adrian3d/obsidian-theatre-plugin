@@ -12,6 +12,8 @@ export interface ExportOptions {
   includeSceneCast:      boolean;                // personnages présents au début de chaque scène
   frenchTypography:      boolean;
   layout:                LayoutOptions;
+  /** Texte d'un rôle : ses scènes et ses répliques, chacune précédée de sa réplique d'appel. */
+  role?:                 string | null;
 }
 
 export type PlainKind =
@@ -24,7 +26,9 @@ export type PlainKind =
 export type ScriptItem =
   | { kind: PlainKind; text: string }
   | { kind: 'dialogue'; lines: string[] }
-  | { kind: 'text'; text: string };
+  | { kind: 'text'; text: string }
+  /** Réplique d'appel : la fin de la réplique qui précède celle du rôle. */
+  | { kind: 'cue'; name: string; text: string };
 
 /** Personnages présents dans chaque scène : index du bloc `scene` → noms, dans l'ordre d'apparition. */
 function buildSceneCasts(blocks: Block[]): Map<number, string[]> {
@@ -157,6 +161,7 @@ export function buildScript(source: string, cast: CastMember[], options: Omit<Ex
     }
   }
   flushDialogue();
+  if (options.role) return roleScript(items, options.role, descriptions.get(nameKey(options.role)) ?? '');
   // Pièce sans titre « # » : la liste demandée ouvre le document.
   if (characters.length > 0 && !charListInserted) {
     const body = items.splice(0);
@@ -164,4 +169,94 @@ export function buildScript(source: string, cast: CastMember[], options: Omit<Ex
     items.push(...body);
   }
   return items;
+}
+
+/** Ce qu'un comédien entend avant de parler : les derniers mots suffisent, sans les didascalies. */
+const CUE_WORDS = 8;
+
+/** Les vers cités restent séparés par « / », comme dans une citation. */
+function cueText(lines: string[]): string {
+  const verses = lines.map(l => l.replace(/\*[^*]+\*/g, ' ').split(/\s+/).filter(Boolean)).filter(w => w.length > 0);
+  const kept: string[][] = [];
+  let count = 0;
+  for (let i = verses.length - 1; i >= 0 && count < CUE_WORDS; i--) {
+    const take = verses[i].slice(-(CUE_WORDS - count));
+    kept.unshift(take);
+    count += take.length;
+  }
+  const total = verses.reduce((n, w) => n + w.length, 0);
+  const text  = kept.map(w => w.join(' ')).join(' / ');
+  return total > count ? `… ${text}` : text;
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Le texte d'un rôle, tiré de la pièce mise en forme : titre, actes et scènes où il parle, ses répliques précédées
+ * de leur réplique d'appel, les didascalies qui suivent ses répliques ou le nomment.
+ */
+export function roleScript(items: ScriptItem[], role: string, description: string): ScriptItem[] {
+  const out: ScriptItem[] = [];
+  const isRole   = (name: string) => nameKey(name) === nameKey(role);
+  const namesRole = new RegExp(`(^|[^\\p{L}])${escapeRegExp(role)}(?![\\p{L}])`, 'iu');
+  let headings: ScriptItem[] = [];
+  let speaker: string | null = null;
+  let previous: { name: string; lines: string[] } | null = null;
+  let titled = false;
+
+  const open = () => { out.push(...headings); headings = []; };
+  const heading = () => {
+    if (titled) return;
+    out.push({ kind: 'charListHeading', text: 'Texte du rôle' }, { kind: 'charListItem', text: description ? `${role}, ${description}` : role });
+    titled = true;
+  };
+
+  for (const item of items) {
+    switch (item.kind) {
+      case 'title':
+        out.push(item);
+        heading();
+        break;
+      case 'act':
+        headings = [item];
+        speaker = null; previous = null;
+        break;
+      case 'scene':
+        headings = [...headings.filter(h => h.kind === 'act'), item];
+        speaker = null; previous = null;
+        break;
+      case 'sceneCast':
+        headings.push(item);
+        break;
+      case 'character':
+        speaker = item.text;
+        if (!isRole(item.text)) { previous = { name: item.text, lines: [] }; break; }
+        heading();
+        open();
+        if (previous) {
+          const text = cueText(previous.lines);
+          if (text) out.push({ kind: 'cue', name: previous.name, text });
+        }
+        previous = null;
+        out.push(item);
+        break;
+      case 'dialogue':
+        if (speaker && isRole(speaker)) out.push(item);
+        else previous?.lines.push(...item.lines);
+        break;
+      case 'stage':
+        if ((speaker && isRole(speaker)) || namesRole.test(item.text)) { heading(); open(); out.push(item); }
+        break;
+    }
+  }
+  return out;
+}
+
+/** Personnages qu'on peut exporter en rôle : la distribution d'abord, puis ceux qui parlent sans y être. */
+export function roleChoices(source: string, cast: CastMember[]): string[] {
+  const names = cast.map(m => m.name);
+  for (const b of parseDocument(stripNotes(source))) {
+    if (b.type === 'character' && b.character && !names.some(n => nameKey(n) === nameKey(b.character!))) names.push(b.character);
+  }
+  return names;
 }

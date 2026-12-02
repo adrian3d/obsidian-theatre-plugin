@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef } from 'vue';
+import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import type { ExportFormat } from '../exporters';
 import type { ExportOptions } from '../script';
 import { presetOf, type LayoutOptions, type LayoutPreset, type SavedLayout } from '../layout';
@@ -21,6 +21,9 @@ const props = defineProps<{
   initialSaved:      SavedLayout[];
   /** Choix du dernier export ; null : celui du modèle. */
   initialSceneCast?: boolean | null;
+  /** Personnages dont on peut exporter le texte du rôle. */
+  roles?:            string[];
+  initialRole?:      string | null;
   onBrowse:          (dir: string, name: string) => Promise<BrowseResult | null>;
 }>();
 const emit = defineEmits<{
@@ -44,6 +47,14 @@ const characterList = shallowRef(props.hasCast);
 const order         = shallowRef<ExportOptions['characterListOrder']>(props.hasCast ? 'cast' : 'appearance');
 const typography    = shallowRef(props.initialTypography);
 const layoutName    = shallowRef(initialPreset?.saved ? initialPreset.label : '');
+const role          = shallowRef(props.initialRole ?? null);
+
+const fileFor = (r: string | null) => (r ? `${props.initialFilename} - ${r}` : props.initialFilename);
+if (role.value) filename.value = fileFor(role.value);
+// Le nom proposé suit le rôle choisi, tant que l'auteur ne l'a pas changé.
+watch(role, (next, previous) => {
+  if (filename.value === fileFor(previous)) filename.value = fileFor(next);
+});
 
 const target = useTemplateRef<InstanceType<typeof ExportTarget>>('target');
 
@@ -74,6 +85,7 @@ function confirm(): void {
     includeSceneCast:     sceneCast.value,
     frenchTypography:     typography.value,
     layout:               draft.cleaned(),
+    role:                 role.value,
   });
 }
 </script>
@@ -106,7 +118,9 @@ function confirm(): void {
     v-model:order="order"
     v-model:scene-cast="sceneCast"
     v-model:typography="typography"
+    v-model:role="role"
     :has-cast="hasCast"
+    :roles="roles"
   />
 
   <div class="theatre-btn-row">

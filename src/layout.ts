@@ -189,6 +189,7 @@ export interface ReplyLine { text: string; number: number | null }
 
 export type LaidItem =
   | { kind: 'title' | 'charListHeading' | 'charListItem' | 'act' | 'scene' | 'sceneCast' | 'stage' | 'text'; text: string; at: Place }
+  | { kind: 'cue'; name: string; text: string; at: Place }
   | {
       kind:   'reply';
       /** null : suite d'une réplique interrompue par une didascalie. */
@@ -277,6 +278,7 @@ export function applyLayout(items: ScriptItem[], o: LayoutOptions, start = { ver
     }
     flushName();
     if (item.kind === 'character') { pendingName = item.text; continue; }
+    if (item.kind === 'cue') { out.push({ ...item, at }); continue; }
     if (item.kind === 'act')   at = { act: item.text, scene: '', actNo: at.actNo + 1, sceneNo: 0 };
     if (item.kind === 'scene') at = { ...at, scene: item.text, sceneNo: at.sceneNo + 1 };
     const text = item.kind === 'stage' ? stageText(item.text, o) : item.text;

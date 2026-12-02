@@ -579,6 +579,9 @@
   color: var(--text-normal);
 }
 
+.theatre-role-choice .dropdown { flex: 1 1 auto; min-width: 0; }
+.theatre-option-hint { margin: 0 0 0.3em; font-size: 0.85em; color: var(--text-muted); }
+
 .theatre-option-sub {
   display: flex;
   flex-direction: column;

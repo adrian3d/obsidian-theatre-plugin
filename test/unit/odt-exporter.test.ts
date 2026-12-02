@@ -109,7 +109,7 @@ describe('writeOdt : styles', () => {
       'TheatreScene:paragraph', 'TheatreSceneAfterAct:paragraph', 'TheatreSceneCast:paragraph',
       'TheatreCharacter:paragraph', 'TheatreCharacterNumbered:paragraph', 'TheatreAside:paragraph',
       'TheatreDialogue:paragraph', 'TheatreVerse:paragraph', 'TheatreReply:paragraph', 'TheatreReplyNumbered:paragraph',
-      'TheatreName:text', 'TheatreNumber:text', 'TheatreStage:paragraph', 'TheatreText:paragraph',
+      'TheatreName:text', 'TheatreNumber:text', 'TheatreCue:paragraph', 'TheatreStage:paragraph', 'TheatreText:paragraph',
       'TheatreEmphasis:text', 'TheatreStrong:text', 'TheatreRunning:paragraph',
     ]);
   });
@@ -405,6 +405,13 @@ describe('writeOdt : contenu', () => {
 
     expect(content).not.toContain('text:style-name="TheatreTitlePage"');
     expect(paragraphs(content)[0]).toEqual({ tag: 'h', style: 'TheatreActPage', level: 1, xml: 'Acte I' });
+  });
+
+  it('texte d’un rôle : la réplique d’appel en paragraphe TheatreCue, nom du personnage compris, vers séparés par « / »', async () => {
+    const content = (await exportOdt(exportOptions({}, { role: 'OPHÉLIE' }))).xml['content.xml'];
+
+    expect(content).toContain('<text:p text:style-name="TheatreCue"><text:span text:style-name="TheatreName">HAMLET</text:span>\u00a0: … fin ? / Mourir, dormir ; / Rien de plus.</text:p>');
+    expect(content).not.toContain('TheatreCharacter">POLONIUS');
   });
 
   it('exporte sans options avec le manuscrit, sans liste ni typographie', async () => {

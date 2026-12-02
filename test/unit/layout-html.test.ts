@@ -133,6 +133,11 @@ describe('laidToHtml', () => {
     ]);
   });
 
+  it('rend la réplique d’appel du texte d’un rôle : nom du personnage, puis la fin de sa réplique', () => {
+    expect(laidToHtml([{ kind: 'cue', name: 'HAMLET', text: '… voilà la *question*', at: AT }], layout({ nameCase: 'small-caps' })))
+      .toBe(`<p class="cue" ${DATA}><span class="name">Hamlet</span>&nbsp;: … voilà la <em>question</em></p>`);
+  });
+
   it('échappe le HTML du texte et des attributs de place', () => {
     const at: Place = { act: 'Acte "un" & <deux>', scene: '', actNo: 1, sceneNo: 0 };
 

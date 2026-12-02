@@ -139,7 +139,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/rename.ts` | *Pur.* Renommage d'un personnage dans un texte et dans la distribution |
 | `src/lint.ts` | *Pur.* Répliques mal formées, messages des vérifications |
 | `src/typography.ts` | *Pur.* Typographie française (export) |
-| `src/script.ts` | *Pur.* La pièce à exporter (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions`  |
+| `src/script.ts` | *Pur.* La pièce à exporter (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions` ; texte d'un rôle (`roleScript`, répliques d'appel `cue`, `roleChoices`) |
 | `src/layout.ts` | *Pur.* Mise en page : `LayoutOptions`, modèles (`LAYOUT_PRESETS`), `applyLayout` (répliques, didascalie d'ouverture, numérotation, acte et scène de chaque bloc), en-tête et pied (`bands`) |
 | `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) |
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
@@ -299,6 +299,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `show-stats` | — | Afficher le panneau statistiques |
 | `split-into-files` | — | Découper la pièce en dossiers/fichiers |
 | `export-odt` / `export-pdf` | — | Exporter en ODT / en PDF |
+| `export-role` | — | Export PDF du texte d'un rôle, le personnage sous le curseur choisi d'avance |
 | `show-shortcuts` | — | Afficher les raccourcis |
 
 ## Export ODT et PDF
@@ -310,7 +311,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 - Aperçus de la fenêtre : `previewHtml()` rend un extrait fixe avec la CSS du PDF, préfixée par une classe propre à chaque aperçu (`layoutCss(o, scope)`), injectée par `v-html` et réduite par `zoom`
 - PDF : HTML écrit dans un fichier temporaire (une URL `data:` serait trop longue), chargé dans une `BrowserWindow` cachée (`@electron/remote`), mis en pages par `paginate()` (`pdf-paginate.ts`, exécuté dans la fenêtre via `toString()`), puis `printToPDF`. Chromium ne gère pas `string-set` : c'est cette pagination maison qui écrit en-tête et pied (`bands()`) sur chaque page ; elle coupe les répliques entre deux mots ou deux vers et garde nom de personnage et titres avec ce qui suit
 - En-tête et pied : la page de titre n'en a pas, la page qui ouvre un acte n'a que son numéro (`openingBand()`). En ODT, actes et scènes sont des `text:h` de niveaux 1 et 2 et l'en-tête porte des champs `text:chapter` ; pages maîtresses `TheatreFirst` (titre) et `TheatreOpening` (acte), appliquées par les styles automatiques `TheatreTitlePage` et `TheatreActPage` de `content.xml` (LibreOffice ignore `master-page-name` sur un style commun). Le numéro acte-scène-page n'existe qu'en PDF
-- Styles ODT générés depuis `LayoutOptions` : `TheatreTitle`, `TheatreAct`, `TheatreScene` / `TheatreSceneAfterAct`, `TheatreSceneCast`, `TheatreCharacter` (`…Numbered` : numéro en retrait négatif), `TheatreAside`, `TheatreDialogue`, `TheatreVerse` (numéro de vers sur tabulation droite), `TheatreReply` (nom en tête de réplique), `TheatreStage`, `TheatreText`, et les styles de texte `TheatreName`, `TheatreNumber`, `TheatreEmphasis`, `TheatreStrong`
+- Styles ODT générés depuis `LayoutOptions` : `TheatreTitle`, `TheatreAct`, `TheatreScene` / `TheatreSceneAfterAct`, `TheatreSceneCast`, `TheatreCharacter` (`…Numbered` : numéro en retrait négatif), `TheatreAside`, `TheatreDialogue`, `TheatreVerse` (numéro de vers sur tabulation droite), `TheatreReply` (nom en tête de réplique), `TheatreCue` (réplique d'appel du texte d'un rôle), `TheatreStage`, `TheatreText`, et les styles de texte `TheatreName`, `TheatreNumber`, `TheatreEmphasis`, `TheatreStrong`
 - Réplique : nom (`TheatreCharacter`) puis texte (`TheatreDialogue`, ou `TheatreVerse` dès deux vers), ou un seul paragraphe `TheatreReply` quand le nom est en tête de réplique ; les vers sont joints par `<text:line-break/>`
 - Typographie française optionnelle (`frenchTypography`), appliquée avant l'échappement XML
 - Écriture via `fs.writeFileSync` (chemin absolu système, pas chemin vault)

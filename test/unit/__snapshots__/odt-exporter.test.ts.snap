@@ -210,6 +210,12 @@ exports[`writeOdt : styles > retient la feuille de styles complète du manuscrit
         fo:text-transform="none" fo:font-variant="normal" fo:letter-spacing="normal"/>
     </style:style>
 
+    <style:style style:name="TheatreCue" style:family="paragraph">
+      <style:paragraph-properties fo:margin-top="0.57cm" fo:margin-bottom="0cm" fo:margin-left="5.00cm"
+        fo:margin-right="3.00cm" fo:keep-with-next="always"/>
+      <style:text-properties fo:font-size="11pt" fo:color="#666666"/>
+    </style:style>
+
     <style:style style:name="TheatreStage" style:family="paragraph">
       <style:paragraph-properties fo:text-align="center" fo:margin-top="0.44cm" fo:margin-bottom="0.44cm"
         fo:margin-left="2.00cm" fo:margin-right="2.00cm"/>

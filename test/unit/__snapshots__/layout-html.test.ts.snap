@@ -27,6 +27,9 @@ exports[`layoutCss : aperçu (avec portée) > retient la feuille complète de l�
 .theatre-preview-3 .reply { margin-top: .6em; }
 .theatre-preview-3 .reply .name { font-variant: small-caps; letter-spacing: .06em; font-weight: normal; }
 .theatre-preview-3 .cont { text-indent: 0 !important; }
+.theatre-preview-3 .cue { margin: .9em 0mm 0 0mm; font-size: 9.5pt; color: #666; }
+.theatre-preview-3 .cue .name { font-variant: small-caps; letter-spacing: .06em; font-weight: normal; }
+.theatre-preview-3 .cue + .character, .theatre-preview-3 .cue + .reply { margin-top: .2em; }
 .theatre-preview-3 .stage { font-style: italic; text-align: justify; margin: .7em 6mm .7em 6mm;
    }
 .theatre-preview-3 .stage em { font-style: normal; }
@@ -82,6 +85,9 @@ em { font-style: italic; } strong { font-weight: bold; }
 .reply { margin-top: .6em; }
 .reply .name { text-transform: uppercase; letter-spacing: .05em; font-weight: bold; }
 .cont { text-indent: 0 !important; }
+.cue { margin: .9em 30mm 0 50mm; font-size: 11pt; color: #666; }
+.cue .name { text-transform: uppercase; letter-spacing: .05em; font-weight: bold; }
+.cue + .character, .cue + .reply { margin-top: .2em; }
 .stage { font-style: italic; text-align: center; margin: .7em 20mm .7em 20mm;
   font-size: 10pt; color: #555; }
 .stage em { font-style: normal; }
@@ -133,6 +139,9 @@ exports[`previewHtml > retient l’aperçu complet du manuscrit 1`] = `
 .apercu .reply { margin-top: .6em; }
 .apercu .reply .name { text-transform: uppercase; letter-spacing: .05em; font-weight: bold; }
 .apercu .cont { text-indent: 0 !important; }
+.apercu .cue { margin: .9em 30mm 0 50mm; font-size: 11pt; color: #666; }
+.apercu .cue .name { text-transform: uppercase; letter-spacing: .05em; font-weight: bold; }
+.apercu .cue + .character, .apercu .cue + .reply { margin-top: .2em; }
 .apercu .stage { font-style: italic; text-align: center; margin: .7em 20mm .7em 20mm;
   font-size: 10pt; color: #555; }
 .apercu .stage em { font-style: normal; }

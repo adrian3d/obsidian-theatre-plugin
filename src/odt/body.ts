@@ -17,7 +17,7 @@ function inlineMarkdown(xml: string): string {
     .replace(/\*([^*]+)\*/g, '<text:span text:style-name="TheatreEmphasis">$1</text:span>');
 }
 
-const STYLE: Record<Exclude<LaidItem['kind'], 'reply' | 'act' | 'scene' | 'text' | 'stage'>, string> = {
+const STYLE: Record<Exclude<LaidItem['kind'], 'reply' | 'act' | 'scene' | 'text' | 'stage' | 'cue'>, string> = {
   title:           'TheatreTitlePage',
   charListHeading: 'TheatreCharListHeading',
   charListItem:    'TheatreCharListItem',
@@ -56,6 +56,7 @@ export function laidToOdtBody(items: LaidItem[], o: LayoutOptions): string {
       case 'reply': return replyXml(item, o);
       case 'text':  return para('TheatreText', inlineMarkdown(x(item.text)));
       case 'stage': return para('TheatreStage', inlineMarkdown(x(item.text)));
+      case 'cue':   return para('TheatreCue', `${span('TheatreName', x(displayName(item.name, o)))}\u00a0: ${inlineMarkdown(x(item.text))}`);
       case 'act':   return heading('TheatreActPage', 1, x(item.text));
       case 'scene': return heading(items[i - 1]?.kind === 'act' ? 'TheatreSceneAfterAct' : 'TheatreScene', 2, x(item.text));
       case 'sceneCast': return para(STYLE.sceneCast, x(displayName(item.text, o)));

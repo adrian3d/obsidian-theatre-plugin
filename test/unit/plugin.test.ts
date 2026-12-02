@@ -60,6 +60,7 @@ describe('TheatreWriterPlugin', () => {
       ['split-into-files', 'Découper en actes/scènes (dossiers + fichiers)', null],
       ['export-odt', 'Exporter en ODT…', null],
       ['export-pdf', 'Exporter en PDF…', null],
+      ['export-role', 'Exporter le texte d’un rôle…', null],
       ['show-shortcuts', 'Afficher les raccourcis', null],
     ].sort(byId));
   });
@@ -71,7 +72,7 @@ describe('TheatreWriterPlugin', () => {
 
   it('les commandes liées à un fichier ne sont proposées qu’avec un fichier Markdown actif', async () => {
     const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n', 'P/image.png': '' });
-    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'complete-character-sheets', 'add-link', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf'];
+    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'complete-character-sheets', 'add-link', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-role'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;
