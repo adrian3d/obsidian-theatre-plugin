@@ -61,16 +61,23 @@ describe('insertNumberedScene', () => {
 
     insertNumberedScene(editor as never);
 
-    expect(editor.marked()).toBe('### Scène I - Le bal\n\n### Scène II - Le bal\n\n|\n\n');
+    expect(editor.marked()).toBe('### Scène I - Le bal\n\n### Scène II\n\n|\n\n');
   });
 
-  it('renumérote tout le document, y compris les scènes avant le curseur', () => {
+  it('dans un fichier sans actes, garde le numéro de la première scène : « Scène 4.md » d’une pièce découpée', () => {
     const editor = FakeEditor.at('### Scène 4\n|');
 
     insertNumberedScene(editor as never);
 
-    // NOTE: comportement actuel discutable : dans un fichier de scène d’une pièce découpée (« Scène 4.md »), la scène 4 devient 1.
-    expect(editor.getValue()).toBe('### Scène 1\n\n### Scène 2\n\n\n');
+    expect(editor.getValue()).toBe('### Scène 4\n\n### Scène 5\n\n\n');
+  });
+
+  it('dans un fichier sans actes, renumérote les scènes suivantes à partir de la première', () => {
+    const editor = FakeEditor.at('### Scène 4\n|\n### Scène 5\n');
+
+    insertNumberedScene(editor as never);
+
+    expect(editor.getValue()).toBe('### Scène 4\n\n### Scène 5\n\n\n\n### Scène 6\n');
   });
 
   it('commence à la scène 1 sans scène précédente ni suivante', () => {

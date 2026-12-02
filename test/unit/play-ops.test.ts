@@ -225,14 +225,22 @@ describe('makeRoomAfter', () => {
     expect(app.paths()).toEqual(['P/Scène 1.md', 'P/Scène 2.md']);
   });
 
-  it('pour une scène non numérotée, décale tout et libère le numéro 1', async () => {
+  it('après un fichier non numéroté rangé avant les scènes (« Notes »), libère le numéro 1', async () => {
     const app = FakeApp.with({ 'P/Scène 1.md': '', 'P/Notes.md': '' });
 
     const free = await makeRoomAfter(app as never, app.folder('P') as never, app.file('P/Notes.md') as never);
 
-    // NOTE: comportement actuel discutable : « après » une scène non numérotée revient à insérer en tête.
     expect(free).toBe(1);
     expect(app.paths()).toEqual(['P/Notes.md', 'P/Scène 2.md']);
+  });
+
+  it('après un fichier non numéroté rangé après les scènes (« Zéphyr »), prend le numéro suivant sans rien décaler', async () => {
+    const app = FakeApp.with({ 'P/Scène 1.md': '', 'P/Scène 2.md': '', 'P/Zéphyr.md': '' });
+
+    const free = await makeRoomAfter(app as never, app.folder('P') as never, app.file('P/Zéphyr.md') as never);
+
+    expect(free).toBe(3);
+    expect(app.paths()).toEqual(['P/Scène 1.md', 'P/Scène 2.md', 'P/Zéphyr.md']);
   });
 
   it('ne compte que les fichiers dont le nom porte un numéro de scène', () => {

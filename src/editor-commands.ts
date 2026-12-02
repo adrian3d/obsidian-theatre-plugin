@@ -1,5 +1,5 @@
 import type { Editor } from 'obsidian';
-import { applyLineEdits, nextSceneHeading, renumberHeadings, usesContinuousNumbering } from './numbering';
+import { applyLineEdits, firstSceneNumber, nextSceneHeading, renumberHeadings, usesContinuousNumbering } from './numbering';
 
 /** Remplace uniquement la portion qui change : une seule étape d'annulation, curseur et défilement préservés ailleurs. */
 export function replaceDocument(editor: Editor, next: string): void {
@@ -31,7 +31,7 @@ export function insertNumberedScene(editor: Editor): void {
   const before  = at > 0 && lines[at - 1].trim() !== '' ? [''] : [];
   const after   = at < lines.length && lines[at].trim() !== '' ? [''] : [];
   const next    = [...lines.slice(0, at), ...before, nextSceneHeading(lines, at), '', '', ...after, ...lines.slice(at)];
-  const edits   = renumberHeadings(next, usesContinuousNumbering(lines));
+  const edits   = renumberHeadings(next, usesContinuousNumbering(lines), firstSceneNumber(lines));
 
   replaceDocument(editor, applyLineEdits(next, edits).join('\n'));
   editor.setCursor({ line: at + before.length + 2, ch: 0 });

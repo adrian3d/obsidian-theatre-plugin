@@ -59,9 +59,12 @@ describe('sceneNumberOf', () => {
     expect(sceneNumberOf(name)).toBeNull();
   });
 
-  it('lit « Scène dix » comme le nombre romain DIX', () => {
-    // NOTE: comportement actuel discutable : un mot fait de lettres romaines (« dix », « mi ») est lu comme un numéro.
-    expect(sceneNumberOf('Scène dix')).toBe(509);
+  it.each(['Scène dix', 'Scène mi', 'Scène Dix', 'Scène vil'])('ne prend pas le mot « %s » pour un nombre romain', name => {
+    expect(sceneNumberOf(name)).toBeNull();
+  });
+
+  it.each([['Scène iv', 4], ['Scène xli', 41], ['Scène DIX', 509], ['Scène MCM', 1900]])('lit « %s » comme %i', (name, n) => {
+    expect(sceneNumberOf(name)).toBe(n);
   });
 });
 
@@ -245,9 +248,8 @@ describe('applyLineEdits', () => {
 });
 
 describe('nextSceneHeading', () => {
-  it('reprend la scène précédente du même acte avec le numéro suivant et son titre', () => {
-    // NOTE: comportement actuel discutable : la nouvelle scène hérite du sous-titre de la précédente (« - Le bal »).
-    expect(nextSceneHeading(['## Acte I', '### Scène 2 - Le bal', 'texte'], 3)).toBe('### Scène 3 - Le bal');
+  it('reprend le numéro suivant de la scène précédente, sans son sous-titre', () => {
+    expect(nextSceneHeading(['## Acte I', '### Scène 2 - Le bal', 'texte'], 3)).toBe('### Scène 3');
   });
 
   it('garde le style romain minuscule de la scène précédente', () => {
@@ -262,8 +264,8 @@ describe('nextSceneHeading', () => {
     expect(nextSceneHeading(['### Scène 2', '### Prologue', 'texte'], 3)).toBe('### Scène 3');
   });
 
-  it('ne remonte pas au-delà d’un titre d’acte et prend la scène suivante, renumérotée 1', () => {
-    expect(nextSceneHeading(['## Acte I', '### Scène 2', '## Acte II', '### Scène IV - Fin'], 3)).toBe('### Scène I - Fin');
+  it('ne remonte pas au-delà d’un titre d’acte et prend la scène suivante, renumérotée 1, sans son sous-titre', () => {
+    expect(nextSceneHeading(['## Acte I', '### Scène 2', '## Acte II', '### Scène IV - Fin'], 3)).toBe('### Scène I');
   });
 
   it('cherche la scène suivante au-delà des actes', () => {

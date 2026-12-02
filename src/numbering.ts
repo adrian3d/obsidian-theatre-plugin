@@ -31,11 +31,17 @@ function fromRoman(s: string): number {
   return total;
 }
 
+/**
+ * Chiffres, ou romains en capitales (« IV », « MCM »), ou en minuscules limités à i, v, x, l (« iv ») :
+ * en minuscules, c, d et m font surtout des mots (« dix », « mi ») que l'on prendrait pour des numéros.
+ */
 function parseToken(token: string): NumberToken | null {
   if (/^\d+$/.test(token)) return { value: parseInt(token, 10), roman: false, lower: false };
   const upper = token.toUpperCase();
+  const lower = token === token.toLowerCase();
   if (!upper || !ROMAN_RE.test(upper)) return null;
-  return { value: fromRoman(upper), roman: true, lower: token !== upper };
+  if (token !== upper && !(lower && /^[ivxl]+$/.test(token))) return null;
+  return { value: fromRoman(upper), roman: true, lower };
 }
 
 function formatNumber(n: number, like: NumberToken): string {
@@ -53,6 +59,12 @@ function matchScene(name: string): { m: RegExpMatchArray; token: NumberToken } |
 /** Numéro d'une scène d'après son titre ou son nom de fichier (« Scène 3 - Le bal » → 3). */
 export function sceneNumberOf(name: string): number | null {
   return matchScene(name.trim())?.token.value ?? null;
+}
+
+/** « Scène » et son numéro dans le style de `name`, sans sous-titre : le titre d'une scène nouvelle. */
+function bareSceneName(name: string, n: number): string | null {
+  const found = matchScene(name.trim());
+  return found ? `${found.m[1]}${found.m[2]}${formatNumber(n, found.token)}` : null;
 }
 
 /** Remplace le numéro d'une scène en gardant son style (chiffres ou romains), sans suffixe intercalaire. */
@@ -100,15 +112,15 @@ export function usesContinuousNumbering(lines: string[]): boolean {
  * Numérote les actes à la suite et les scènes à partir de 1 dans chaque acte,
  * ou à la suite d'un acte à l'autre si la pièce est numérotée ainsi.
  */
-export function renumberHeadings(lines: string[], continuous = usesContinuousNumbering(lines)): LineEdit[] {
+export function renumberHeadings(lines: string[], continuous = usesContinuousNumbering(lines), firstScene = 1): LineEdit[] {
   const edits: LineEdit[] = [];
-  let act = 0, scene = 0;
+  let act = 0, scene = firstScene - 1;
 
   for (let i = frontmatterLineCount(lines); i < lines.length; i++) {
     const t = lines[i].trimEnd();
 
     if (/^#{1,2}\s/.test(t)) {
-      if (!continuous) scene = 0;
+      if (!continuous) scene = /^##\s/.test(t) ? 0 : firstScene - 1;
       const m = t.match(ACT_HEADING_RE);
       const token = m && parseToken(m[4]);
       if (m && token) {
@@ -146,8 +158,23 @@ export function nextSceneHeading(lines: string[], at: number): string {
     return null;
   };
   const previous = nearest(at - 1, -1);
-  if (previous) return `### ${withSceneNumber(previous, sceneNumberOf(previous)! + 1)}`;
+  if (previous) return `### ${bareSceneName(previous, sceneNumberOf(previous)! + 1)}`;
   const following = nearest(at, 1);
-  if (following) return `### ${withSceneNumber(following, 1)}`;
+  if (following) return `### ${bareSceneName(following, 1)}`;
   return '### Scène 1';
+}
+
+/**
+ * Numéro de la première scène d'un fichier sans actes, d'où partir pour renuméroter : le fichier
+ * « Scène 4 » d'une pièce découpée commence à 4. Un fichier avec actes repart à 1 dans chaque acte.
+ */
+export function firstSceneNumber(lines: string[]): number {
+  let first: number | null = null;
+  for (let i = frontmatterLineCount(lines); i < lines.length; i++) {
+    const t = lines[i].trimEnd();
+    if (/^##\s/.test(t)) return 1;
+    const h = t.match(SCENE_HEADING_RE);
+    if (first === null && h) first = sceneNumberOf(h[2]);
+  }
+  return first ?? 1;
 }

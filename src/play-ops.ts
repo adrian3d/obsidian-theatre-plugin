@@ -127,8 +127,11 @@ export async function renumberSplitScenes(app: App, root: TFolder): Promise<numb
 
 /** Renumérote les scènes du dossier en laissant libre le numéro qui suit `after` ; renvoie ce numéro. */
 export async function makeRoomAfter(app: App, folder: TFolder, after: TFile): Promise<number> {
-  const scenes = numberedScenes(folder);
-  const gap    = scenes.indexOf(after) + 1;
+  const scenes   = numberedScenes(folder);
+  const ordered  = sortedMdFiles(folder);
+  const position = ordered.indexOf(after);
+  // Rang selon l'ordre du dossier : `after` peut ne pas être numéroté (un fichier de notes rangé parmi les scènes).
+  const gap      = scenes.filter(s => ordered.indexOf(s) <= position).length;
   await applySceneMoves(app, sequentialMoves(scenes, i => (i < gap ? i + 1 : i + 2)));
   return gap + 1;
 }
