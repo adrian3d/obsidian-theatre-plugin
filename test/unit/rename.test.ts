@@ -96,14 +96,17 @@ describe('renameInCastValue', () => {
     expect(renameInCastValue(['Hamlet, prince'], 'HAMLET', 'LE PRINCE')).toEqual(['LE PRINCE, prince']);
   });
 
-  it('retire l’ancien nom d’une liste où le nouveau existe déjà', () => {
-    // NOTE: comportement actuel discutable : la description de l’ancien nom est perdue, alors que la forme table la reporte.
-    expect(renameInCastValue(['HAMLET, prince', 'LE PRINCE'], 'HAMLET', 'LE PRINCE')).toEqual(['LE PRINCE']);
+  it('fusionne dans le nouveau nom déjà listé en lui reportant la description de l’ancien', () => {
+    expect(renameInCastValue(['HAMLET, prince', 'LE PRINCE'], 'HAMLET', 'LE PRINCE')).toEqual(['LE PRINCE, prince']);
+    expect(renameInCastValue([{ HAMLET: 'prince' }, { 'LE PRINCE': null }], 'HAMLET', 'LE PRINCE')).toEqual([{ 'LE PRINCE': 'prince' }]);
   });
 
-  it('supprime le personnage d’une liste lors d’un renommage qui ne change que la casse', () => {
-    // NOTE: comportement actuel discutable : « Hamlet » → « HAMLET » vide la distribution au lieu de corriger la casse.
-    expect(renameInCastValue(['Hamlet, prince', 'OPHÉLIE'], 'Hamlet', 'HAMLET')).toEqual(['OPHÉLIE']);
+  it('fusionne sans toucher à la description du nouveau nom quand il en a une', () => {
+    expect(renameInCastValue(['HAMLET, prince', 'LE PRINCE, héritier'], 'HAMLET', 'LE PRINCE')).toEqual(['LE PRINCE, héritier']);
+  });
+
+  it('corrige la casse d’un nom de la liste, à sa place : « Hamlet » → « HAMLET »', () => {
+    expect(renameInCastValue(['Hamlet, prince', 'OPHÉLIE'], 'Hamlet', 'HAMLET')).toEqual(['HAMLET, prince', 'OPHÉLIE']);
   });
 
   it('renomme un élément objet d’une liste et laisse les objets à plusieurs clés', () => {
@@ -131,24 +134,22 @@ describe('renameInCastValue', () => {
       .toEqual({ 'LE PRINCE': 'prince' });
   });
 
-  it('perd la description de l’ancien nom quand le nouveau, sans description, le suit dans la table', () => {
-    // NOTE: comportement actuel discutable : le report dépend de l’ordre des clés ; ici « prince » est écrasé par null.
+  it('reporte la description de l’ancien nom quel que soit l’ordre des clés de la table', () => {
     expect(renameInCastValue({ HAMLET: 'prince', 'LE PRINCE': null }, 'HAMLET', 'LE PRINCE'))
-      .toEqual({ 'LE PRINCE': null });
+      .toEqual({ 'LE PRINCE': 'prince' });
   });
 
-  it('supprime le personnage d’une table lors d’un renommage qui ne change que la casse', () => {
-    // NOTE: comportement actuel discutable : « Hamlet » → « HAMLET » retire l’entrée de la table.
-    expect(renameInCastValue({ Hamlet: 'prince', OPHÉLIE: null }, 'Hamlet', 'HAMLET')).toEqual({ OPHÉLIE: null });
+  it('corrige la casse d’une clé de la table, à sa place', () => {
+    const out = renameInCastValue({ Hamlet: 'prince', OPHÉLIE: null }, 'Hamlet', 'HAMLET');
+    expect(out).toEqual({ HAMLET: 'prince', OPHÉLIE: null });
+    expect(Object.keys(out as object)).toEqual(['HAMLET', 'OPHÉLIE']);
   });
 
-  it.each([
-    ['HAMLET, prince\nOPHÉLIE'],
-    [null],
-    [undefined],
-    [42],
-  ])('renvoie tel quel %s', value => {
-    // NOTE: comportement actuel discutable : une distribution en chaîne multiligne, acceptée par parseCast, n’est pas renommée.
+  it('renomme une distribution écrite en bloc de texte, ligne par ligne', () => {
+    expect(renameInCastValue('HAMLET, prince\nOPHÉLIE', 'HAMLET', 'LE PRINCE')).toBe('LE PRINCE, prince\nOPHÉLIE');
+  });
+
+  it.each([[null], [undefined], [42]])('renvoie tel quel %s', value => {
     expect(renameInCastValue(value, 'HAMLET', 'LE PRINCE')).toBe(value);
   });
 });

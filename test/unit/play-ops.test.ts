@@ -268,6 +268,19 @@ describe('renameCharacterInPlay', () => {
     expect(s.characters).toEqual(['LE PRINCE', 'HORATIO']);
   });
 
+  it('corrige la casse d’un nom mal saisi sans le retirer de la distribution : « Hamlet » → « HAMLET »', async () => {
+    const app = FakeApp.with({
+      'P/index.md': '---\npersonnages:\n  - Hamlet, prince\n  - OPHÉLIE\n---\n# P\n',
+      'P/Acte I/Scène 1.md': '**Hamlet :** Être.\n**OPHÉLIE :** Non.\n',
+    });
+
+    await renameCharacterInPlay(app as never, settings([]), app.file('P/Acte I/Scène 1.md') as never, 'Hamlet', 'HAMLET', false);
+
+    expect(app.metadataCache.getFileCache(app.file('P/index.md'))?.frontmatter)
+      .toEqual({ personnages: ['HAMLET, prince', 'OPHÉLIE'] });
+    expect(app.vault.text('P/Acte I/Scène 1.md')).toBe('**HAMLET :** Être.\n**OPHÉLIE :** Non.\n');
+  });
+
   it('ne renomme que les étiquettes sans « aussi dans le texte »', async () => {
     const app = play();
 

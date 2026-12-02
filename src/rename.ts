@@ -41,27 +41,44 @@ export function renameInContent(content: string, from: string, to: string, alsoI
 }
 
 export function renameInCastValue(value: unknown, from: string, to: string): unknown {
-  const fromKey = nameKey(from);
-  const toKey   = nameKey(to);
+  if (typeof value === 'string') return (renameInCastList(value.split('\n'), from, to) as string[]).join('\n');
+  if (Array.isArray(value)) return renameInCastList(value, from, to);
+  if (value && typeof value === 'object') return renameInCastTable(value as Record<string, unknown>, from, to);
+  return value;
+}
 
-  if (Array.isArray(value)) {
-    const hasTarget = value.some(item => itemKey(item) === toKey);
-    return value
-      .filter(item => !(hasTarget && itemKey(item) === fromKey))
-      .map(item => itemKey(item) === fromKey ? renameItem(item, to) : item);
-  }
-  if (value && typeof value === 'object') {
-    const out: Record<string, unknown> = {};
-    const entries = Object.entries(value as Record<string, unknown>);
-    const target  = entries.find(([k]) => nameKey(k) === toKey);
-    for (const [k, v] of entries) {
-      if (nameKey(k) !== fromKey) { out[k] = v; continue; }
-      if (target) { if (!target[1] && v) out[target[0]] = v; continue; }
-      out[to] = v;
-    }
+/** Le nouveau nom est déjà dans la distribution (et ce n'est pas le même personnage, à la casse près). */
+function mergeTarget<T>(items: T[], keyOf: (item: T) => string | null, from: string, to: string): T | undefined {
+  if (nameKey(from) === nameKey(to)) return undefined;
+  return items.find(item => keyOf(item) === nameKey(to));
+}
+
+function renameInCastList(items: unknown[], from: string, to: string): unknown[] {
+  const fromKey = nameKey(from);
+  const target  = mergeTarget(items, itemKey, from, to);
+  if (target === undefined) return items.map(item => (itemKey(item) === fromKey ? renameItem(item, to) : item));
+
+  const description = itemDescription(items.find(item => itemKey(item) === fromKey));
+  return items
+    .filter(item => itemKey(item) !== fromKey)
+    .map(item => (item === target && description && !itemDescription(item) ? describeItem(item, description) : item));
+}
+
+function renameInCastTable(table: Record<string, unknown>, from: string, to: string): Record<string, unknown> {
+  const fromKey = nameKey(from);
+  const entries = Object.entries(table);
+  const target  = mergeTarget(entries, ([k]) => nameKey(k), from, to);
+  const out: Record<string, unknown> = {};
+  if (target === undefined) {
+    for (const [k, v] of entries) out[nameKey(k) === fromKey ? to : k] = v;
     return out;
   }
-  return value;
+  const description = entries.find(([k]) => nameKey(k) === fromKey)?.[1];
+  for (const [k, v] of entries) {
+    if (nameKey(k) === fromKey) continue;
+    out[k] = k === target[0] && !v && description ? description : v;
+  }
+  return out;
 }
 
 function itemKey(item: unknown): string | null {
@@ -76,5 +93,19 @@ function itemKey(item: unknown): string | null {
 function renameItem(item: unknown, to: string): unknown {
   if (typeof item === 'string') return item.replace(/^(\s*)[^,:—–]+?(\s*(?:[,:—–].*)?)$/, `$1${to}$2`);
   if (item && typeof item === 'object') return { [to]: Object.values(item)[0] };
+  return item;
+}
+
+const ITEM_RE = /^\s*[^,:—–]+?\s*[,:—–]\s*(.+)$/;
+
+function itemDescription(item: unknown): unknown {
+  if (typeof item === 'string') return item.match(ITEM_RE)?.[1] ?? null;
+  if (item && typeof item === 'object') return Object.values(item)[0] ?? null;
+  return null;
+}
+
+function describeItem(item: unknown, description: unknown): unknown {
+  if (typeof item === 'string') return `${item.trimEnd()}, ${description}`;
+  if (item && typeof item === 'object') return { [Object.keys(item)[0]]: description };
   return item;
 }
