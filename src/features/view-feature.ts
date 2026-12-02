@@ -2,7 +2,7 @@ import { debounce, type App } from 'obsidian';
 import { PlayReaderView, READER_VIEW_TYPE } from '../reader-view';
 import { PresenceView, PRESENCE_VIEW_TYPE } from '../presence-view';
 import { STATS_VIEW_TYPE, TheatreStatsView } from '../stats-view';
-import { activeMarkdownFile, type Feature } from './feature';
+import { activePlayFile, type Feature } from './feature';
 import { openPlayView } from '../ui/open-at';
 import { attempt } from '../ui/notify';
 
@@ -23,7 +23,7 @@ export const viewFeature: Feature = ({ plugin, app, host }) => {
       id,
       name,
       checkCallback: (checking: boolean) => {
-        const file = activeMarkdownFile(app);
+        const file = activePlayFile(app);
         if (!file) return false;
         if (!checking) attempt(`Ouverture de « ${name} »`, () => openPlayView(app, type, file));
         return true;

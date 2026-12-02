@@ -1,6 +1,6 @@
 import { MarkdownView } from 'obsidian';
 import { SceneSuggestModal, sceneTargets, stepScene } from '../navigation';
-import { activeMarkdownFile, type Feature } from './feature';
+import { activePlayFile, type Feature } from './feature';
 
 /** Scène suivante, précédente, « Aller à la scène… ». */
 export const navigationFeature: Feature = ({ plugin, app }) => {
@@ -24,7 +24,7 @@ export const navigationFeature: Feature = ({ plugin, app }) => {
     id: 'go-to-scene',
     name: 'Aller à la scène…',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (checking) return true;
       const view    = app.workspace.getActiveViewOfType(MarkdownView);

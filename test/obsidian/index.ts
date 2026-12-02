@@ -127,6 +127,7 @@ export class MarkdownView {
     getScroll(): number { return this.scroll; },
   };
   getMode(): string { return this.mode; }
+  getViewData(): string { return (this.editor as { getValue?: () => string } | null)?.getValue?.() ?? ''; }
   async save(): Promise<void> { this.saves++; }
 }
 

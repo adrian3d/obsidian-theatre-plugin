@@ -1,4 +1,5 @@
 import type { LayoutOptions, SavedLayout } from './layout';
+import type { ExportOptions } from './script';
 
 export type BlockType =
   | 'title'
@@ -31,6 +32,11 @@ export interface TheatreSettings {
   exportLayout: Partial<LayoutOptions> | null;
   savedLayouts: SavedLayout[];
   exportSceneCast: boolean | null;
+  /** Liste des personnages du dernier export ; null : réglage par défaut de la fenêtre. */
+  exportCharacterList: boolean | null;
+  exportCharacterOrder: ExportOptions['characterListOrder'] | null;
+  /** Dossier du dernier export de chaque pièce (clé : fichier de sa distribution). */
+  exportDirs: Record<string, string>;
   statusBar: boolean;
   wordsPerMinute: number;
   dailyWordGoal: number;
@@ -49,6 +55,9 @@ export const DEFAULT_SETTINGS: TheatreSettings = {
   exportLayout: null,
   savedLayouts: [],
   exportSceneCast: null,
+  exportCharacterList: null,
+  exportCharacterOrder: null,
+  exportDirs: {},
   statusBar: true,
   wordsPerMinute: 130,
   dailyWordGoal: 0,

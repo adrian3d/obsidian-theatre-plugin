@@ -17,11 +17,15 @@ export interface ExportSetup {
   typography:   boolean;
   layout:       LayoutOptions;
   sceneCast:    boolean | null;
+  characterList: boolean | null;
+  order:        ExportOptions['characterListOrder'] | null;
+  /** Dossier du dernier export de cette pièce, absolu ; null : celui de la pièce. */
+  dir:          string | null;
   /** Rôle choisi d'avance (commande « texte d'un rôle »). */
   role?:        string | null;
   savedLayouts: SavedLayout[];
   saveLayouts:  (saved: SavedLayout[]) => void;
-  confirm:      (absolutePath: string, options: ExportOptions) => void;
+  confirm:      (absolutePath: string, options: ExportOptions, format: ExportFormat) => void;
 }
 
 interface BrowseResult { dir: string; filename?: string }
@@ -33,7 +37,7 @@ export class ExportModal extends VueModal {
     super(app);
     const base = vaultBasePath(app);
     const out  = setup.ctx.outputDir;
-    this.absDir = base && out ? nodePath.join(base, out) : base || out || '';
+    this.absDir = setup.dir || (base && out ? nodePath.join(base, out) : base || out || '');
   }
 
   onOpen(): void {
@@ -44,7 +48,7 @@ export class ExportModal extends VueModal {
   protected component() { return ExportDialog; }
 
   protected props() {
-    const { ctx, format, typography, layout, sceneCast, role, savedLayouts, saveLayouts } = this.setup;
+    const { ctx, format, typography, layout, sceneCast, characterList, order, role, savedLayouts, saveLayouts } = this.setup;
     return {
       format,
       initialFilename:   ctx.defaultFilename,
@@ -54,12 +58,14 @@ export class ExportModal extends VueModal {
       initialLayout:     layout,
       initialSaved:      savedLayouts,
       initialSceneCast:  sceneCast,
+      initialCharacterList: characterList,
+      initialOrder:      order,
       roles:             roleChoices(ctx.raw, ctx.cast),
       initialRole:       role ?? null,
       onSaveLayouts:     saveLayouts,
-      onBrowse:          (dir: string, name: string) => this.browse(dir, name),
-      onConfirm:         (absolutePath: string, options: ExportOptions) => {
-        this.setup.confirm(absolutePath, options);
+      onBrowse:          (dir: string, name: string, chosen: ExportFormat) => this.browse(dir, name, chosen),
+      onConfirm:         (absolutePath: string, options: ExportOptions, chosen: ExportFormat) => {
+        this.setup.confirm(absolutePath, options, chosen);
         this.close();
       },
       onCancel:          () => this.close(),
@@ -67,8 +73,8 @@ export class ExportModal extends VueModal {
   }
 
   /** Dialogue natif « Enregistrer sous », sinon choix d'un dossier du coffre. */
-  private async browse(dir: string, name: string): Promise<BrowseResult | null> {
-    const { ctx, format } = this.setup;
+  private async browse(dir: string, name: string, format: ExportFormat): Promise<BrowseResult | null> {
+    const { ctx } = this.setup;
     const chosen = await showNativeSaveDialog(
       nodePath.join(dir || this.absDir, `${name || ctx.defaultFilename}.${format}`), format);
     if (chosen) return { dir: nodePath.dirname(chosen), filename: nodePath.basename(chosen, `.${format}`) };

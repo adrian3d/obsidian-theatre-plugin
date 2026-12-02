@@ -123,7 +123,7 @@ export class TheatreSettingTab extends PluginSettingTab {
         .setValue(this.settings.authorName)
         .onChange(async v => { this.settings.authorName = v; await this.host.saveSettings(); }));
     this.toggle('Typographie française par défaut',
-      'Coche par défaut l’option de l’export : « », espaces insécables avant ; : ! ?, points de suspension, apostrophes courbes.',
+      'Case de la fenêtre d’export, qui retient le dernier choix : « », espaces insécables avant ; : ! ?, points de suspension, apostrophes courbes.',
       'exportTypography', () => undefined);
   }
 }

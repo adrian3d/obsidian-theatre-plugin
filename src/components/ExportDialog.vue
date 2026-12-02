@@ -12,7 +12,9 @@ import LayoutEditor from './export/LayoutEditor.vue';
 import ContentOptions from './export/ContentOptions.vue';
 import ModalButtons from './ModalButtons.vue';
 
-const props = defineProps<{
+// Sans valeur par défaut, Vue changerait un booléen absent en false.
+const props = withDefaults(defineProps<{
+  /** Format proposé ; la fenêtre laisse choisir l'autre. */
   format:            ExportFormat;
   initialFilename:   string;
   initialDir:        string;
@@ -22,19 +24,23 @@ const props = defineProps<{
   initialSaved:      SavedLayout[];
   /** Choix du dernier export ; null : celui du modèle. */
   initialSceneCast?: boolean | null;
+  /** Choix du dernier export ; null : liste après le titre, dans l'ordre de la distribution s'il y en a une. */
+  initialCharacterList?:  boolean | null;
+  initialOrder?:          ExportOptions['characterListOrder'] | null;
   /** Personnages dont on peut exporter le texte du rôle. */
   roles?:            string[];
   initialRole?:      string | null;
-  onBrowse:          (dir: string, name: string) => Promise<BrowseResult | null>;
-}>();
+  onBrowse:          (dir: string, name: string, format: ExportFormat) => Promise<BrowseResult | null>;
+}>(), { initialSceneCast: null, initialCharacterList: null, initialOrder: null });
 const emit = defineEmits<{
   /** Chemin sans extension : l'exporteur ajoute celle du format. */
-  confirm:     [absolutePath: string, options: ExportOptions];
+  confirm:     [absolutePath: string, options: ExportOptions, format: ExportFormat];
   cancel:      [];
   saveLayouts: [saved: SavedLayout[]];
 }>();
 
 const nodePath = require('path') as typeof import('path');
+const FORMATS: ExportFormat[] = ['pdf', 'odt'];
 
 const draft = provideLayoutDraft(props.initialLayout);
 const { saved, presets, save, forget } = useSavedLayouts(props.initialSaved, list => emit('saveLayouts', list));
@@ -42,10 +48,12 @@ const sceneCast     = shallowRef(props.initialSceneCast ?? presetOf(props.initia
 const current       = computed(() => presetOf(draft.layout, presets.value, sceneCast.value));
 
 const initialPreset = current.value;
+const format        = shallowRef(props.format);
 const filename      = shallowRef(props.initialFilename);
 const dir           = shallowRef(props.initialDir);
-const characterList = shallowRef(props.hasCast);
-const order         = shallowRef<ExportOptions['characterListOrder']>(props.hasCast ? 'cast' : 'appearance');
+const characterList = shallowRef(props.initialCharacterList ?? props.hasCast);
+const order         = shallowRef<ExportOptions['characterListOrder']>(
+  props.initialOrder && (props.initialOrder !== 'cast' || props.hasCast) ? props.initialOrder : props.hasCast ? 'cast' : 'appearance');
 const typography    = shallowRef(props.initialTypography);
 const layoutName    = shallowRef(initialPreset?.saved ? initialPreset.label : '');
 const role          = shallowRef(props.initialRole ?? null);
@@ -82,18 +90,30 @@ function confirm(): void {
     frenchTypography:     typography.value,
     layout:               draft.cleaned(),
     role:                 role.value,
-  });
+  }, format.value);
 }
 </script>
 
 <template>
   <h3>Exporter en {{ format.toUpperCase() }}</h3>
 
+  <p class="theatre-modal-label">Format</p>
+  <div class="theatre-choices theatre-export-format">
+    <button
+      v-for="f in FORMATS"
+      :key="f"
+      type="button"
+      class="theatre-choice"
+      :class="{ 'is-selected': format === f }"
+      @click="format = f"
+    >{{ f.toUpperCase() }}</button>
+  </div>
+
   <ExportTarget
     v-model:filename="filename"
     v-model:dir="dir"
     :format="format"
-    :browse="onBrowse"
+    :browse="(d: string, n: string) => onBrowse(d, n, format)"
     @submit="confirm"
     @cancel="emit('cancel')"
   />

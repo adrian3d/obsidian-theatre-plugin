@@ -16,6 +16,8 @@ interface Overrides {
   initialLayout?: LayoutOptions;
   initialSaved?: SavedLayout[];
   initialSceneCast?: boolean | null;
+  initialCharacterList?: boolean | null;
+  initialOrder?: ExportOptions['characterListOrder'] | null;
   roles?: string[];
   initialRole?: string | null;
   browseResult?: BrowseResult;
@@ -23,8 +25,8 @@ interface Overrides {
 
 function mountDialog(o: Overrides = {}) {
   const onSaveLayouts = vi.fn<(saved: SavedLayout[]) => void>();
-  const onBrowse = vi.fn(async (_dir: string, _name: string): Promise<BrowseResult> => o.browseResult ?? null);
-  const onConfirm = vi.fn<(absolutePath: string, options: ExportOptions) => void>();
+  const onBrowse = vi.fn(async (_dir: string, _name: string, _format: string): Promise<BrowseResult> => o.browseResult ?? null);
+  const onConfirm = vi.fn<(absolutePath: string, options: ExportOptions, format: string) => void>();
   const onCancel = vi.fn();
   const wrapper = mount(ExportDialog, {
     props: {
@@ -36,6 +38,8 @@ function mountDialog(o: Overrides = {}) {
       initialLayout:     { ...(o.initialLayout ?? DEFAULT_LAYOUT) },
       initialSaved:      o.initialSaved ?? [],
       initialSceneCast:  o.initialSceneCast ?? null,
+      initialCharacterList: o.initialCharacterList ?? null,
+      initialOrder:      o.initialOrder ?? null,
       roles:             o.roles,
       initialRole:       o.initialRole,
       onSaveLayouts,
@@ -73,7 +77,7 @@ const checkbox      = (w: VueWrapper, text: string) => option(w, text).find('inp
 const checked       = (w: VueWrapper, text: string) => (checkbox(w, text).element as HTMLInputElement).checked;
 const hidden        = (el: { attributes: (k: string) => string | undefined }) => (el.attributes('style') ?? '').includes('display: none');
 const exportButton  = (w: VueWrapper) => w.find('button.theatre-confirm-btn');
-const lastOptions   = (fn: { mock: { calls: [string, ExportOptions][] } }) => fn.mock.calls.at(-1)![1];
+const lastOptions   = (fn: { mock: { calls: [string, ExportOptions, string][] } }) => fn.mock.calls.at(-1)![1];
 
 describe('ExportDialog', () => {
   afterEach(() => {
@@ -126,7 +130,7 @@ describe('ExportDialog', () => {
       await flushPromises();
 
       expect(wrapper.find('button.theatre-browse-btn').text()).toBe('Parcourir…');
-      expect(onBrowse).toHaveBeenCalledWith('/home/moi/Exports', 'Hamlet');
+      expect(onBrowse).toHaveBeenCalledWith('/home/moi/Exports', 'Hamlet', 'pdf');
       expect((folderInput(wrapper).element as HTMLInputElement).value).toBe('/home/moi/Bureau');
       expect((filenameInput(wrapper).element as HTMLInputElement).value).toBe('Hamlet-final');
       expect(wrapper.find('.theatre-path-preview').text()).toBe('/home/moi/Bureau/Hamlet-final.pdf');
@@ -544,7 +548,7 @@ describe('ExportDialog', () => {
         frenchTypography:     true,
         layout:               DEFAULT_LAYOUT,
         role:                 null,
-      });
+      }, 'pdf');
     });
 
     it('nettoie nom et dossier et joint le chemin : « /tmp/lecture/ » + « Hamlet court »', async () => {
@@ -679,7 +683,34 @@ describe('ExportDialog', () => {
     });
   });
 
+  describe('format', () => {
+    it('propose le format de la commande et laisse choisir l’autre : titre, extension et export suivent', async () => {
+      const { wrapper, onConfirm } = mountDialog({ format: 'pdf', initialRole: 'HAMLET', roles: ['HAMLET'] });
+      const formats = wrapper.findAll('.theatre-export-format .theatre-choice');
+      expect(formats.map(b => [b.text(), b.classes('is-selected')])).toEqual([['PDF', true], ['ODT', false]]);
+
+      await formats[1].trigger('click');
+      await exportButton(wrapper).trigger('click');
+
+      expect(wrapper.find('h3').text()).toBe('Exporter en ODT');
+      expect(wrapper.find('.theatre-ext-label').text()).toBe('.odt');
+      expect(onConfirm.mock.calls[0][2]).toBe('odt');
+      expect(lastOptions(onConfirm).role).toBe('HAMLET');
+    });
+  });
+
   describe('liste des personnages', () => {
+    it('reprend le choix du dernier export : sans liste, ou par nombre de répliques', () => {
+      expect(checked(mountDialog({ initialCharacterList: false }).wrapper, 'Inclure la liste des personnages après le titre')).toBe(false);
+      const { wrapper } = mountDialog({ initialOrder: 'lines' });
+      expect(wrapper.findAll('.theatre-option-sub input').map(i => (i.element as HTMLInputElement).checked)).toEqual([false, false, true]);
+    });
+
+    it('sans distribution, l’ordre de la distribution retenu devient l’ordre d’apparition', () => {
+      const { wrapper } = mountDialog({ hasCast: false, initialCharacterList: true, initialOrder: 'cast' });
+      expect(wrapper.findAll('.theatre-option-sub input').map(i => (i.element as HTMLInputElement).checked)).toEqual([true, false]);
+    });
+
     it('avec une distribution : liste incluse, triée selon la distribution, trois ordres proposés', () => {
       const { wrapper } = mountDialog({ hasCast: true });
 

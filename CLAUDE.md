@@ -63,6 +63,8 @@ une prop (`browse` de l'export, `render` de la relecture, qui écrit le rendu Ma
 - Les modules ne dépendent pas de la classe du plugin mais de `TheatreHost` (`host.ts`), et seulement de la part qu'ils
   utilisent (`Pick<TheatreHost, 'app' | 'settings'>`…). Le plugin implémente `TheatreHost`.
 - Les identifiants de commande sont publics (raccourcis des utilisateurs) : `test/unit/plugin.test.ts` les fige.
+- Une commande de la pièce n'est proposée que dans un fichier de pièce : `activePlayFile()` (`features/feature.ts`), mêmes critères
+  que les documents de théâtre (`personnages:`, index de pièce, fiche ou carnet d'une pièce, deux répliques).
 
 ### Tests
 

@@ -8,7 +8,7 @@ import { loadRelations } from '../relations-query';
 import { characterStats, sceneAt } from '../stats';
 import { RELATION_MATRIX_VIEW_TYPE, RelationMatrixView } from '../relation-matrix-view';
 import { writeRelationCanvas } from '../relation-canvas-file';
-import { activeMarkdownFile, corePluginEnabled, type Feature } from './feature';
+import { activePlayFile, corePluginEnabled, type Feature } from './feature';
 import { RapportSuggest } from '../rapport-suggest';
 import { breadcrumbsPlugin, teachKinship } from '../breadcrumbs-bridge';
 import { missingKinship } from '../breadcrumbs';
@@ -26,7 +26,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     id: 'relation-matrix',
     name: 'Matrice des relations',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) attempt('Ouverture de la matrice', () => openPlayView(app, RELATION_MATRIX_VIEW_TYPE, file));
       return true;
@@ -37,7 +37,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     id: 'relation-canvas',
     name: 'Carte des relations (Canvas)',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file || !corePluginEnabled(app, 'canvas')) return false;
       if (!checking) attempt('Création de la carte', () => writeRelationCanvas(app, file));
       return true;
@@ -48,7 +48,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     id: 'family-tree',
     name: 'Arbre généalogique (Breadcrumbs)',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file || !breadcrumbsPlugin(app)) return false;
       if (!checking) attempt('Ouverture de l’arbre', () => openFamilyTree(app, file));
       return true;
@@ -65,7 +65,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     id: 'add-link',
     name: 'Ajouter un lien entre personnages…',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) attempt('Préparation du lien', () => openAddLink(app, host, file));
       return true;

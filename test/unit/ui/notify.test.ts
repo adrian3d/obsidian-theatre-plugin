@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { notices } from 'obsidian';
+import { notices } from '../../obsidian/index';
 import { attempt, notifyFailure, sentence } from '../../../src/ui/notify';
 
 describe('notify', () => {

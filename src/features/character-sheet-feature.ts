@@ -2,7 +2,7 @@ import { Notice, TFile, type App } from 'obsidian';
 import { CHARACTER_BLOCK, CharacterBlock } from '../character-block';
 import { CHARACTER_PANEL_VIEW_TYPE, CharacterPanelView } from '../character-panel-view';
 import { completeCharacterSheets } from '../character-sheets';
-import { activeMarkdownFile, type Feature } from './feature';
+import { activePlayFile, type Feature } from './feature';
 import { attempt } from '../ui/notify';
 import { plural } from '../plural';
 
@@ -27,7 +27,7 @@ export const characterSheetFeature: Feature = ({ plugin, app, host }) => {
     id: 'complete-character-sheets',
     name: 'Créer et compléter les fiches personnages',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (checking) return true;
       attempt('Création des fiches', async () => {

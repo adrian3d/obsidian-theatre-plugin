@@ -6,7 +6,7 @@ import { NewPlayModal } from '../modals/new-play-modal';
 import { NewSceneModal } from '../modals/new-scene-modal';
 import { renumberSplitScenes } from '../play-ops';
 import { applySplit, planSplit, splitConflicts, splitSummary, type SplitPlan } from '../splitter';
-import { activeMarkdownFile, type Feature, type FeatureContext } from './feature';
+import { activePlayFile, type Feature, type FeatureContext } from './feature';
 import { attempt, notifyFailure } from '../ui/notify';
 import { plural } from '../plural';
 
@@ -55,7 +55,7 @@ export const structureFeature: Feature = ctx => {
     id: 'split-into-files',
     name: 'Découper en actes et scènes',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) void splitPlay(app, file);
       return true;

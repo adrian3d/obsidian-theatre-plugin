@@ -207,7 +207,7 @@ Roméo et Juliette/
 
 ### 📄 Export ODT et PDF
 
-Commandes **« Exporter en ODT… »**, pour **LibreOffice Writer**, et **« Exporter en PDF… »**, prêt à imprimer ou à envoyer. Les deux formats partagent la même mise en page.
+Commandes **« Exporter en ODT… »**, pour **LibreOffice Writer**, et **« Exporter en PDF… »**, prêt à imprimer ou à envoyer. Les deux formats partagent la même mise en page, et la fenêtre laisse passer de l'un à l'autre. Elle reprend les choix du dernier export (mise en page, liste des personnages et son ordre, personnages présents, typographie) et le dossier où la même pièce a été exportée.
 
 **Mises en page :** la fenêtre d'export présente cinq modèles, chacun avec un aperçu.
 
@@ -226,7 +226,7 @@ Une mise en page personnalisée peut être **enregistrée comme modèle** : donn
 La page de titre porte le titre et, sous lui, l'auteur (propriété `auteur:` de la pièce, à côté de `personnages:`) ; elle n'a ni en-tête ni numéro ; la page qui ouvre un acte n'affiche que son numéro. En ODT, le numéro acte-scène-page devient un numéro de page simple, et la colonne de notes est séparée par un filet, sans lignes.
 
 **Contenu :**
-- Exporter toute la pièce, ou **le texte d'un rôle** : ses scènes et ses répliques, chacune précédée de sa **réplique d'appel** (le nom de celui qui parle avant lui et ses huit derniers mots, en gris). Commande **« Exporter le texte d'un rôle… »** : export PDF avec le personnage de la réplique sous le curseur déjà choisi.
+- Exporter toute la pièce, ou **le texte d'un rôle** : ses scènes et ses répliques, chacune précédée de sa **réplique d'appel** (le nom de celui qui parle avant lui et ses huit derniers mots, en gris). Commande **« Exporter le texte d'un rôle… »** : la fenêtre s'ouvre en PDF, ODT au choix, avec le personnage de la réplique sous le curseur déjà choisi.
 - ☑ Inclure la liste des personnages après le titre (ordre de la distribution avec les descriptions, d'apparition, ou par nombre de répliques)
 - ☑ Personnages présents au début de chaque scène
 - ☑ Typographie française : « », espaces insécables avant `; : ! ?`, `…`, apostrophes courbes
@@ -402,4 +402,4 @@ Les releases sont produites par GitHub Actions (`.github/workflows/release.yml`)
 | Débit de parole | Mots par minute pour estimer les durées |
 | Objectif quotidien | Mots à écrire par jour (0 : pas d'objectif) |
 | Auteur | Proposé à la création d'une pièce, qui le garde dans sa propriété `auteur:` (page de titre et métadonnées de l'export) |
-| Typographie française par défaut | État initial de l'option d'export |
+| Typographie française par défaut | Case de la fenêtre d'export, qui retient le dernier choix |

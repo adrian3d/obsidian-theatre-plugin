@@ -23,6 +23,9 @@ async function load(files: Record<string, string> = {}) {
   return { app, plugin, commands, views, command: (id: string) => commands.find(c => c.id === id)! };
 }
 
+
+const PIECE = '---\npersonnages:\n  - HAMLET\n---\n# Pièce\n';
+
 describe('TheatreWriterPlugin', () => {
   it('déclare les mêmes commandes (identifiants stables pour les raccourcis des utilisateurs)', async () => {
     const { commands } = await load();
@@ -73,13 +76,15 @@ describe('TheatreWriterPlugin', () => {
     expect(views.sort()).toEqual(['theatre-character-panel', 'theatre-coherence-view', 'theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
   });
 
-  it('les commandes liées à un fichier ne sont proposées qu’avec un fichier Markdown actif', async () => {
-    const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n', 'P/image.png': '' });
+  it('les commandes de la pièce ne sont proposées que dans un fichier Markdown d’une pièce', async () => {
+    const { app, command } = await load({ 'P/Pièce.md': PIECE, 'P/image.png': '', 'Courses.md': '# Courses\n\n## Marché\n' });
     const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-role'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
+    app.workspace.activeFile = app.file('Courses.md') as never;
+    expect([...fileCommands, 'split-into-files'].map(id => command(id).checkCallback!(true))).toEqual([...fileCommands, 'split-into-files'].map(() => false));
     app.workspace.activeFile = app.file('P/Pièce.md') as never;
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => true));
   });
@@ -107,7 +112,7 @@ describe('TheatreWriterPlugin', () => {
   });
 
   it('« Comparer avec une version » sans version enregistrée le signale', async () => {
-    const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n' });
+    const { app, command } = await load({ 'P/Pièce.md': PIECE });
     const { notices } = await import('../obsidian');
     app.workspace.activeFile = app.file('P/Pièce.md') as never;
 
@@ -124,6 +129,9 @@ describe('TheatreWriterPlugin', () => {
     expect(plugin.settings.lint).toBe(true);
     expect(plugin.settings.savedLayouts).toEqual([]);
     expect(plugin.settings.exportSceneCast).toBeNull();
+    expect(plugin.settings.exportCharacterList).toBeNull();
+    expect(plugin.settings.exportCharacterOrder).toBeNull();
+    expect(plugin.settings.exportDirs).toEqual({});
   });
 });
 
@@ -153,7 +161,7 @@ describe('Fiche du personnage…', () => {
 
 describe('plugins facultatifs', () => {
   it('« Tableau des fiches (Bases) » n’est proposée que si Bases est actif', async () => {
-    const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n' });
+    const { app, command } = await load({ 'P/Pièce.md': PIECE });
     app.workspace.activeFile = app.file('P/Pièce.md') as never;
 
     expect(command('open-distribution').checkCallback!(true)).toBe(true);
@@ -162,7 +170,7 @@ describe('plugins facultatifs', () => {
   });
 
   it('l’arbre généalogique n’est proposé que si Breadcrumbs est activé', async () => {
-    const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n' });
+    const { app, command } = await load({ 'P/Pièce.md': PIECE });
     app.workspace.activeFile = app.file('P/Pièce.md') as never;
     expect(command('family-tree').checkCallback!(true)).toBe(false);
 
@@ -177,7 +185,7 @@ describe('Découper en actes et scènes', () => {
   it('demande l’accord avant de remplacer les scènes d’une pièce déjà découpée', async () => {
     const { ConfirmModal } = await import('../../src/modals/confirm-modal');
     const confirm = vi.spyOn(ConfirmModal.prototype, 'open').mockImplementation(() => { /* rien */ });
-    const { app, command } = await load({ 'P.md': '# P\n\n### Scène 1\n\n**A :** a\n' });
+    const { app, command } = await load({ 'P.md': '---\npersonnages:\n  - A\n---\n# P\n\n### Scène 1\n\n**A :** a\n' });
     app.workspace.activeFile = app.file('P.md') as never;
 
     command('split-into-files').checkCallback!(false);

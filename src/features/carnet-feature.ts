@@ -2,7 +2,7 @@ import { Notice, TFile, debounce, type TAbstractFile } from 'obsidian';
 import { openCarnet, openRelationsPage, openSheetsBase } from '../carnet';
 import { carnetToRefresh, refreshCarnetPages } from '../carnet-sync';
 import { NewCarnetSheetModal } from '../modals/new-carnet-sheet-modal';
-import { activeMarkdownFile, corePluginEnabled, type Feature } from './feature';
+import { activePlayFile, corePluginEnabled, type Feature } from './feature';
 import { attempt } from '../ui/notify';
 
 /** Les pages du carnet suivent la pièce au calme, pas à chaque enregistrement pendant la frappe. */
@@ -32,7 +32,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     id: 'new-carnet-sheet',
     name: 'Nouvelle fiche : personnage, lieu, accessoire…',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) new NewCarnetSheetModal(app, file).open();
       return true;
@@ -43,7 +43,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     id: 'open-distribution',
     name: 'Tableau des fiches (Bases)',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file || !corePluginEnabled(app, 'bases')) return false;
       if (!checking) attempt('Ouverture du tableau des fiches', () => openSheetsBase(app, file));
       return true;
@@ -54,7 +54,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     id: 'play-relations',
     name: 'Relations de la pièce',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) attempt('Ouverture des relations', () => openRelationsPage(app, file));
       return true;
@@ -65,7 +65,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     id: 'refresh-carnet',
     name: 'Mettre à jour le carnet',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) {
         attempt('Mise à jour du carnet', async () => {
@@ -81,7 +81,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     id: 'open-carnet',
     name: 'Carnet de la pièce',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) attempt('Ouverture du carnet', () => openCarnet(app, file));
       return true;

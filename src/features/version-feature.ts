@@ -2,7 +2,7 @@ import { Notice, type App, type TFile } from 'obsidian';
 import { SaveVersionModal } from '../modals/save-version-modal';
 import { VERSION_VIEW_TYPE, VersionDiffView } from '../version-view';
 import { VersionPickerModal, listVersions, saveVersion } from '../versions';
-import { activeMarkdownFile, type Feature } from './feature';
+import { activePlayFile, type Feature } from './feature';
 import { openPlayView } from '../ui/open-at';
 import { attempt } from '../ui/notify';
 
@@ -14,7 +14,7 @@ export const versionFeature: Feature = ({ plugin, app }) => {
     id: 'save-version',
     name: 'Enregistrer une version de la pièce…',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) openSaveVersion(app, file);
       return true;
@@ -25,7 +25,7 @@ export const versionFeature: Feature = ({ plugin, app }) => {
     id: 'compare-version',
     name: 'Comparer avec une version…',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) openCompareVersion(app, file);
       return true;

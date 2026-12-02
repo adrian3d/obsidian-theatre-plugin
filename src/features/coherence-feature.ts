@@ -1,5 +1,5 @@
 import { COHERENCE_VIEW_TYPE, CoherenceView } from '../coherence-view';
-import { activeMarkdownFile, type Feature } from './feature';
+import { activePlayFile, type Feature } from './feature';
 import { openPlayView } from '../ui/open-at';
 import { attempt } from '../ui/notify';
 
@@ -11,7 +11,7 @@ export const coherenceFeature: Feature = ({ plugin, app }) => {
     id: 'play-coherence',
     name: 'Cohérence de la pièce',
     checkCallback: (checking: boolean) => {
-      const file = activeMarkdownFile(app);
+      const file = activePlayFile(app);
       if (!file) return false;
       if (!checking) attempt('Ouverture de la cohérence', () => openPlayView(app, COHERENCE_VIEW_TYPE, file));
       return true;
