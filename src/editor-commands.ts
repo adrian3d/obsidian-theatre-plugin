@@ -68,3 +68,15 @@ export function insertReplyLabel(editor: Editor, name: string): void {
   editor.replaceRange(`\n\n${label}`, { line, ch: text.length });
   editor.setCursor({ line: line + 2, ch: label.length });
 }
+
+/** Sélection → `%% sélection %%` ; sinon un commentaire vide au curseur, prêt à écrire. */
+export function insertNote(editor: Editor): void {
+  const selection = editor.getSelection();
+  if (selection) {
+    editor.replaceSelection(`%% ${selection} %%`);
+    return;
+  }
+  const cursor = editor.getCursor();
+  editor.replaceRange('%%  %%', cursor);
+  editor.setCursor({ line: cursor.line, ch: cursor.ch + 3 });
+}

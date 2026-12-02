@@ -1,5 +1,5 @@
 import { TFile, type App } from 'obsidian';
-import { editorContent, playTitle, resolvePlay } from './assembler';
+import { editorContent, playScope, playTitle, resolvePlay } from './assembler';
 import { hueFor, parseCast } from './cast';
 import { sceneNumberOf } from './numbering';
 import { splitFrontmatter, SCENE_RE } from './parser';
@@ -60,7 +60,7 @@ export async function loadPresence(app: App, file: TFile, colors: boolean): Prom
   const empty  = { scenes: [], acts: [], rows: [], maxWords: 0 };
   const play   = resolvePlay(app, file);
   const title  = play.root ? await playTitle(app, play.root) : file.basename;
-  const scope  = play.root && !play.root.isRoot() ? `${play.root.path}/` : '';
+  const scope  = playScope(play);
   const scenes = await readScenes(app, file);
   if (scenes.length === 0) {
     return { data: { ...empty, title, message: 'Aucune scène (###) dans cette pièce.' }, scenes, scope };

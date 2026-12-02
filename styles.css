@@ -881,3 +881,35 @@
 /* ---- Réglages ---- */
 
 .theatre-settings-textarea { width: 100%; }
+
+/* ---- Notes de la pièce ---- */
+
+.theatre-notes-group h4 {
+  margin: 1em 0 0.3em;
+  font-size: 0.9em;
+  color: var(--text-muted);
+}
+.theatre-notes-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.theatre-note {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.theatre-note:hover { background: var(--background-modifier-hover); }
+.theatre-note-kind {
+  flex: none;
+  min-width: 5.5em;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.theatre-note[data-kind="todo"] .theatre-note-kind { color: var(--text-accent); }
+.theatre-note[data-kind="question"] .theatre-note-kind { color: var(--color-orange); }

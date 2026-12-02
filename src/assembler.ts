@@ -45,6 +45,11 @@ function isSideFolder(name: string): boolean {
   return SIDE_FOLDER_KINDS.some(kind => name === kind || name.endsWith(` - ${kind}`));
 }
 
+/** Préfixe des chemins d'une pièce découpée (« Pièce/ ») ; '' pour un fichier seul. Sert à savoir si un fichier modifié en fait partie. */
+export function playScope(play: PlayInfo): string {
+  return play.root && !play.root.isRoot() ? `${play.root.path}/` : '';
+}
+
 export function safeFilename(name: string): string {
   return name.replace(/[\\/:*?"<>|#\[\]]/g, '-').trim();
 }

@@ -1,6 +1,6 @@
 import { Component, MarkdownRenderer, TFile } from 'obsidian';
 import { shallowRef } from 'vue';
-import { playTitle, resolvePlay, sceneBlock } from './assembler';
+import { playScope, playTitle, resolvePlay, sceneBlock } from './assembler';
 import { PlayFileView } from './ui/play-file-view';
 import PlayReader from './components/PlayReader.vue';
 
@@ -21,7 +21,7 @@ export class PlayReaderView extends PlayFileView {
 
     const play = resolvePlay(this.app, file);
     this.title = play.root ? await playTitle(this.app, play.root) : file.basename;
-    this.playScope = play.root && !play.root.isRoot() ? `${play.root.path}/` : '';
+    this.playScope = playScope(play);
     this.show(PlayReader, () => ({
       title:    this.title,
       revision: this.revision.value,
