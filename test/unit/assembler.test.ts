@@ -302,3 +302,39 @@ describe('assemblage', () => {
     expect(await sceneBlock(app as never, app.file('P/Avec.md') as never)).toBe('## Acte\n**A :** a\n\n');
   });
 });
+
+describe('fichiers hors pièce (export: false)', () => {
+  const play = () => FakeApp.with({
+    'P/index.md': '# P\n',
+    'P/Acte I/Scène 1.md': '### Scène 1\n\n**A :** Oui.',
+    'P/Acte I/Scène 2 - coupée.md': '---\nexport: false\n---\n### Scène 2 - coupée\n\n**B :** Brouillon.',
+    'P/Acte I/Notes d’acte.md': '---\nexport: false\n---\nIdées pour l’acte.',
+    'P/Acte II/Scène 1.md': '### Scène 1\n\n**A :** Non.',
+  });
+
+  it('ne sont pas des scènes de la pièce', () => {
+    const app = play();
+    expect(paths(resolvePlay(app as never, app.file('P/Acte I/Scène 1.md') as never).files))
+      .toEqual(['P/Acte I/Scène 1.md', 'P/Acte II/Scène 1.md']);
+  });
+
+  it('ne sont pas assemblés, donc ni exportés ni comptés', async () => {
+    const app = play();
+    expect(await assemblePlay(app as never, app.folder('P') as never))
+      .toBe('# P\n\n## Acte I\n\n### Scène 1\n\n**A :** Oui.\n\n## Acte II\n\n### Scène 1\n\n**A :** Non.');
+  });
+
+  it('un acte dont toutes les scènes sont hors pièce n’apparaît pas', async () => {
+    const app = FakeApp.with({
+      'P/index.md': '# P\n',
+      'P/Acte I/Scène 1.md': '### Scène 1\n\n**A :** Oui.',
+      'P/Acte II/Brouillon.md': '---\nexport: false\n---\n### Scène 1\n\n**B :** Non.',
+    });
+    expect(await assemblePlay(app as never, app.folder('P') as never)).toBe('# P\n\n## Acte I\n\n### Scène 1\n\n**A :** Oui.');
+  });
+
+  it('« export: true » ou une autre valeur ne change rien', () => {
+    const app = FakeApp.with({ 'P/index.md': '# P\n', 'P/Scène 1.md': '---\nexport: true\n---\n**A :** a', 'P/Scène 2.md': '---\nexport: oui\n---\n**A :** b' });
+    expect(paths(resolvePlay(app as never, app.file('P/Scène 1.md') as never).files)).toEqual(['P/Scène 1.md', 'P/Scène 2.md']);
+  });
+});

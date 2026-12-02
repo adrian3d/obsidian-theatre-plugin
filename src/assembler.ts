@@ -98,6 +98,18 @@ export function playSceneFiles(root: TFolder): TFile[] {
   return [...sortedMdFiles(root), ...sortedSubfolders(root).flatMap(sortedMdFiles)];
 }
 
+/**
+ * `export: false` dans le frontmatter : le fichier est rangé avec les scènes (scène coupée, notes d'acte)
+ * mais n'appartient pas à la pièce. Ni export, ni statistiques, ni relecture ; l'index garde son lien.
+ */
+export function isOutOfPlay(app: App, file: TFile): boolean {
+  return app.metadataCache.getFileCache(file)?.frontmatter?.export === false;
+}
+
+function inPlay(app: App, files: TFile[]): TFile[] {
+  return files.filter(f => !isOutOfPlay(app, f));
+}
+
 function indexFile(app: App, folder: TFolder): TFile | null {
   const f = app.vault.getAbstractFileByPath(normalizePath(`${folder.path}/index.md`));
   return f instanceof TFile ? f : null;
@@ -142,13 +154,14 @@ export function resolvePlay(app: App, file: TFile): PlayInfo {
   const grandparent = parent?.parent;
   const indexed     = isPlayIndex(app, parent) ? parent : isPlayIndex(app, grandparent) ? grandparent : null;
   if (indexed) {
-    return { root: indexed, indexed: true, castFile: indexFile(app, indexed), files: playSceneFiles(indexed) };
+    return { root: indexed, indexed: true, castFile: indexFile(app, indexed), files: inPlay(app, playSceneFiles(indexed)) };
   }
 
   for (const candidate of [parent, grandparent]) {
     if (!(candidate instanceof TFolder) || !looksLikePlayFolder(candidate)) continue;
-    const files = playSceneFiles(candidate);
-    if (files.length > MAX_HEURISTIC_FILES) break;
+    const all = playSceneFiles(candidate);
+    if (all.length > MAX_HEURISTIC_FILES) break;
+    const files = inPlay(app, all);
     return { root: candidate, indexed: false, castFile: indexFile(app, candidate), files };
   }
   return standalone;
@@ -167,10 +180,10 @@ export async function playTitle(app: App, root: TFolder): Promise<string> {
  */
 export async function assemblePlay(app: App, playRoot: TFolder): Promise<string> {
   let result = `# ${await playTitle(app, playRoot)}\n\n`;
-  for (const f of sortedMdFiles(playRoot)) result += await sceneBlock(app, f);
+  for (const f of inPlay(app, sortedMdFiles(playRoot))) result += await sceneBlock(app, f);
 
   for (const actFolder of sortedSubfolders(playRoot)) {
-    const scenes = sortedMdFiles(actFolder);
+    const scenes = inPlay(app, sortedMdFiles(actFolder));
     if (scenes.length === 0) {
       result += await actWithoutScenes(app, actFolder);
       continue;
