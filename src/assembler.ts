@@ -37,12 +37,16 @@ export interface PlayInfo {
 // Au-delà, un dossier « qui ressemble à une pièce » est plus probablement un dossier de notes.
 const MAX_HEURISTIC_FILES = 300;
 
-export type SideFolderKind = 'Personnages' | 'Versions';
-const SIDE_FOLDER_KINDS: SideFolderKind[] = ['Personnages', 'Versions'];
+export type SideFolderKind = 'Personnages' | 'Versions' | 'Carnet';
+const SIDE_FOLDER_KINDS: SideFolderKind[] = ['Personnages', 'Versions', 'Carnet'];
 
-/** Dossiers annexes (fiches, versions) : rangés avec la pièce, mais jamais lus comme des actes. */
+function sideFolderKind(name: string): SideFolderKind | undefined {
+  return SIDE_FOLDER_KINDS.find(kind => name === kind || name.endsWith(` - ${kind}`));
+}
+
+/** Dossiers annexes (fiches, versions, carnet) : rangés avec la pièce, mais jamais lus comme des actes. */
 function isSideFolder(name: string): boolean {
-  return SIDE_FOLDER_KINDS.some(kind => name === kind || name.endsWith(` - ${kind}`));
+  return sideFolderKind(name) !== undefined;
 }
 
 /** Préfixe des chemins d'une pièce découpée (« Pièce/ ») ; '' pour un fichier seul. Sert à savoir si un fichier modifié en fait partie. */
@@ -170,6 +174,30 @@ export function resolvePlay(app: App, file: TFile): PlayInfo {
     return { root: candidate, indexed: false, castFile: indexFile(app, candidate), files };
   }
   return standalone;
+}
+
+/**
+ * La pièce d'un fichier, même rangé dans un dossier annexe (fiche du carnet, fiche de personnage) :
+ * `Pièce/Carnet/Lieux/Le quai.md` appartient à `Pièce`, `Phèdre - Carnet/…` à `Phèdre.md`.
+ */
+export function resolvePlayFrom(app: App, file: TFile): PlayInfo {
+  for (let folder = file.parent; folder && !folder.isRoot(); folder = folder.parent) {
+    const kind = sideFolderKind(folder.name);
+    if (!kind || !folder.parent) continue;
+    const playFile = folder.name === kind ? playEntry(app, folder.parent) : besideFile(app, folder, kind);
+    if (playFile) return resolvePlay(app, playFile);
+  }
+  return resolvePlay(app, file);
+}
+
+function playEntry(app: App, root: TFolder): TFile | null {
+  return indexFile(app, root) ?? playSceneFiles(root)[0] ?? null;
+}
+
+function besideFile(app: App, folder: TFolder, kind: SideFolderKind): TFile | null {
+  const dir  = folder.parent && !folder.parent.isRoot() ? `${folder.parent.path}/` : '';
+  const file = app.vault.getAbstractFileByPath(normalizePath(`${dir}${folder.name.slice(0, -` - ${kind}`.length)}.md`));
+  return file instanceof TFile ? file : null;
 }
 
 export async function playTitle(app: App, root: TFolder): Promise<string> {

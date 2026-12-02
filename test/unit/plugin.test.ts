@@ -40,6 +40,8 @@ describe('TheatreWriterPlugin', () => {
       ['go-to-scene', 'Aller à la scène…', null],
       ['insert-note', 'Insérer une note (non exportée)', null],
       ['play-notes', 'Notes de la pièce', null],
+      ['new-carnet-sheet', 'Nouvelle fiche du carnet…', null],
+      ['open-carnet', 'Ouvrir le carnet de la pièce', null],
       ['read-play', 'Relire la pièce entière', null],
       ['presence-table', 'Tableau de présence', null],
       ['rename-character', 'Renommer un personnage…', null],
@@ -61,7 +63,7 @@ describe('TheatreWriterPlugin', () => {
 
   it('les commandes liées à un fichier ne sont proposées qu’avec un fichier Markdown actif', async () => {
     const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n', 'P/image.png': '' });
-    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'save-version', 'compare-version', 'export-odt', 'export-pdf'];
+    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'save-version', 'compare-version', 'export-odt', 'export-pdf'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;
