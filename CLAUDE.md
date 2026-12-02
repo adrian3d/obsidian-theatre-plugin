@@ -102,6 +102,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
 | `src/version-view.ts` | Coquille `ItemView` de comparaison montant `VersionDiff.vue` |
 | `src/export-context.ts` | `prepareExport()` : pièce à exporter, titre, distribution, dossier par défaut |
+| `src/export-notice.ts` | Notification de fin d'export avec le bouton « Ouvrir » |
 | `src/pdf-exporter.ts` | Export PDF : HTML + CSS d'impression, `printToPDF` dans une fenêtre Electron cachée |
 | `src/pdf-paginate.ts` | Mise en pages du PDF exécutée dans la fenêtre cachée : coupures, scène sur nouvelle page, en-tête et pied, colonne de notes |
 | `src/splitter.ts` | Découpe un fichier unique en arborescence dossiers/fichiers |
@@ -221,4 +222,5 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 - Réplique : nom (`TheatreCharacter`) puis texte (`TheatreDialogue`, ou `TheatreVerse` dès deux vers), ou un seul paragraphe `TheatreReply` quand le nom est en tête de réplique ; les vers sont joints par `<text:line-break/>`
 - Typographie française optionnelle (`frenchTypography`), appliquée avant l'échappement XML
 - Écriture via `fs.writeFileSync` (chemin absolu système, pas chemin vault)
+- Fin d'export : `exportDoneNotice()` (`export-notice.ts`), notification avec un bouton « Ouvrir » (`shell.openPath` d'Electron, application par défaut du système)
 - Dialog natif Electron (`showSaveDialog`) avec fallback vers le sélecteur de dossier vault

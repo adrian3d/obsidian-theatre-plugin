@@ -162,6 +162,8 @@ La page de titre ne porte ni en-tête ni numéro ; la page qui ouvre un acte n'a
 - ☑ Personnages présents au début de chaque scène
 - ☑ Typographie française : « », espaces insécables avant `; : ! ?`, `…`, apostrophes courbes
 
+Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** qui ouvre le fichier dans l'application par défaut du système.
+
 ---
 
 ## Commandes (palette `Ctrl+P`)
