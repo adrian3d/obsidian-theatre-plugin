@@ -250,7 +250,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
 | `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |
-| `new-carnet-sheet` / `open-carnet` | — | Nouvelle fiche du carnet / page d'accueil du carnet (`carnet.ts`) |
+| `new-carnet-sheet` / `open-carnet` | — | Nouvelle fiche, personnage compris (`SHEET_CHOICES`) / page d'accueil du carnet (`carnet.ts`) |
 | `show-stats` | — | Afficher le panneau statistiques |
 | `split-into-files` | — | Découper la pièce en dossiers/fichiers |
 | `export-odt` / `export-pdf` | — | Exporter en ODT / en PDF |

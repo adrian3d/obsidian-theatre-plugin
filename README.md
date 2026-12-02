@@ -79,7 +79,7 @@ L'éditeur souligne (infobulle au survol) :
 
 ### 🗂️ Fiches personnages
 
-**Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise).
+**Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche (personnage, lieu, accessoire…)… »**, genre « Personnage ».
 
 ```
 Roméo et Juliette/Personnages/ROMÉO.md      ← pièce découpée
@@ -117,7 +117,7 @@ Roméo et Juliette/Carnet/Lieux/Vérone.md
 Roméo et Juliette - Carnet/…                  ← pièce en un seul fichier
 ```
 
-- Commande **« Nouvelle fiche du carnet… »** : choisir le genre (Lieu, Accessoire, Thème, Contexte, Documentation, Mise en scène) et le nom ; la fiche est créée dans son dossier, avec les rubriques de son genre et la propriété `carnet:` (pour Bases ou Dataview).
+- Commande **« Nouvelle fiche (personnage, lieu, accessoire…)… »** : choisir le genre (Personnage, Lieu, Accessoire, Thème, Contexte, Documentation, Mise en scène) et le nom ; la fiche est créée dans son dossier (Personnages, ou celui de son genre dans le carnet), avec ses rubriques et, pour le carnet, la propriété `carnet:` (pour Bases ou Dataview). Elle marche aussi depuis une fiche ou la page du carnet.
 - Commande **« Ouvrir le carnet de la pièce »** : la page d'accueil liste les fiches par genre, fiches personnages comprises. Le texte que vous y ajoutez est conservé, comme les liens vers des fiches encore à écrire.
 - Les liens `[[Vérone]]` du texte, les rétroliens et la vue graphe d'Obsidian relient les fiches aux scènes.
 
@@ -221,7 +221,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Comparer avec une version… | Différences depuis une version |
 | Insérer une note (non exportée) | Commentaire `%% … %%` sur la sélection ou au curseur |
 | Notes de la pièce | Toutes les notes et choses à faire, par scène |
-| Nouvelle fiche du carnet… | Lieu, accessoire, thème, contexte, documentation, mise en scène |
+| Nouvelle fiche (personnage, lieu, accessoire…)… | Personnage, lieu, accessoire, thème, contexte, documentation, mise en scène |
 | Ouvrir le carnet de la pièce | Page d'accueil des fiches de travail |
 | Afficher les statistiques | Ouvrir le panneau latéral des répliques et de l'objectif d'écriture |
 | Découper en actes/scènes | Éclater la pièce en dossiers et fichiers |
