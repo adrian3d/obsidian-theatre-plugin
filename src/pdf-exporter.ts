@@ -1,4 +1,4 @@
-import { Notice } from 'obsidian';
+import { exportDoneNotice } from './export-notice';
 import type { ExportContext } from './export-context';
 import { buildScript, type ExportOptions } from './script';
 import { applyLayout, bands, BAND_SEPARATOR, type LaidItem, type LayoutOptions } from './layout';
@@ -56,5 +56,5 @@ export async function writePdf(ctx: ExportContext, outputAbsPath: string, option
     win.destroy();
     fs.rmSync(tmp, { force: true });
   }
-  new Notice(`✅ Export PDF : ${path.basename(finalPath)}`);
+  exportDoneNotice('pdf', finalPath);
 }

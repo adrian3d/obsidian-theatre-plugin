@@ -849,3 +849,10 @@
   color: var(--text-faint);
   font-size: 0.75em;
 }
+
+/* ---- Notification de fin d'export ---- */
+
+.theatre-notice-btn {
+  display: block;
+  margin-top: 8px;
+}

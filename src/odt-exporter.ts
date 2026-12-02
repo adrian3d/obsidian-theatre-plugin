@@ -10,7 +10,8 @@
  *   content.xml         (contenu parsé)
  */
 
-import { App, Notice } from 'obsidian';
+import type { App } from 'obsidian';
+import { exportDoneNotice } from './export-notice';
 import { createZip } from './zip-writer';
 import type { ExportContext } from './export-context';
 import { buildScript, type ExportOptions } from './script';
@@ -59,7 +60,7 @@ export async function writeOdt(
 
   fs.writeFileSync(finalPath, Buffer.from(zipData));
 
-  new Notice(`✅ Export ODT : ${path.basename(finalPath)}`);
+  exportDoneNotice('odt', finalPath);
 }
 
 const enc = new TextEncoder();
