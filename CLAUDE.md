@@ -132,7 +132,9 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/editor-commands.ts` | Commandes d'édition : didascalie, scène numérotée, renumérotation, `replaceDocument` |
 | `src/navigation.ts` | Scène suivante/précédente, « Aller à la scène » (`FuzzySuggestModal`) |
 | `src/status-bar.ts` | Barre d'état (scène, répliques, durée, objectif d'écriture) ; alimente `WritingTracker` |
-| `src/character-sheets.ts` | Fiches personnages : ouverture, création depuis un modèle, choix du personnage |
+| `src/character-sheets.ts` | Fiches personnages : modèle (propriétés `personnage`, `âge`, `emploi`, `relations` ; bloc « Dans la pièce »), ouverture, création, `completeCharacterSheets`, choix du personnage |
+| `src/character-presence.ts` | Ce que dit un personnage dans la pièce (`summarizeCharacter` : répliques, scènes, partenaires ; `loadCharacterPresence` depuis sa fiche) |
+| `src/character-block.ts` | Bloc ` ```theatre-personnage``` ` des fiches : `MarkdownRenderChild` montant `CharacterPresence.vue`, recalculé quand une scène change, sans écrire dans la fiche |
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
 | `src/presence-view.ts` | Coquille `PlayFileView` du tableau de présence montant `PresenceTable.vue` |
 | `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
@@ -153,9 +155,9 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
 | `src/character-suggest.ts` | Autocomplétion des noms de personnages dans l'éditeur |
 | `src/main.ts` | Point d'entrée : réglages, services partagés, enregistrement des fonctionnalités |
-| `src/features/` | Fonctionnalités (`Feature`) : structure (pièce, scènes, renumérotation, découpage), répliques et personnages, navigation, notes, carnet, vues, versions, export, aide |
+| `src/features/` | Fonctionnalités (`Feature`) : structure (pièce, scènes, renumérotation, découpage), répliques et personnages, fiches personnages enrichies, navigation, notes, carnet, vues, versions, export, aide |
 | `src/settings-tab.ts` | Onglet de réglages |
-| `src/ui/` | Bases Vue des coquilles : `mountVue`, `VueModal`, `VueView`, `PlayFileView`, `LiveQuery`, dialogue natif d'enregistrement (`save-dialog.ts`) |
+| `src/ui/` | Bases Vue des coquilles : `mountVue`, `VueModal`, `VueView`, `PlayFileView`, `LiveQuery`, `openAt` (ouvrir un fichier à une ligne), dialogue natif d'enregistrement (`save-dialog.ts`) |
 | `src/composables/` | Composables Vue : `useAutofocus`, `layout-draft`, `useSavedLayouts` |
 | `src/vault-path.ts` | Chemin absolu de la racine du coffre |
 | `styles.css` | Styles des répliques, didascalies, éditeur, vérifications, modales, stats, relecture, présence, versions |
@@ -247,6 +249,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `read-play` | — | Relire la pièce entière (`reader-view.ts`) |
 | `rename-character` | — | Renommer un personnage dans toute la pièce (aussi au clic droit sur une réplique) |
 | `character-sheet` | — | Fiche du personnage (aussi Ctrl/⌘+clic sur un nom et clic droit) |
+| `complete-character-sheets` | — | Créer les fiches manquantes, ajouter le bloc « Dans la pièce » aux anciennes |
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
 | `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |

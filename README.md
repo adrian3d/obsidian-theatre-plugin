@@ -81,6 +81,10 @@ L'éditeur souligne (infobulle au survol) :
 
 **Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche (personnage, lieu, accessoire…)… »**, genre « Personnage ».
 
+- **Propriétés** : `personnage`, `âge`, `emploi`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview.
+- **Dans la pièce** : le bloc ` ```theatre-personnage``` ` de la fiche affiche, à jour, ses répliques, ses mots et sa durée, les scènes où il parle (un clic ouvre la scène), sa première et sa dernière apparition, et les personnages avec qui il partage la scène (un clic ouvre leur fiche). Rien n'est écrit dans la fiche : le bloc se recalcule à l'affichage et quand une scène change.
+- Commande **« Créer et compléter les fiches personnages »** : une fiche pour chaque personnage de la distribution ou des répliques qui n'en a pas, et le bloc « Dans la pièce » ajouté aux fiches écrites avant lui.
+
 ```
 Roméo et Juliette/Personnages/ROMÉO.md      ← pièce découpée
 Roméo et Juliette - Personnages/ROMÉO.md    ← pièce en un seul fichier
@@ -216,6 +220,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Relire la pièce entière | Vue continue de toutes les scènes |
 | Renommer un personnage… | Dans toute la pièce |
 | Fiche du personnage… | Celui de la réplique sous le curseur, sinon au choix |
+| Créer et compléter les fiches personnages | Fiches manquantes créées, bloc « Dans la pièce » ajouté aux anciennes |
 | Tableau de présence | Scènes × personnages |
 | Enregistrer une version de la pièce… | Figer la pièce sous un nom |
 | Comparer avec une version… | Différences depuis une version |
