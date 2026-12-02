@@ -1,6 +1,7 @@
 import type { Block } from './types';
 import { parseDocument, countCharacterLines } from './parser';
 import { nameKey, type CastMember } from './cast';
+import { stripNotes } from './notes';
 import { frenchTypography } from './typography';
 import type { LayoutOptions } from './layout';
 
@@ -87,7 +88,9 @@ function characterList(
   return [...spoken, ...silent];
 }
 
-export function buildScript(raw: string, cast: CastMember[], options: Omit<ExportOptions, 'layout'>): ScriptItem[] {
+export function buildScript(source: string, cast: CastMember[], options: Omit<ExportOptions, 'layout'>): ScriptItem[] {
+  // Les notes de l'auteur (`%% … %%`, encadrés) ne sont jamais exportées.
+  const raw    = stripNotes(source);
   const blocks = parseDocument(raw);
   const typo   = options.frenchTypography ? frenchTypography : (s: string) => s;
 

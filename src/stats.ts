@@ -1,4 +1,5 @@
 import { ACT_RE, SCENE_RE, TITLE_RE, frontmatterLineCount, parseDocument } from './parser';
+import { stripNotes } from './notes';
 
 export interface CharacterStats {
   replies: number;
@@ -41,7 +42,9 @@ export function countWords(text: string): number {
   return spoken.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
 }
 
-export function characterStats(content: string): Map<string, CharacterStats> {
+/** Les notes de l'auteur ne comptent ni comme répliques ni comme mots prononcés. */
+export function characterStats(source: string): Map<string, CharacterStats> {
+  const content = stripNotes(source);
   const stats = new Map<string, CharacterStats>();
   let current: CharacterStats | null = null;
 
