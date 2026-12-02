@@ -1,10 +1,11 @@
 import { TFile, normalizePath, type App } from 'obsidian';
 import { resolvePlayFrom, sideFolderPath } from './assembler';
 import { refreshCarnetHome, syncRelationsPage } from './carnet';
+import { FAMILY_TREE_PAGE, syncFamilyTreePage } from './family-tree-page';
 import { updateRelationCanvas } from './relation-canvas-file';
 
 /** Pages du carnet que le plugin réécrit ; les modifier ne doit pas relancer leur propre mise à jour. */
-const GENERATED = ['Carnet.md', 'Relations.md', 'Relations.canvas'];
+const GENERATED = ['Carnet.md', 'Relations.md', 'Relations.canvas', FAMILY_TREE_PAGE];
 
 function generatedPages(app: App, carnet: string): Set<string> {
   return new Set(GENERATED.filter(name => app.vault.getAbstractFileByPath(normalizePath(`${carnet}/${name}`)) instanceof TFile));
@@ -30,5 +31,6 @@ export async function refreshCarnetPages(app: App, from: TFile, force = false): 
   if (pages.has('Carnet.md'))        await refreshCarnetHome(app, play);
   if (pages.has('Relations.md'))     await syncRelationsPage(app, from);
   if (pages.has('Relations.canvas')) await updateRelationCanvas(app, from);
+  if (pages.has(FAMILY_TREE_PAGE))   await syncFamilyTreePage(app, from);
   return GENERATED.filter(name => pages.has(name));
 }

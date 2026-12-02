@@ -28,7 +28,7 @@
   <main>
     <h1>Relations entre personnages</h1>
     <p class="lede">Les liens qui ne changent pas, les rapports qui évoluent de scène en scène, et quatre façons de les voir.</p>
-    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#liens">Les liens : une seule commande, deux fiches</a></li><li><a href="#rapports">Les rapports : un repère à l’endroit où ils changent</a></li><li><a href="#fiche">Dans la fiche : la frise des rapports</a></li><li><a href="#page">La page « Relations »</a></li><li><a href="#matrice">La matrice des relations</a></li><li><a href="#canvas">La carte Canvas</a></li><li><a href="#bases">La distribution dans Bases</a></li></ul></div>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#liens">Les liens : une seule commande, deux fiches</a></li><li><a href="#rapports">Les rapports : un repère à l’endroit où ils changent</a></li><li><a href="#fiche">Dans la fiche : la frise des rapports</a></li><li><a href="#page">La page « Relations »</a></li><li><a href="#matrice">La matrice des relations</a></li><li><a href="#canvas">La carte Canvas</a></li><li><a href="#bases">La distribution dans Bases</a></li><li><a href="#arbre">L’arbre généalogique (Breadcrumbs)</a></li></ul></div>
 <p>Le plugin distingue deux sortes de relations, écrites à deux endroits différents :</p>
 
 <table>
@@ -123,6 +123,26 @@
   <span class="label">Plugins du cœur</span>
   <p>Canvas et Bases sont des plugins du cœur d’Obsidian. Les commandes de carte et de distribution n’apparaissent que s’ils sont activés dans <b>Paramètres</b> → <b>Modules principaux</b>.</p>
 </div>
+
+<h2 id="arbre">L’arbre généalogique (Breadcrumbs)<a class="anchor" href="#arbre" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Pour voir les familles en arbre, Théâtre Writer s’appuie sur <a href="https://github.com/SkepticMystic/breadcrumbs">Breadcrumbs</a>, un plugin communautaire à installer depuis <b>Paramètres</b> → <b>Modules complémentaires</b> → <b>Parcourir</b>. Tant qu’il n’est pas activé, la commande n’apparaît pas ; rien d’autre n’en dépend.</p>
+
+<p><b>Arbre généalogique (Breadcrumbs)</b>, la première fois, propose d’apprendre à Breadcrumbs les liens de parenté des fiches : <code>parents</code> en haut de l’arbre, <code>enfants</code> en bas, <code>conjoint</code> et <code>fratrie</code> à côté, et leurs réciproques, pour qu’un lien écrit dans une seule fiche suffise. Ce sont les réglages d’un autre plugin : rien ne change sans votre accord, et rien n’y est retiré.</p>
+
+<figure class="narrow">
+  <img src="img/45-arbre-confirmation.webp" width="592" height="428" alt="La première fois, ce que Théâtre Writer ajoutera aux réglages de Breadcrumbs" loading="lazy">
+  <figcaption><b>La première fois</b>, ce que Théâtre Writer ajoutera aux réglages de Breadcrumbs.</figcaption>
+</figure>
+
+<p>La commande écrit ensuite <code>Carnet/Arbre généalogique.md</code> : pour chaque famille, ses liens de parenté en clair, puis l’arbre que Breadcrumbs dessine depuis l’ancêtre. Comme la page « Relations », elle se met à jour toute seule quand une fiche change, et Breadcrumbs redessine l’arbre.</p>
+
+<figure>
+  <img src="img/46-arbre-genealogique.webp" width="850" height="470" alt="L’arbre de La Dernière Lumière : MARTHE et son fils PAUL" loading="lazy">
+  <figcaption><b>L’arbre de La Dernière Lumière</b> : MARTHE et son fils PAUL. Chaque nom ouvre la fiche.</figcaption>
+</figure>
+
+<p>Une fois les champs connus de Breadcrumbs, ses autres vues servent aussi : la vue en arbre du panneau latéral montre, sur la fiche ouverte, les parents au-dessus et les enfants en dessous.</p>
     <div class="pager"><a class="prev" href="personnages.html"><small>← Précédent</small>Personnages et carnet</a><a class="next" href="suivre.html"><small>Suivant →</small>Notes et statistiques</a></div>
   </main>
   <script src="site.js"></script>

@@ -1083,3 +1083,10 @@
 .theatre-group-heads th { text-align: center; }
 .theatre-matrix-table .theatre-group-start { border-left: 2px solid var(--text-faint); }
 .theatre-matrix-table .theatre-group-top > * { border-top: 2px solid var(--text-faint); }
+
+/* ---- Confirmation ---- */
+
+.theatre-confirm-text { margin: 0.4em 0; }
+.theatre-confirm-items { margin: 0.4em 0 0.8em; }
+.theatre-confirm-after { color: var(--text-muted); font-size: 0.9em; }
+

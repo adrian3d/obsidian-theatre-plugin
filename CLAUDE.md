@@ -172,6 +172,8 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/relation-ops.ts` | `addFixedLink` : lien écrit dans les deux fiches (`LINK_CHOICES`, propriété et sa réciproque) |
 | `src/relations-page.ts` | *Pur.* Page « Relations » du carnet (liens, chronologie par paire) |
 | `src/relation-matrix.ts` / `src/relation-canvas.ts` | *Purs.* Matrice au moment choisi (rapport, scènes partagées, répliques échangées) ; données Canvas (positions conservées, liens réciproques fusionnés) |
+| `src/kinship.ts` / `src/breadcrumbs.ts` | *Purs.* Familles de la pièce (`families` : ancêtre et membres) ; réglages de Breadcrumbs pour la parenté (`missingKinship`, `addKinship`), bloc ` ```breadcrumbs``` ` de l'arbre |
+| `src/breadcrumbs-bridge.ts` / `src/family-tree-page.ts` | Breadcrumbs s'il est activé (`breadcrumbsPlugin`), apprentissage des champs avec l'accord de l'auteur (`ConfirmModal`) ; page `Carnet/Arbre généalogique.md`, qui fait reconstruire le graphe de Breadcrumbs quand la parenté change |
 | `src/carnet-sync.ts` | Pages générées du carnet (`Carnet.md`, `Relations.md`, `Relations.canvas`) remises à jour quand la pièce change, seulement si elles existent ; branché sur `metadataCache.on('changed')` dans `carnet-feature.ts`, au calme |
 | `src/relation-canvas-file.ts` / `src/relation-matrix-view.ts` | Écriture de `Carnet/Relations.canvas` (`updateRelationCanvas`, moment choisi retenu le temps de la session) ; vue `PlayFileView` de la matrice (`RelationMatrix.vue`) |
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
@@ -220,7 +222,7 @@ Une pièce sans actes donne ses scènes directement à la racine du dossier. Dan
 fichier `Pièce.md`, les dossiers annexes sont `Pièce - Personnages/`, `Pièce - Versions/` et `Pièce - Carnet/` à côté
 (`sideFolderPath`). Depuis un fichier d'un dossier annexe, `resolvePlayFrom()` retrouve la pièce (`sidePlay()` : null hors d'un dossier annexe).
 
-Relations : les **liens** fixes sont des propriétés de la fiche (`parents`, `enfants`, `conjoint`, `fratrie`, `relations`) ; les **rapports** qui évoluent sont des encadrés `> [!relation] A → B : nature` dans la scène où ils changent (encadrés, donc exclus de l'export), datés par leur place. Renommer un personnage renomme sa fiche (`renameCharacterSheet`, fusion si la cible existe) et toujours les repères. Les commandes qui s'appuient sur un plugin du cœur (Bases, Canvas) passent par `corePluginEnabled()`. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
+Relations : les **liens** fixes sont des propriétés de la fiche (`parents`, `enfants`, `conjoint`, `fratrie`, `relations`) ; les **rapports** qui évoluent sont des encadrés `> [!relation] A → B : nature` dans la scène où ils changent (encadrés, donc exclus de l'export), datés par leur place. Renommer un personnage renomme sa fiche (`renameCharacterSheet`, fusion si la cible existe) et toujours les repères. Les commandes qui s'appuient sur un plugin du cœur (Bases, Canvas) passent par `corePluginEnabled()`, sur un plugin communautaire par une passerelle qui vérifie ce qu'il expose (`breadcrumbs-bridge.ts`) ; toucher aux réglages d'un autre plugin demande l'accord de l'auteur. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
 
 **Règle d'or** : l'assemblage (export ODT, stats, relecture, personnages…) se fait **toujours par scan physique** des dossiers, jamais en suivant les liens de `index.md`. Ajouter une scène = créer le fichier dans le bon dossier, c'est tout ; les liens de l'index ne servent qu'à la navigation et sont régénérés depuis le scan.
 
@@ -295,6 +297,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `add-link` / `mark-relation` | — | Lien fixe dans les deux fiches / repère `[!relation]` au curseur (`relation-feature.ts`) |
 | `play-relations` / `relation-matrix` / `relation-canvas` | — | Page « Relations » du carnet / matrice avec curseur / carte Canvas (si Canvas est actif) |
 | `open-distribution` | — | `Carnet/Distribution.base`, créé une fois (si Bases est actif) |
+| `family-tree` | — | `Carnet/Arbre généalogique.md`, arbres dessinés par Breadcrumbs (si ce plugin communautaire est actif) |
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
 | `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |

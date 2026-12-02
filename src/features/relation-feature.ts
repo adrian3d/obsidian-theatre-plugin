@@ -9,6 +9,10 @@ import { characterStats, sceneAt } from '../stats';
 import { RELATION_MATRIX_VIEW_TYPE, RelationMatrixView } from '../relation-matrix-view';
 import { writeRelationCanvas } from '../relation-canvas-file';
 import { activeMarkdownFile, corePluginEnabled, type Feature } from './feature';
+import { breadcrumbsPlugin, teachKinship } from '../breadcrumbs-bridge';
+import { missingKinship } from '../breadcrumbs';
+import { syncFamilyTreePage } from '../family-tree-page';
+import { ConfirmModal } from '../modals/confirm-modal';
 
 /** Relations entre personnages : liens fixes dans les fiches, rapports qui évoluent dans les scènes. */
 export const relationFeature: Feature = ({ plugin, app, host }) => {
@@ -32,6 +36,17 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
       const file = activeMarkdownFile(app);
       if (!file || !corePluginEnabled(app, 'canvas')) return false;
       if (!checking) void writeRelationCanvas(app, file);
+      return true;
+    },
+  });
+
+  plugin.addCommand({
+    id: 'family-tree',
+    name: 'Arbre généalogique (Breadcrumbs)',
+    checkCallback: (checking: boolean) => {
+      const file = activeMarkdownFile(app);
+      if (!file || !breadcrumbsPlugin(app)) return false;
+      if (!checking) void openFamilyTree(app, file);
       return true;
     },
   });
@@ -106,4 +121,24 @@ async function openAddLink(app: App, host: TheatreHost, file: TFile): Promise<vo
   const initial    = typeof declared === 'string' && declared ? declared : onLine;
   const known      = characters.find(c => nameKey(c) === nameKey(initial)) ?? initial;
   new AddLinkModal(app, file, known && !characters.includes(known) ? [known, ...characters] : characters, known).open();
+}
+
+/**
+ * L'arbre est dessiné par Breadcrumbs, qui doit connaître les champs de parenté des fiches : on lui apprend,
+ * avec l'accord de l'auteur, puisque ce sont les réglages d'un autre plugin.
+ */
+async function openFamilyTree(app: App, file: TFile): Promise<void> {
+  const breadcrumbs = breadcrumbsPlugin(app);
+  if (!breadcrumbs) return;
+  const show = async () => { await app.workspace.getLeaf().openFile(await syncFamilyTreePage(app, file)); };
+  const missing = missingKinship(breadcrumbs.settings);
+  if (!missing.length) return show();
+  new ConfirmModal(app, {
+    title:        'Arbre généalogique',
+    paragraphs:   ['Breadcrumbs ne connaît pas encore les liens de parenté des fiches. Théâtre Writer peut les ajouter à ses réglages :'],
+    items:        missing,
+    after:        ['Rien n’est retiré des réglages de Breadcrumbs ; vous pourrez les retoucher dans ses paramètres.'],
+    confirmLabel: 'Ajouter et afficher l’arbre',
+    onConfirm:    async () => { await teachKinship(breadcrumbs); await show(); },
+  }).open();
 }

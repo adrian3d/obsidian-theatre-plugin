@@ -55,6 +55,7 @@ describe('TheatreWriterPlugin', () => {
       ['add-link', 'Ajouter un lien entre personnages…', null],
       ['relation-matrix', 'Matrice des relations', null],
       ['relation-canvas', 'Carte des relations (Canvas)', null],
+      ['family-tree', 'Arbre généalogique (Breadcrumbs)', null],
       ['save-version', 'Enregistrer une version de la pièce…', null],
       ['compare-version', 'Comparer avec une version…', null],
       ['show-stats', 'Afficher les statistiques', null],
@@ -158,4 +159,15 @@ describe('plugins facultatifs', () => {
     app.enabledCorePlugins.delete('bases');
     expect(command('open-distribution').checkCallback!(true)).toBe(false);
   });
+
+  it('l’arbre généalogique n’est proposé que si Breadcrumbs est activé', async () => {
+    const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n' });
+    app.workspace.activeFile = app.file('P/Pièce.md') as never;
+    expect(command('family-tree').checkCallback!(true)).toBe(false);
+
+    const breadcrumbs = { settings: { edge_fields: [], edge_field_groups: [], implied_relations: { transitive: [] } }, saveSettings: async () => undefined, rebuildGraph: async () => undefined };
+    Object.assign(app, { plugins: { enabledPlugins: new Set(['breadcrumbs']), getPlugin: () => breadcrumbs } });
+    expect(command('family-tree').checkCallback!(true)).toBe(true);
+  });
 });
+

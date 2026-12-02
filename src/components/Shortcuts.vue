@@ -48,6 +48,7 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: ['carte'],             label: 'Carte des relations dans Canvas' },
       { keys: ['relations'],         label: 'Page des relations du carnet' },
       { keys: ['distribution'],      label: 'Distribution de la pièce dans Bases' },
+      { keys: ['arbre'],             label: 'Arbre généalogique, dessiné par Breadcrumbs' },
       { keys: ['présence'],          label: 'Tableau de présence : scènes × personnages' },
       { keys: ['version'],           label: 'Enregistrer une version, ou comparer avec une version' },
       { keys: ['note'],              label: 'Insérer une note, jamais exportée (%% … %%)' },

@@ -148,7 +148,9 @@ Ce que le plugin en tire :
 - **« Carte des relations (Canvas) »** : `Carnet/Relations.canvas`, fiches en cartes, rapports en flèches étiquetées de leur évolution (« amour → rejet »), liens par le bas des cartes. Les cartes déplacées à la main gardent leur place. Depuis la matrice, « Carte à ce moment » dessine la carte du moment choisi.
 - **« Distribution de la pièce (Bases) »** : `Carnet/Distribution.base`, toutes les fiches en tableau groupé par `groupe`, modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter.
 
-Canvas et Bases sont des plugins du cœur d'Obsidian : leurs commandes ne paraissent que s'ils sont activés.
+- **« Arbre généalogique (Breadcrumbs) »** : avec le plugin communautaire [Breadcrumbs](https://github.com/SkepticMystic/breadcrumbs), `Carnet/Arbre généalogique.md` montre chaque famille en arbre, tenu à jour. La première fois, Théâtre Writer propose d'apprendre à Breadcrumbs les champs de parenté des fiches (`parents`, `enfants`, `conjoint`, `fratrie`) et leurs réciproques ; rien n'est retiré de ses réglages.
+
+Canvas et Bases sont des plugins du cœur d'Obsidian, Breadcrumbs un plugin communautaire : leurs commandes ne paraissent que s'ils sont activés.
 
 ### 🪪 Renommer un personnage
 
@@ -254,6 +256,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Matrice des relations | Rapports au moment choisi, scènes partagées, répliques échangées |
 | Carte des relations (Canvas) | Carte générée dans le carnet |
 | Distribution de la pièce (Bases) | Tableau des fiches modifiable sur place |
+| Arbre généalogique (Breadcrumbs) | Familles en arbre, si Breadcrumbs est installé |
 | Tableau de présence | Scènes × personnages |
 | Enregistrer une version de la pièce… | Figer la pièce sous un nom |
 | Comparer avec une version… | Différences depuis une version |
