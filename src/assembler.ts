@@ -181,13 +181,18 @@ export function resolvePlay(app: App, file: TFile): PlayInfo {
  * `Pièce/Carnet/Lieux/Le quai.md` appartient à `Pièce`, `Phèdre - Carnet/…` à `Phèdre.md`.
  */
 export function resolvePlayFrom(app: App, file: TFile): PlayInfo {
+  return sidePlay(app, file) ?? resolvePlay(app, file);
+}
+
+/** La pièce d'un fichier rangé dans un de ses dossiers annexes ; null pour un fichier rangé ailleurs. */
+export function sidePlay(app: App, file: TFile): PlayInfo | null {
   for (let folder = file.parent; folder && !folder.isRoot(); folder = folder.parent) {
     const kind = sideFolderKind(folder.name);
     if (!kind || !folder.parent) continue;
     const playFile = folder.name === kind ? playEntry(app, folder.parent) : besideFile(app, folder, kind);
     if (playFile) return resolvePlay(app, playFile);
   }
-  return resolvePlay(app, file);
+  return null;
 }
 
 function playEntry(app: App, root: TFolder): TFile | null {

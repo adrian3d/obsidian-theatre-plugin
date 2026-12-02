@@ -4,6 +4,7 @@ import type { Extension } from '@codemirror/state';
 import { CharacterIndex } from './characters';
 import { buildEditorExtensions } from './editor';
 import { carnetFeature } from './features/carnet-feature';
+import { characterSheetFeature } from './features/character-sheet-feature';
 import { exportFeature } from './features/export-feature';
 import type { Feature } from './features/feature';
 import { helpFeature } from './features/help-feature';
@@ -22,6 +23,7 @@ import { WritingTracker, pruneLog } from './writing-log';
 const FEATURES: Feature[] = [
   structureFeature,
   replyFeature,
+  characterSheetFeature,
   navigationFeature,
   notesFeature,
   carnetFeature,

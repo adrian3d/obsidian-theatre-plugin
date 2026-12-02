@@ -40,6 +40,7 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: ['relire'],            label: 'Relire la pièce entière d’un seul tenant' },
       { keys: ['renommer'],          label: 'Renommer un personnage dans toute la pièce' },
       { keys: ['fiche'],             label: 'Ouvrir la fiche d’un personnage' },
+      { keys: ['compléter'],         label: 'Créer les fiches personnages manquantes, compléter les anciennes' },
       { keys: ['présence'],          label: 'Tableau de présence : scènes × personnages' },
       { keys: ['version'],           label: 'Enregistrer une version, ou comparer avec une version' },
       { keys: ['note'],              label: 'Insérer une note, jamais exportée (%% … %%)' },

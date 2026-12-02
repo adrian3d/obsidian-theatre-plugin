@@ -159,6 +159,10 @@ export class Menu {
   addSeparator(): this { return this; }
 }
 
+export class MarkdownRenderChild extends Component {
+  constructor(public containerEl: HTMLElement) { super(); }
+}
+
 export class Plugin extends Component {
   manifest = { id: 'theatre-writer', version: '0.0.0' };
   private data: unknown = null;
@@ -173,6 +177,7 @@ export class Plugin extends Component {
   registerEditorExtension(_e: unknown): void { /* rien */ }
   registerEditorSuggest(_s: unknown): void { /* rien */ }
   registerMarkdownPostProcessor(_p: unknown): void { /* rien */ }
+  registerMarkdownCodeBlockProcessor(_lang: string, _p: unknown): void { /* rien */ }
 }
 
 export class PluginSettingTab {

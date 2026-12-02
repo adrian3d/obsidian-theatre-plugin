@@ -913,3 +913,42 @@
 }
 .theatre-note[data-kind="todo"] .theatre-note-kind { color: var(--text-accent); }
 .theatre-note[data-kind="question"] .theatre-note-kind { color: var(--color-orange); }
+
+/* ---- Fiche personnage : bloc « Dans la pièce » ---- */
+
+.theatre-sheet-presence {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+.theatre-sheet-summary { margin: 0 0 0.2em; font-weight: 600; }
+.theatre-sheet-span { margin: 0 0 0.6em; color: var(--text-muted); font-size: 0.9em; }
+/* Plus précis que les listes du rendu Markdown d'Obsidian, qui ajoutent un retrait. */
+.theatre-sheet-presence ul.theatre-sheet-scenes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.theatre-sheet-scene {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.theatre-sheet-scene:hover { background: var(--background-modifier-hover); }
+.theatre-sheet-scene-count { color: var(--text-muted); font-size: 0.9em; white-space: nowrap; }
+.theatre-sheet-partners {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0.6em 0 0;
+}
+.theatre-sheet-label { color: var(--text-muted); font-size: 0.9em; margin-right: 4px; }
+.theatre-sheet-partner {
+  height: auto;
+  padding: 1px 8px;
+  font-size: 0.85em;
+}
