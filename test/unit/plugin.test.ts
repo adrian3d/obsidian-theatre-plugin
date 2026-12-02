@@ -1,0 +1,111 @@
+import { describe, expect, it, vi } from 'vitest';
+import { FakeApp } from '../obsidian/fake-app';
+import { Menu, Plugin, TFolder } from '../obsidian';
+import TheatreWriterPlugin from '../../src/main';
+
+interface Command {
+  id: string;
+  name: string;
+  hotkeys?: { modifiers: string[]; key: string }[];
+  callback?: () => void;
+  checkCallback?: (checking: boolean) => boolean;
+  editorCallback?: unknown;
+}
+
+async function load(files: Record<string, string> = {}) {
+  const app = FakeApp.with(files);
+  const commands: Command[] = [];
+  const views: string[] = [];
+  vi.spyOn(Plugin.prototype, 'addCommand').mockImplementation(c => { commands.push(c as Command); return c; });
+  vi.spyOn(Plugin.prototype, 'registerView').mockImplementation(type => { views.push(type); });
+  const plugin = new TheatreWriterPlugin(app as never, { id: 'theatre-writer', version: '0' } as never);
+  await plugin.onload();
+  return { app, plugin, commands, views, command: (id: string) => commands.find(c => c.id === id)! };
+}
+
+describe('TheatreWriterPlugin', () => {
+  it('déclare les mêmes commandes (identifiants stables pour les raccourcis des utilisateurs)', async () => {
+    const { commands } = await load();
+    const byId = (a: unknown[], b: unknown[]) => String(a[0]).localeCompare(String(b[0]));
+
+    expect(commands.map(c => [c.id, c.name, c.hotkeys ?? null]).sort(byId)).toEqual([
+      ['new-play', 'Nouvelle pièce…', null],
+      ['new-scene', 'Nouvelle scène…', null],
+      ['insert-character-line', 'Insérer une réplique', [{ modifiers: ['Mod', 'Shift'], key: 'r' }]],
+      ['insert-stage-direction', 'Insérer une didascalie', [{ modifiers: ['Mod', 'Shift'], key: 'd' }]],
+      ['insert-scene', 'Insérer une scène numérotée', null],
+      ['renumber', 'Renuméroter les actes et scènes', null],
+      ['next-scene', 'Scène suivante', null],
+      ['previous-scene', 'Scène précédente', null],
+      ['go-to-scene', 'Aller à la scène…', null],
+      ['read-play', 'Relire la pièce entière', null],
+      ['presence-table', 'Tableau de présence', null],
+      ['rename-character', 'Renommer un personnage…', null],
+      ['character-sheet', 'Fiche du personnage…', null],
+      ['save-version', 'Enregistrer une version de la pièce…', null],
+      ['compare-version', 'Comparer avec une version…', null],
+      ['show-stats', 'Afficher les statistiques', null],
+      ['split-into-files', 'Découper en actes/scènes (dossiers + fichiers)', null],
+      ['export-odt', 'Exporter en ODT…', null],
+      ['export-pdf', 'Exporter en PDF…', null],
+      ['show-shortcuts', 'Afficher les raccourcis', null],
+    ].sort(byId));
+  });
+
+  it('enregistre les quatre vues', async () => {
+    const { views } = await load();
+    expect(views.sort()).toEqual(['theatre-presence-view', 'theatre-reader-view', 'theatre-stats-view', 'theatre-version-view']);
+  });
+
+  it('les commandes liées à un fichier ne sont proposées qu’avec un fichier Markdown actif', async () => {
+    const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n', 'P/image.png': '' });
+    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'save-version', 'compare-version', 'export-odt', 'export-pdf'];
+
+    expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
+    app.workspace.activeFile = app.file('P/image.png') as never;
+    expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
+    app.workspace.activeFile = app.file('P/Pièce.md') as never;
+    expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => true));
+  });
+
+  it('« Nouvelle scène » demande un fichier actif hors de la racine du coffre', async () => {
+    const { app, command } = await load({ 'Racine.md': '', 'P/Scène 1.md': '' });
+
+    expect(command('new-scene').checkCallback!(true)).toBe(false);
+    app.workspace.activeFile = app.file('Racine.md') as never;
+    expect(command('new-scene').checkCallback!(true)).toBe(false);
+    app.workspace.activeFile = app.file('P/Scène 1.md') as never;
+    expect(command('new-scene').checkCallback!(true)).toBe(true);
+  });
+
+  it('le menu d’un dossier propose « Nouvelle pièce… » et, hors racine, « Nouvelle scène… »', async () => {
+    const { app } = await load({ 'P/Scène 1.md': '' });
+    const menuFor = (folder: TFolder) => {
+      const menu = new Menu();
+      app.workspace.trigger('file-menu', menu, folder);
+      return menu.items.map(i => i.title);
+    };
+
+    expect(menuFor(app.folder('P') as never)).toEqual(['Nouvelle pièce…', 'Nouvelle scène…']);
+    expect(menuFor(app.vault.getRoot() as never)).toEqual(['Nouvelle pièce…']);
+  });
+
+  it('« Comparer avec une version » sans version enregistrée le signale', async () => {
+    const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n' });
+    const { notices } = await import('../obsidian');
+    app.workspace.activeFile = app.file('P/Pièce.md') as never;
+
+    command('compare-version').checkCallback!(false);
+
+    expect(notices.at(-1)?.message).toBe('Aucune version enregistrée pour cette pièce.');
+  });
+
+  it('complète les réglages enregistrés par les valeurs par défaut', async () => {
+    vi.spyOn(Plugin.prototype, 'loadData').mockResolvedValue({ authorName: 'Ana', wordsPerMinute: 150 });
+    const { plugin } = await load();
+    expect(plugin.settings.authorName).toBe('Ana');
+    expect(plugin.settings.wordsPerMinute).toBe(150);
+    expect(plugin.settings.lint).toBe(true);
+    expect(plugin.settings.savedLayouts).toEqual([]);
+  });
+});

@@ -1,0 +1,270 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`writeOdt : contenu > retient le contenu complet avec le modèle « edition » 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content
+  xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.2">
+  <!-- LibreOffice n'applique une page maîtresse que depuis un style automatique. Changer de page
+       maîtresse ouvre une nouvelle page : l'acte n'a pas besoin de saut de page. -->
+  <office:automatic-styles>
+    <style:style style:name="TheatreTitlePage" style:family="paragraph" style:parent-style-name="TheatreTitle" style:master-page-name="TheatreFirst"/>
+    <style:style style:name="TheatreActPage" style:family="paragraph" style:parent-style-name="TheatreAct" style:master-page-name="TheatreOpening"/>
+  </office:automatic-styles>
+  <office:body>
+    <office:text>
+    <text:p text:style-name="TheatreTitlePage">Le Château d’Elseneur</text:p>
+    <text:p text:style-name="TheatreCharListHeading">Personnages</text:p>
+    <text:p text:style-name="TheatreCharListItem">HAMLET, prince de Danemark</text:p>
+    <text:p text:style-name="TheatreCharListItem">POLONIUS</text:p>
+    <text:p text:style-name="TheatreCharListItem">OPHÉLIE, fille de Polonius</text:p>
+    <text:p text:style-name="TheatreCharListItem">LE FOSSOYEUR, personnage muet</text:p>
+    <text:h text:style-name="TheatreActPage" text:outline-level="1">Acte I - La terrasse</text:h>
+    <text:h text:style-name="TheatreSceneAfterAct" text:outline-level="2">Scène 1 - Minuit</text:h>
+    <text:p text:style-name="TheatreSceneCast">Hamlet, Polonius, Ophélie</text:p>
+    <text:p text:style-name="TheatreStage">La nuit. Une terrasse devant le château.</text:p>
+    <text:p text:style-name="TheatreCharacter">Hamlet, <text:span text:style-name="TheatreEmphasis">s’approchant</text:span></text:p>
+    <text:p text:style-name="TheatreDialogue">Qui va là ? Répondez-moi.</text:p>
+    <text:p text:style-name="TheatreCharacter">Polonius</text:p>
+    <text:p text:style-name="TheatreVerse">Monseigneur, c’est moi.<text:line-break/><text:span text:style-name="TheatreEmphasis">(À part.)</text:span> Il ne me reconnaît pas.</text:p>
+    <text:p text:style-name="TheatreCharacter">Hamlet</text:p>
+    <text:p text:style-name="TheatreVerse">Être ou ne pas être, voilà la question :<text:line-break/>Est-il plus noble pour l’esprit de souffrir<text:line-break/>Les coups et les flèches de la fortune outrageante,<text:tab/><text:span text:style-name="TheatreNumber">5</text:span><text:line-break/>Ou de prendre les armes contre une mer de tourments,<text:line-break/>Et, en leur faisant face, d’y mettre fin ?<text:line-break/>Mourir, dormir ;<text:line-break/>Rien de plus.</text:p>
+    <text:p text:style-name="TheatreCharacter">Ophélie</text:p>
+    <text:p text:style-name="TheatreDialogue">Monseigneur, <text:span text:style-name="TheatreEmphasis">(à part)</text:span> comme il est pâle ! Vous sentez-vous bien ?</text:p>
+    <text:h text:style-name="TheatreScene" text:outline-level="2">Scène 2 - Le spectre</text:h>
+    <text:p text:style-name="TheatreSceneCast">Hamlet, Ophélie</text:p>
+    <text:p text:style-name="TheatreStage">Entre le SPECTRE.</text:p>
+    <text:p text:style-name="TheatreCharacter">Hamlet</text:p>
+    <text:p text:style-name="TheatreDialogue">« Parle »… je t’écoute.</text:p>
+    <text:p text:style-name="TheatreCharacter">Ophélie</text:p>
+    <text:p text:style-name="TheatreVerse">Je n’ai rien vu.<text:tab/><text:span text:style-name="TheatreNumber">10</text:span><text:line-break/>Rien entendu.</text:p>
+    <text:p text:style-name="TheatreStage">Elle sort.</text:p>
+    <text:p text:style-name="TheatreDialogue">Mais je reviendrai.</text:p>
+    <text:h text:style-name="TheatreActPage" text:outline-level="1">Acte II - Le cimetière</text:h>
+    <text:h text:style-name="TheatreSceneAfterAct" text:outline-level="2">Scène 1 - La fosse</text:h>
+    <text:p text:style-name="TheatreSceneCast">Hamlet, Polonius</text:p>
+    <text:p text:style-name="TheatreCharacter">Hamlet</text:p>
+    <text:p text:style-name="TheatreDialogue">Hélas, pauvre Yorick !</text:p>
+    <text:p text:style-name="TheatreCharacter">Polonius</text:p>
+    <text:p text:style-name="TheatreDialogue"><text:span text:style-name="TheatreStrong">Silence</text:span>, monseigneur.</text:p>
+    </office:text>
+  </office:body>
+</office:document-content>"
+`;
+
+exports[`writeOdt : contenu > retient le contenu complet avec le modèle « manuscript » 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content
+  xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.2">
+  <!-- LibreOffice n'applique une page maîtresse que depuis un style automatique. Changer de page
+       maîtresse ouvre une nouvelle page : l'acte n'a pas besoin de saut de page. -->
+  <office:automatic-styles>
+    <style:style style:name="TheatreTitlePage" style:family="paragraph" style:parent-style-name="TheatreTitle" style:master-page-name="TheatreFirst"/>
+    <style:style style:name="TheatreActPage" style:family="paragraph" style:parent-style-name="TheatreAct" style:master-page-name="TheatreOpening"/>
+  </office:automatic-styles>
+  <office:body>
+    <office:text>
+    <text:p text:style-name="TheatreTitlePage">Le Château d’Elseneur</text:p>
+    <text:p text:style-name="TheatreCharListHeading">Personnages</text:p>
+    <text:p text:style-name="TheatreCharListItem">HAMLET, prince de Danemark</text:p>
+    <text:p text:style-name="TheatreCharListItem">POLONIUS</text:p>
+    <text:p text:style-name="TheatreCharListItem">OPHÉLIE, fille de Polonius</text:p>
+    <text:p text:style-name="TheatreCharListItem">LE FOSSOYEUR, personnage muet</text:p>
+    <text:h text:style-name="TheatreActPage" text:outline-level="1">Acte I - La terrasse</text:h>
+    <text:h text:style-name="TheatreSceneAfterAct" text:outline-level="2">Scène 1 - Minuit</text:h>
+    <text:p text:style-name="TheatreSceneCast">HAMLET, POLONIUS, OPHÉLIE</text:p>
+    <text:p text:style-name="TheatreStage">(La nuit. Une terrasse devant le château.)</text:p>
+    <text:p text:style-name="TheatreCharacter">HAMLET</text:p>
+    <text:p text:style-name="TheatreDialogue"><text:span text:style-name="TheatreEmphasis">(s’approchant)</text:span> Qui va là ? Répondez-moi.</text:p>
+    <text:p text:style-name="TheatreCharacter">POLONIUS</text:p>
+    <text:p text:style-name="TheatreVerse">Monseigneur, c’est moi.<text:line-break/><text:span text:style-name="TheatreEmphasis">(À part.)</text:span> Il ne me reconnaît pas.</text:p>
+    <text:p text:style-name="TheatreCharacter">HAMLET</text:p>
+    <text:p text:style-name="TheatreVerse">Être ou ne pas être, voilà la question :<text:line-break/>Est-il plus noble pour l’esprit de souffrir<text:line-break/>Les coups et les flèches de la fortune outrageante,<text:line-break/>Ou de prendre les armes contre une mer de tourments,<text:line-break/>Et, en leur faisant face, d’y mettre fin ?<text:line-break/>Mourir, dormir ;<text:line-break/>Rien de plus.</text:p>
+    <text:p text:style-name="TheatreCharacter">OPHÉLIE</text:p>
+    <text:p text:style-name="TheatreDialogue">Monseigneur, <text:span text:style-name="TheatreEmphasis">(à part)</text:span> comme il est pâle ! Vous sentez-vous bien ?</text:p>
+    <text:h text:style-name="TheatreScene" text:outline-level="2">Scène 2 - Le spectre</text:h>
+    <text:p text:style-name="TheatreSceneCast">HAMLET, OPHÉLIE</text:p>
+    <text:p text:style-name="TheatreStage">(Entre le SPECTRE.)</text:p>
+    <text:p text:style-name="TheatreCharacter">HAMLET</text:p>
+    <text:p text:style-name="TheatreDialogue">« Parle »… je t’écoute.</text:p>
+    <text:p text:style-name="TheatreCharacter">OPHÉLIE</text:p>
+    <text:p text:style-name="TheatreVerse">Je n’ai rien vu.<text:line-break/>Rien entendu.</text:p>
+    <text:p text:style-name="TheatreStage">(Elle sort.)</text:p>
+    <text:p text:style-name="TheatreDialogue">Mais je reviendrai.</text:p>
+    <text:h text:style-name="TheatreActPage" text:outline-level="1">Acte II - Le cimetière</text:h>
+    <text:h text:style-name="TheatreSceneAfterAct" text:outline-level="2">Scène 1 - La fosse</text:h>
+    <text:p text:style-name="TheatreSceneCast">HAMLET, POLONIUS</text:p>
+    <text:p text:style-name="TheatreCharacter">HAMLET</text:p>
+    <text:p text:style-name="TheatreDialogue">Hélas, pauvre Yorick !</text:p>
+    <text:p text:style-name="TheatreCharacter">POLONIUS</text:p>
+    <text:p text:style-name="TheatreDialogue"><text:span text:style-name="TheatreStrong">Silence</text:span>, monseigneur.</text:p>
+    </office:text>
+  </office:body>
+</office:document-content>"
+`;
+
+exports[`writeOdt : styles > retient la feuille de styles complète du manuscrit 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<office:document-styles
+  xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.2">
+
+  <office:styles>
+
+    <style:default-style style:family="paragraph">
+      <style:paragraph-properties fo:line-height="150%" fo:hyphenation-ladder-count="no-limit"/>
+      <style:text-properties fo:font-size="12pt" style:font-name="'Liberation Serif'" fo:font-family="'Liberation Serif'"
+        fo:language="fr" fo:country="FR" fo:hyphenate="false"/>
+    </style:default-style>
+
+    <style:style style:name="TheatreTitle" style:family="paragraph">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="3.00cm" fo:margin-bottom="1.50cm"/>
+      <style:text-properties fo:font-size="21.6pt" fo:font-weight="bold" fo:text-transform="uppercase" fo:letter-spacing="0.12cm"/>
+    </style:style>
+
+    <style:style style:name="TheatreCharListHeading" style:family="paragraph">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="2.00cm" fo:margin-bottom="0.80cm" fo:keep-with-next="always"/>
+      <style:text-properties fo:font-size="14pt" fo:font-weight="bold" fo:text-transform="uppercase" fo:letter-spacing="0.1cm"/>
+    </style:style>
+
+    <style:style style:name="TheatreCharListItem" style:family="paragraph">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="0.15cm" fo:margin-bottom="0.15cm"/>
+      <style:text-properties fo:font-style="italic"/>
+    </style:style>
+
+    <style:style style:name="TheatreAct" style:family="paragraph" style:default-outline-level="1">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="0cm" fo:margin-bottom="0.76cm" fo:keep-with-next="always"/>
+      <style:text-properties fo:font-size="16pt" fo:font-weight="bold"
+        fo:text-transform="uppercase" fo:letter-spacing="0.08cm"/>
+    </style:style>
+
+    <style:style style:name="TheatreScene" style:family="paragraph" style:default-outline-level="2">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="1.02cm" fo:margin-bottom="0.51cm" fo:keep-with-next="always" />
+      <style:text-properties fo:font-size="13pt" fo:font-weight="bold"
+        />
+    </style:style>
+
+    <style:style style:name="TheatreSceneAfterAct" style:family="paragraph" style:default-outline-level="2">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="1.02cm" fo:margin-bottom="0.51cm" fo:keep-with-next="always" />
+      <style:text-properties fo:font-size="13pt" fo:font-weight="bold"
+        />
+    </style:style>
+
+    <style:style style:name="TheatreSceneCast" style:family="paragraph">
+      <style:paragraph-properties fo:text-align="center" fo:margin-bottom="0.57cm" fo:keep-with-next="always"/>
+      <style:text-properties fo:font-size="11pt" fo:font-style="italic" fo:color="#555555"/>
+    </style:style>
+
+    <style:style style:name="TheatreCharacter" style:family="paragraph">
+      <style:paragraph-properties fo:margin-top="0.57cm" fo:margin-bottom="0cm" fo:margin-left="5.00cm" 
+        fo:keep-with-next="always"/>
+      <style:text-properties fo:text-transform="uppercase" fo:letter-spacing="0.05cm" fo:font-weight="bold"/>
+    </style:style>
+
+    <style:style style:name="TheatreCharacterNumbered" style:family="paragraph" style:parent-style-name="TheatreCharacter">
+      <style:paragraph-properties fo:text-indent="-1.1cm"><style:tab-stops><style:tab-stop style:position="0cm"/></style:tab-stops></style:paragraph-properties>
+    </style:style>
+
+    <style:style style:name="TheatreAside" style:family="paragraph">
+      <style:paragraph-properties fo:margin-left="6.00cm" fo:keep-with-next="always"/>
+      <style:text-properties fo:font-style="italic"/>
+    </style:style>
+
+    <style:style style:name="TheatreDialogue" style:family="paragraph">
+      <style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0cm"
+        fo:margin-left="5.00cm" fo:margin-right="3.00cm"
+        fo:text-indent="0.00cm"  fo:orphans="2" fo:widows="2"/>
+    </style:style>
+
+    <style:style style:name="TheatreVerse" style:family="paragraph">
+      <style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0cm"
+        fo:margin-left="5.00cm" fo:margin-right="3.00cm" fo:orphans="2" fo:widows="2">
+        <style:tab-stops><style:tab-stop style:position="7.00cm" style:type="right"/></style:tab-stops>
+      </style:paragraph-properties>
+    </style:style>
+
+    <style:style style:name="TheatreReply" style:family="paragraph" style:parent-style-name="TheatreDialogue">
+      <style:paragraph-properties fo:margin-top="0.38cm"/>
+    </style:style>
+
+    <style:style style:name="TheatreReplyNumbered" style:family="paragraph" style:parent-style-name="TheatreReply">
+      <style:paragraph-properties fo:text-indent="-1.1cm"><style:tab-stops><style:tab-stop style:position="0cm"/></style:tab-stops></style:paragraph-properties>
+    </style:style>
+
+    <style:style style:name="TheatreName" style:family="text">
+      <style:text-properties fo:text-transform="uppercase" fo:letter-spacing="0.05cm" fo:font-weight="bold"/>
+    </style:style>
+
+    <style:style style:name="TheatreNumber" style:family="text">
+      <style:text-properties fo:font-size="8pt" fo:color="#777777" fo:font-weight="normal" fo:font-style="normal"
+        fo:text-transform="none" fo:font-variant="normal" fo:letter-spacing="normal"/>
+    </style:style>
+
+    <style:style style:name="TheatreStage" style:family="paragraph">
+      <style:paragraph-properties fo:text-align="center" fo:margin-top="0.44cm" fo:margin-bottom="0.44cm"
+        fo:margin-left="2.00cm" fo:margin-right="2.00cm"/>
+      <style:text-properties fo:font-style="italic" fo:font-size="10pt" fo:color="#555555"/>
+    </style:style>
+
+    <style:style style:name="TheatreText" style:family="paragraph">
+      <style:paragraph-properties fo:margin-bottom="0.25cm" />
+    </style:style>
+
+    <!-- *italique* dans une réplique : didascalie en ligne -->
+    <style:style style:name="TheatreEmphasis" style:family="text">
+      <style:text-properties fo:font-style="italic" fo:font-weight="normal" fo:text-transform="none" fo:font-variant="normal"
+        fo:letter-spacing="normal"/>
+    </style:style>
+
+    <style:style style:name="TheatreStrong" style:family="text">
+      <style:text-properties fo:font-weight="bold"/>
+    </style:style>
+
+    <style:style style:name="TheatreRunning" style:family="paragraph">
+      <style:paragraph-properties fo:line-height="130%">
+        <style:tab-stops>
+          <style:tab-stop style:position="7.50cm" style:type="center"/>
+          <style:tab-stop style:position="15.00cm" style:type="right"/>
+        </style:tab-stops>
+      </style:paragraph-properties>
+      <style:text-properties fo:font-size="9pt" fo:color="#555555"/>
+    </style:style>
+
+  </office:styles>
+
+  <office:automatic-styles>
+    <style:page-layout style:name="TheatrePage">
+      <style:page-layout-properties fo:page-width="21.00cm" fo:page-height="29.70cm" style:print-orientation="portrait"
+        fo:margin-top="1.80cm" fo:margin-bottom="1.30cm" fo:margin-left="3.00cm" fo:margin-right="3.00cm"/>
+      <style:header-style><style:header-footer-properties fo:min-height="0cm" fo:margin-bottom="0.80cm"/></style:header-style><style:footer-style><style:header-footer-properties fo:min-height="0cm" fo:margin-top="0.80cm"/></style:footer-style>
+    </style:page-layout>
+    <style:page-layout style:name="TheatrePageOpening">
+      <style:page-layout-properties fo:page-width="21.00cm" fo:page-height="29.70cm" style:print-orientation="portrait"
+        fo:margin-top="3.00cm" fo:margin-bottom="1.30cm" fo:margin-left="3.00cm" fo:margin-right="3.00cm"/>
+      <style:footer-style><style:header-footer-properties fo:min-height="0cm" fo:margin-top="0.80cm"/></style:footer-style>
+    </style:page-layout>
+    <style:page-layout style:name="TheatrePageFirst">
+      <style:page-layout-properties fo:page-width="21.00cm" fo:page-height="29.70cm" style:print-orientation="portrait"
+        fo:margin-top="3.00cm" fo:margin-bottom="2.50cm" fo:margin-left="3.00cm" fo:margin-right="3.00cm"/>
+      
+    </style:page-layout>
+  </office:automatic-styles>
+
+  <office:master-styles>
+    <style:master-page style:name="Standard" style:page-layout-name="TheatrePage"><style:header><text:p text:style-name="TheatreRunning"><text:tab/><text:span text:style-name="TheatreEmphasis"><text:chapter text:display="name" text:outline-level="1"/></text:span> — <text:span text:style-name="TheatreEmphasis"><text:chapter text:display="name" text:outline-level="2"/></text:span><text:tab/></text:p></style:header><style:footer><text:p text:style-name="TheatreRunning"><text:tab/><text:page-number text:select-page="current"/><text:tab/></text:p></style:footer></style:master-page>
+    <style:master-page style:name="TheatreOpening" style:page-layout-name="TheatrePageOpening" style:next-style-name="Standard"><style:footer><text:p text:style-name="TheatreRunning"><text:tab/><text:page-number text:select-page="current"/><text:tab/></text:p></style:footer></style:master-page>
+    <style:master-page style:name="TheatreFirst" style:page-layout-name="TheatrePageFirst" style:next-style-name="Standard"/>
+  </office:master-styles>
+
+</office:document-styles>"
+`;

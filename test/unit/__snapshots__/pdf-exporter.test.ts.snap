@@ -1,0 +1,94 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`scriptToHtml > retient le document complet de l’édition, avec liste des personnages et typographie 1`] = `
+"<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Le Château d'Elseneur</title><style>@page { size: 148mm 210mm; margin: 0; }
+html, body { margin: 0; padding: 0; }
+.page { break-after: page; }
+.page:last-child { break-after: auto; }
+#flow { position: absolute; left: -10000px; width: 112mm; }
+
+.page { position: relative; width: 148mm; height: 210mm; overflow: hidden; background: #fff; color: #000;
+  font-family: "Liberation Serif", "Times New Roman", Georgia, serif; font-size: 10.5pt; line-height: 1.38; text-align: left; box-sizing: border-box; }
+.page-body { position: absolute; top: 17mm; left: 18mm; right: 18mm; bottom: 18mm; }
+.page-body > :first-child { margin-top: 0 !important; }
+p, h1, h2, h3 { margin: 0; padding: 0; color: inherit; font-family: inherit; line-height: inherit; font-size: inherit; font-weight: normal; font-style: normal; }
+em { font-style: italic; } strong { font-weight: bold; }
+.title { text-align: center; font-size: 18.9pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; line-height: 1.25; margin: 21.21mm 0 10.61mm; }
+.cast-heading { text-align: center; font-size: 12.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; margin: 14.14mm 0 5.66mm; }
+.cast-item { text-align: center; font-style: italic; margin: .15em 0; }
+.act { text-align: center; font-size: 14.5pt;  text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1.2em; }
+.scene { text-align: center; font-size: 11.5pt; 
+  text-transform: uppercase; letter-spacing: .08em; margin: 1.6em 0 .8em; }
+.scene-cast { text-align: center; margin-bottom: .9em;
+  font-variant: small-caps; letter-spacing: .05em; }
+.character { position: relative; margin-top: .9em; font-variant: small-caps; letter-spacing: .06em; font-weight: normal;
+  text-align: center; }
+.character em, .reply .name em { font-weight: normal; font-style: italic; text-transform: none; font-variant: normal; letter-spacing: 0; }
+.aside { position: relative; margin-left: 34mm; font-style: italic; }
+.dialogue, .reply { position: relative; margin-left: 0mm; margin-right: 0mm;
+  text-indent: 6mm; text-align: justify; hyphens: auto; }
+.dialogue.verse { text-indent: 0; margin-left: 6mm; text-align: left; }
+.reply { margin-top: .6em; }
+.reply .name { font-variant: small-caps; letter-spacing: .06em; font-weight: normal; }
+.cont { text-indent: 0 !important; }
+.stage { font-style: italic; text-align: justify; margin: .7em 6mm .7em 6mm;
+   }
+.stage em { font-style: normal; }
+.text { margin-bottom: .4em; text-align: justify; hyphens: auto; }
+.no, .vno { position: absolute; font: normal 8pt "Liberation Serif", "Times New Roman", Georgia, serif; color: #777; text-transform: none; font-variant: normal;
+  letter-spacing: 0; text-indent: 0; line-height: inherit; }
+.no { left: -11mm; width: 9mm; text-align: right; }
+.vno { right: -9mm; width: 7mm; text-align: left; }
+.page-head, .page-foot { position: absolute; left: 18mm; right: 18mm; display: flex;
+  gap: 4mm; font-size: 9pt; line-height: 1.3; color: #555; white-space: nowrap; }
+.page-head > span, .page-foot > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.page-head > span:empty, .page-foot > span:empty { flex: 0 0 0; }
+.page-head > .c, .page-foot > .c { text-align: center; }
+.page-head > .r, .page-foot > .r { text-align: right; }
+.page-head { top: 6mm; }
+.page-foot { bottom: 6mm; }
+.page-notes { position: absolute; top: 17mm; bottom: 18mm; right: 18mm; width: 0mm;
+  border-left: .3mm solid #999;
+  background: linear-gradient(to bottom, transparent 7.3mm, #c8c8c8 7.3mm) 0 0 / 100% 7.6mm repeat-y; }
+.page-notes::before { content: "Notes"; display: inline-block; padding: .5mm 3mm; background: #fff;
+  font: normal 7pt "Liberation Sans", Arial, Helvetica, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #888; }
+</style></head><body>
+<div id="pages"></div>
+<div id="flow">
+<h1 class="title" data-act="" data-scene="" data-act-no="0" data-scene-no="0">Le Château d’Elseneur</h1>
+<h2 class="cast-heading" data-act="" data-scene="" data-act-no="0" data-scene-no="0">Personnages</h2>
+<p class="cast-item" data-act="" data-scene="" data-act-no="0" data-scene-no="0">HAMLET, prince de Danemark</p>
+<p class="cast-item" data-act="" data-scene="" data-act-no="0" data-scene-no="0">POLONIUS</p>
+<p class="cast-item" data-act="" data-scene="" data-act-no="0" data-scene-no="0">OPHÉLIE, fille de Polonius</p>
+<p class="cast-item" data-act="" data-scene="" data-act-no="0" data-scene-no="0">LE FOSSOYEUR, personnage muet</p>
+<h2 class="act" data-act="Acte I - La terrasse" data-scene="" data-act-no="1" data-scene-no="0">Acte I - La terrasse</h2>
+<h3 class="scene" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Scène 1 - Minuit</h3>
+<p class="scene-cast" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Hamlet, Polonius, Ophélie</p>
+<p class="stage" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">La nuit. Une terrasse devant le château.</p>
+<p class="character" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Hamlet, <em>s’approchant</em></p>
+<p class="dialogue" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Qui va là ? Répondez-moi.</p>
+<p class="character" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Polonius</p>
+<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Monseigneur, c’est moi.<br><em>(À part.)</em> Il ne me reconnaît pas.</p>
+<p class="character" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Hamlet</p>
+<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Être ou ne pas être, voilà la question :<br>Est-il plus noble pour l’esprit de souffrir<br>Les coups et les flèches de la fortune outrageante,<span class="vno">5</span><br>Ou de prendre les armes contre une mer de tourments,<br>Et, en leur faisant face, d’y mettre fin ?<br>Mourir, dormir ;<br>Rien de plus.</p>
+<p class="character" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Ophélie</p>
+<p class="dialogue" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Monseigneur, <em>(à part)</em> comme il est pâle ! Vous sentez-vous bien ?</p>
+<h3 class="scene" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Scène 2 - Le spectre</h3>
+<p class="scene-cast" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Hamlet, Ophélie</p>
+<p class="stage" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Entre le SPECTRE.</p>
+<p class="character" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Hamlet</p>
+<p class="dialogue" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">« Parle »… je t’écoute.</p>
+<p class="character" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Ophélie</p>
+<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Je n’ai rien vu.<span class="vno">10</span><br>Rien entendu.</p>
+<p class="stage" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Elle sort.</p>
+<p class="dialogue" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Mais je reviendrai.</p>
+<h2 class="act" data-act="Acte II - Le cimetière" data-scene="" data-act-no="2" data-scene-no="0">Acte II - Le cimetière</h2>
+<h3 class="scene" data-act="Acte II - Le cimetière" data-scene="Scène 1 - La fosse" data-act-no="2" data-scene-no="1">Scène 1 - La fosse</h3>
+<p class="scene-cast" data-act="Acte II - Le cimetière" data-scene="Scène 1 - La fosse" data-act-no="2" data-scene-no="1">Hamlet, Polonius</p>
+<p class="character" data-act="Acte II - Le cimetière" data-scene="Scène 1 - La fosse" data-act-no="2" data-scene-no="1">Hamlet</p>
+<p class="dialogue" data-act="Acte II - Le cimetière" data-scene="Scène 1 - La fosse" data-act-no="2" data-scene-no="1">Hélas, pauvre Yorick !</p>
+<p class="character" data-act="Acte II - Le cimetière" data-scene="Scène 1 - La fosse" data-act-no="2" data-scene-no="1">Polonius</p>
+<p class="dialogue" data-act="Acte II - Le cimetière" data-scene="Scène 1 - La fosse" data-act-no="2" data-scene-no="1"><strong>Silence</strong>, monseigneur.</p>
+</div>
+</body></html>"
+`;
