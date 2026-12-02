@@ -1,4 +1,5 @@
-import { MarkdownView, TFile, type WorkspaceLeaf } from 'obsidian';
+import { TFile, type WorkspaceLeaf } from 'obsidian';
+import { openAt } from './ui/open-at';
 import type { TheatreHost } from './host';
 import { loadPresence, type PlayScene, type PresenceData } from './presence-query';
 import { LiveQuery } from './ui/live-query';
@@ -54,10 +55,6 @@ export class PresenceView extends PlayFileView {
 
   private async openScene(index: number): Promise<void> {
     const scene = this.scenes[index];
-    if (!scene) return;
-    const opened = this.app.workspace.getLeavesOfType('markdown')
-      .find(l => l.view instanceof MarkdownView && l.view.file?.path === scene.file.path);
-    const leaf = opened ?? this.app.workspace.getLeaf('tab');
-    await leaf.openFile(scene.file, { active: true, eState: scene.line === null ? undefined : { line: scene.line } });
+    if (scene) await openAt(this.app, scene.file, scene.line);
   }
 }

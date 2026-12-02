@@ -1,4 +1,5 @@
-import { MarkdownView, TFile } from 'obsidian';
+import { TFile } from 'obsidian';
+import { openAt } from './ui/open-at';
 import { loadPlayNotes, type NotesData } from './notes-query';
 import { LiveQuery } from './ui/live-query';
 import { PlayFileView } from './ui/play-file-view';
@@ -46,10 +47,6 @@ export class NotesView extends PlayFileView {
 
   private async openNote(path: string, line: number): Promise<void> {
     const file = this.app.vault.getAbstractFileByPath(path);
-    if (!(file instanceof TFile)) return;
-    const opened = this.app.workspace.getLeavesOfType('markdown')
-      .find(l => l.view instanceof MarkdownView && l.view.file?.path === path);
-    const leaf = opened ?? this.app.workspace.getLeaf('tab');
-    await leaf.openFile(file, { active: true, eState: { line } });
+    if (file instanceof TFile) await openAt(this.app, file, line);
   }
 }
