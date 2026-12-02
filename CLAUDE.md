@@ -82,7 +82,9 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/rename.ts` | *Pur.* Renommage d'un personnage dans un texte et dans la distribution |
 | `src/lint.ts` | *Pur.* Répliques mal formées, messages des vérifications |
 | `src/typography.ts` | *Pur.* Typographie française (export) |
-| `src/script.ts` | *Pur.* La pièce mise en page (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions` |
+| `src/script.ts` | *Pur.* La pièce à exporter (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions` |
+| `src/layout.ts` | *Pur.* Mise en page : `LayoutOptions`, modèles (`LAYOUT_PRESETS`), `applyLayout` (répliques, didascalie d'ouverture, numérotation, acte et scène de chaque bloc), en-tête et pied (`bands`) |
+| `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) |
 | `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
 | `src/stages.ts` | *Pur.* Didascalies employées dans la pièce et courantes, classement pour l'autocomplétion |
 | `src/writing-log.ts` | *Pur.* Mots écrits par jour (`WritingTracker`), historique |
@@ -101,11 +103,12 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/version-view.ts` | Coquille `ItemView` de comparaison montant `VersionDiff.vue` |
 | `src/export-context.ts` | `prepareExport()` : pièce à exporter, titre, distribution, dossier par défaut |
 | `src/pdf-exporter.ts` | Export PDF : HTML + CSS d'impression, `printToPDF` dans une fenêtre Electron cachée |
+| `src/pdf-paginate.ts` | Mise en pages du PDF exécutée dans la fenêtre cachée : coupures, scène sur nouvelle page, en-tête et pied, colonne de notes |
 | `src/splitter.ts` | Découpe un fichier unique en arborescence dossiers/fichiers |
 | `src/odt-exporter.ts` | Export ODT (XML + ZIP manuel) |
 | `src/zip-writer.ts` | Générateur ZIP sans dépendance externe |
 | `src/modals.ts` | Coquilles `Modal` (InsertCharacter, Export ODT/PDF, NewPlay, NewScene, RenameCharacter, SaveVersion, Shortcuts) montant les composants Vue ; conserve la logique vault/éditeur |
-| `src/components/*.vue` | UI Vue : `ExportDialog`, `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `VersionDiff` |
+| `src/components/*.vue` | UI Vue : `ExportDialog` (et ses aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `VersionDiff` |
 | `src/stats-view.ts` | Coquille `ItemView` montant `StatsPanel.vue` |
 | `src/reader-view.ts` | Coquille `ItemView` « Relire la pièce entière » montant `PlayReader.vue` |
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
@@ -209,10 +212,13 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 ## Export ODT et PDF
 
 - `prepareExport()` (`export-context.ts`) s'appuie sur `resolvePlay()` : pièce découpée assemblée par `assemblePlay()`, sinon le fichier seul ; la distribution vient du `castFile`
-- `buildScript()` (`script.ts`) produit la pièce mise en page ; l'ODT la traduit en XML, le PDF en HTML
-- PDF : HTML écrit dans un fichier temporaire (une URL `data:` serait trop longue), chargé dans une `BrowserWindow` cachée (`@electron/remote`), puis `printToPDF` (CSS `@page`, numéros de page en pied)
-- Styles ODT : `TheatreTitle`, `TheatreAct` (saut de page avant), `TheatreScene`, `TheatreCharacter`, `TheatreDialogue`, `TheatreStage`, `TheatreText`, et les styles de texte `TheatreEmphasis` / `TheatreStrong`
-- Les répliques sont divisées en deux paragraphes : `TheatreCharacter` (nom) + `TheatreDialogue` (texte) ; les suites (vers) sont jointes par `<text:line-break/>`
+- `buildScript()` (`script.ts`) produit la pièce ; `applyLayout()` (`layout.ts`) la met en forme selon `LayoutOptions` (`ExportOptions.layout`) ; l'ODT la traduit en XML, le PDF en HTML (`layout-html.ts`)
+- Mises en page : un modèle n'est qu'un jeu de `LayoutOptions` (`LAYOUT_PRESETS`) ; la fenêtre reconnaît le modèle par `presetOf()`, sinon « personnalisée ». Modèles de l'utilisateur dans `settings.savedLayouts` (`SavedLayout`), changés en cartes par `savedPresets()`, enregistrés dès la fenêtre (`onSaveLayouts`), même si l'export est annulé ; nom unique sans casse, ceux des modèles fournis réservés. Dernière mise en page retenue dans `settings.exportLayout`, complétée par `normalizeLayout()`. Le texte des didascalies reste brut dans `buildScript` : les parenthèses sont ajoutées par `stageText()` selon le réglage
+- Aperçus de la fenêtre : `previewHtml()` rend un extrait fixe avec la CSS du PDF, préfixée par une classe propre à chaque aperçu (`layoutCss(o, scope)`), injectée par `v-html` et réduite par `zoom`
+- PDF : HTML écrit dans un fichier temporaire (une URL `data:` serait trop longue), chargé dans une `BrowserWindow` cachée (`@electron/remote`), mis en pages par `paginate()` (`pdf-paginate.ts`, exécuté dans la fenêtre via `toString()`), puis `printToPDF`. Chromium ne gère pas `string-set` : c'est cette pagination maison qui écrit en-tête et pied (`bands()`) sur chaque page ; elle coupe les répliques entre deux mots ou deux vers et garde nom de personnage et titres avec ce qui suit
+- En-tête et pied : la page de titre n'en a pas, la page qui ouvre un acte n'a que son numéro (`openingBand()`). En ODT, actes et scènes sont des `text:h` de niveaux 1 et 2 et l'en-tête porte des champs `text:chapter` ; pages maîtresses `TheatreFirst` (titre) et `TheatreOpening` (acte), appliquées par les styles automatiques `TheatreTitlePage` et `TheatreActPage` de `content.xml` (LibreOffice ignore `master-page-name` sur un style commun). Le numéro acte-scène-page n'existe qu'en PDF
+- Styles ODT générés depuis `LayoutOptions` : `TheatreTitle`, `TheatreAct`, `TheatreScene` / `TheatreSceneAfterAct`, `TheatreSceneCast`, `TheatreCharacter` (`…Numbered` : numéro en retrait négatif), `TheatreAside`, `TheatreDialogue`, `TheatreVerse` (numéro de vers sur tabulation droite), `TheatreReply` (nom en tête de réplique), `TheatreStage`, `TheatreText`, et les styles de texte `TheatreName`, `TheatreNumber`, `TheatreEmphasis`, `TheatreStrong`
+- Réplique : nom (`TheatreCharacter`) puis texte (`TheatreDialogue`, ou `TheatreVerse` dès deux vers), ou un seul paragraphe `TheatreReply` quand le nom est en tête de réplique ; les vers sont joints par `<text:line-break/>`
 - Typographie française optionnelle (`frenchTypography`), appliquée avant l'échappement XML
 - Écriture via `fs.writeFileSync` (chemin absolu système, pas chemin vault)
 - Dialog natif Electron (`showSaveDialog`) avec fallback vers le sélecteur de dossier vault

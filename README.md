@@ -139,17 +139,25 @@ Roméo et Juliette/
 
 ### 📄 Export ODT et PDF
 
-Commandes **« Exporter en ODT… »**, pour **LibreOffice Writer**, et **« Exporter en PDF… »**, prêt à imprimer ou à envoyer : même mise en page, A4, numéros de page en pied pour le PDF. Les deux s'appuient sur la même mise en forme de la pièce.
+Commandes **« Exporter en ODT… »**, pour **LibreOffice Writer**, et **« Exporter en PDF… »**, prêt à imprimer ou à envoyer. Les deux formats partagent la même mise en page.
 
-**Styles inclus :**
-- Titre de la pièce (centré, majuscules)
-- Actes (saut de page, centré)
-- Scènes (centré, italique)
-- Personnages (5 cm d'indentation, gras)
-- Répliques (indentées), un vers par ligne
-- Didascalies (centrées, italique gris) ; didascalies en ligne en italique
+**Mises en page :** la fenêtre d'export présente cinq modèles, chacun avec un aperçu.
 
-**Options d'export :**
+| Modèle | Format | Usage |
+|---|---|---|
+| Manuscrit de travail | A4 | Répliques en retrait sous le nom, didascalies centrées |
+| Édition | A5 | Livre : noms centrés en petites capitales, texte justifié, vers numérotés, personnages présents sous chaque scène |
+| Tapuscrit de soumission | A4 | Comités de lecture : Times 12, interligne 1,5, noms en gras à gauche |
+| Format anglo-saxon | Lettre US | Courier 12, nom centré, didascalies en fort retrait, page numérotée acte-scène-page |
+| Cahier de régie | A4 | Répétitions : colonne de notes à droite, répliques numérotées, une scène par page |
+
+**« Personnaliser la mise en page »** donne accès à chacun des réglages, avec un aperçu en direct : format, marges, police, taille, interligne, justification, alinéa ; titres d'acte et de scène ; place et casse du nom, retrait du texte, didascalie d'ouverture `*(…)*` (dans la réplique, accolée au nom, ou sur sa ligne) ; alignement, retrait et parenthèses des didascalies ; numérotation des vers ou des répliques ; colonne de notes ; acte et scène en cours (en-tête, pied de page, avec ou sans le titre de la pièce) ; place et forme du numéro de page. Dès qu'un réglage s'écarte du modèle, la mise en page devient « personnalisée ». La dernière mise en page utilisée est retenue pour l'export suivant.
+
+Une mise en page personnalisée peut être **enregistrée comme modèle** : donnez-lui un nom sous la description et cliquez sur « Enregistrer comme modèle ». Elle rejoint les cartes, avec la case « Personnages présents au début de chaque scène ». Pour mettre à jour un de vos modèles, choisissez-le, retouchez-le, puis « Remplacer le modèle » ; pour le supprimer, survolez sa carte et cliquez sur la croix. Les noms des modèles fournis sont réservés.
+
+La page de titre ne porte ni en-tête ni numéro ; la page qui ouvre un acte n'affiche que son numéro. En ODT, le numéro acte-scène-page devient un numéro de page simple, et la colonne de notes est séparée par un filet, sans lignes.
+
+**Contenu :**
 - ☑ Inclure la liste des personnages après le titre (ordre de la distribution avec les descriptions, d'apparition, ou par nombre de répliques)
 - ☑ Personnages présents au début de chaque scène
 - ☑ Typographie française : « », espaces insécables avant `; : ! ?`, `…`, apostrophes courbes
