@@ -172,3 +172,28 @@ describe('plugins facultatifs', () => {
   });
 });
 
+
+describe('Découper en actes et scènes', () => {
+  it('demande l’accord avant de remplacer les scènes d’une pièce déjà découpée', async () => {
+    const { ConfirmModal } = await import('../../src/modals/confirm-modal');
+    const confirm = vi.spyOn(ConfirmModal.prototype, 'open').mockImplementation(() => { /* rien */ });
+    const { app, command } = await load({ 'P.md': '# P\n\n### Scène 1\n\n**A :** a\n' });
+    app.workspace.activeFile = app.file('P.md') as never;
+
+    command('split-into-files').checkCallback!(false);
+    await vi.waitFor(() => expect(app.paths()).toContain('P/Scène 1.md'));
+    app.vault.put('P/Scène 1.md', 'retouché');
+    app.workspace.activeFile = app.file('P.md') as never;
+    command('split-into-files').checkCallback!(false);
+
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalled());
+    expect(app.vault.text('P/Scène 1.md')).toBe('retouché');
+  });
+
+  it('n’est proposé que sur une note Markdown', async () => {
+    const { app, command } = await load({ 'Carte.canvas': '{}' });
+    app.workspace.activeFile = app.file('Carte.canvas') as never;
+
+    expect(command('split-into-files').checkCallback!(true)).toBe(false);
+  });
+});

@@ -1,4 +1,4 @@
-import { App, MarkdownView, TFile, TFolder, normalizePath } from 'obsidian';
+import { App, MarkdownView, TFile, TFolder, normalizePath, type TAbstractFile } from 'obsidian';
 import { resolvePlay, sortedMdFiles, sortedSubfolders, resolvePlayFrom } from './assembler';
 import { nameKey, parseCast } from './cast';
 import { rebuildIndex, type IndexSection } from './index-content';
@@ -66,7 +66,7 @@ const targetPath = (m: SceneMove) => normalizePath(`${m.file.parent!.path}/${m.b
  * par fichier : inutilisable sur un lot. On renomme alors sans toucher aux liens ; ceux de
  * l'index sont de toute façon régénérés par syncPlayIndex.
  */
-function renamer(app: App): (file: TFile, path: string) => Promise<void> {
+export function renameEntry(app: App): (entry: TAbstractFile, path: string) => Promise<void> {
   const vault = app.vault as unknown as { getConfig?: (key: string) => unknown };
   return vault.getConfig?.('alwaysUpdateLinks') === true
     ? (file, path) => app.fileManager.renameFile(file, path)
@@ -101,7 +101,7 @@ async function applySceneMoves(app: App, moves: SceneMove[]): Promise<number> {
   }
 
   // Deux temps : un nom cible peut être encore occupé par une scène qui n'a pas été renommée.
-  const rename = renamer(app);
+  const rename = renameEntry(app);
   const stamp  = Date.now();
   for (const [i, m] of renames.entries()) {
     await rename(m.file, normalizePath(`${m.file.parent!.path}/~renumerotation-${stamp}-${i}.md`));

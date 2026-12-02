@@ -203,7 +203,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/export-notice.ts` | Notification de fin d'export avec le bouton « Ouvrir » |
 | `src/pdf-exporter.ts` | Export PDF : HTML + CSS d'impression, `printToPDF` dans une fenêtre Electron cachée |
 | `src/pdf-paginate.ts` | Mise en pages du PDF exécutée dans la fenêtre cachée : coupures, scène sur nouvelle page, en-tête et pied, colonne de notes |
-| `src/splitter.ts` | Découpe un fichier unique en arborescence dossiers/fichiers |
+| `src/splitter.ts` | Découpe un fichier unique en arborescence dossiers/fichiers : `planSplit` (sans écrire), `splitConflicts` (fichiers qu'un nouveau découpage remplacerait, confirmés par l'auteur), `applySplit` (écrit, range les dossiers annexes `Pièce - …/` dans la pièce, réoriente le tableau des fiches) |
 | `src/odt-exporter.ts` | Export ODT : `odtArchive()` (archive en mémoire) et `writeOdt()` (écriture sur le disque) |
 | `src/odt/` | XML de l'ODT : `styles.ts` (styles de paragraphe), `page-styles.ts` (pages, en-têtes et pieds), `body.ts` (pièce mise en page), `package.ts` (manifeste, métadonnées, `content.xml`), `xml.ts` |
 | `src/zip-writer.ts` | Générateur ZIP sans dépendance externe |

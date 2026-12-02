@@ -1,11 +1,12 @@
-import { MarkdownView, Notice, TFolder, type Editor, type Menu, type TFile } from 'obsidian';
+import { MarkdownView, Notice, TFolder, type App, type Editor, type Menu, type TFile } from 'obsidian';
 import { resolvePlay, sortedMdFiles } from '../assembler';
 import { insertNumberedScene, renumberInEditor } from '../editor-commands';
+import { ConfirmModal } from '../modals/confirm-modal';
 import { NewPlayModal } from '../modals/new-play-modal';
 import { NewSceneModal } from '../modals/new-scene-modal';
 import { renumberSplitScenes } from '../play-ops';
-import { splitPlayIntoFiles } from '../splitter';
-import type { Feature, FeatureContext } from './feature';
+import { applySplit, planSplit, splitConflicts, splitSummary, type SplitPlan } from '../splitter';
+import { activeMarkdownFile, type Feature, type FeatureContext } from './feature';
 
 /** Pièces, actes et scènes : créer, insérer, renuméroter, découper. */
 export const structureFeature: Feature = ctx => {
@@ -52,9 +53,9 @@ export const structureFeature: Feature = ctx => {
     id: 'split-into-files',
     name: 'Découper en actes et scènes',
     checkCallback: (checking: boolean) => {
-      const file = app.workspace.getActiveFile();
+      const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) splitPlayIntoFiles(app, file);
+      if (!checking) void splitPlay(app, file);
       return true;
     },
   });
@@ -89,4 +90,39 @@ async function renumber({ app }: FeatureContext, view: MarkdownView, root: TFold
   } catch (e) {
     new Notice((e as Error).message);
   }
+}
+
+const LISTED_CONFLICTS = 8;
+
+/** Une pièce déjà découpée n'est réécrite qu'avec l'accord de l'auteur : ses retouches depuis seraient perdues. */
+async function splitPlay(app: App, file: TFile): Promise<void> {
+  try {
+    const plan = await planSplit(app, file);
+    if (!plan) {
+      new Notice('Aucun acte (##) ni scène (###) trouvé dans le document.');
+      return;
+    }
+    const replaced = splitConflicts(app, plan).map(path => path.slice(plan.folder.length + 1));
+    if (!replaced.length) {
+      await finishSplit(app, plan);
+      return;
+    }
+    const hidden = replaced.length - LISTED_CONFLICTS;
+    new ConfirmModal(app, {
+      title:        'Découper en actes et scènes',
+      paragraphs:   [`« ${plan.folder} » existe déjà. Ces fichiers seront remplacés par le texte de « ${file.basename} » :`],
+      items:        hidden > 0 ? [...replaced.slice(0, LISTED_CONFLICTS), `… et ${hidden} autre(s)`] : replaced,
+      after:        ['Ce qui a été retouché dans ces fichiers depuis le précédent découpage sera perdu.'],
+      confirmLabel: 'Remplacer',
+      onConfirm:    () => finishSplit(app, plan),
+    }).open();
+  } catch (e) {
+    new Notice(`Découpage impossible : ${(e as Error).message}`);
+  }
+}
+
+async function finishSplit(app: App, plan: SplitPlan): Promise<void> {
+  const result = await applySplit(app, plan);
+  new Notice(splitSummary(plan, result));
+  await app.workspace.getLeaf().openFile(result.index);
 }

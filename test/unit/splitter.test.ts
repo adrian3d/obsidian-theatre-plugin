@@ -1,7 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
-import { notices } from '../obsidian/index';
-import { splitPlayIntoFiles } from '../../src/splitter';
+import { applySplit, planSplit, splitConflicts, splitSummary, type SplitPlan, type SplitResult } from '../../src/splitter';
 import { assemblePlay } from '../../src/assembler';
 
 const HAMLET = [
@@ -14,14 +13,22 @@ const HAMLET = [
   '### Scène 1 - Le couloir', '', '**HAMLET :** Des mots.', '',
 ].join('\n');
 
+let summary = '';
+
+const splitIn = async (app: FakeApp, path: string): Promise<{ plan: SplitPlan; result: SplitResult }> => {
+  const plan = (await planSplit(app as never, app.file(path) as never))!;
+  const result = await applySplit(app as never, plan);
+  summary = splitSummary(plan, result);
+  return { plan, result };
+};
+
 const split = async (files: Record<string, string>, path: string) => {
   const app = FakeApp.with(files);
-  await splitPlayIntoFiles(app as never, app.file(path) as never);
+  await splitIn(app, path);
   return app;
 };
 
-describe('splitPlayIntoFiles', () => {
-  beforeEach(() => { notices.length = 0; });
+describe('découpage', () => {
 
   it('découpe une pièce en actes et scènes à côté du fichier, avec un seul index.md à la racine', async () => {
     const app = await split({ 'Théâtre/Hamlet.md': HAMLET }, 'Théâtre/Hamlet.md');
@@ -47,19 +54,60 @@ describe('splitPlayIntoFiles', () => {
     expect(app.vault.text('Théâtre/Hamlet/Acte II - La folie/Scène 1 - Le couloir.md'))
       .toBe('### Scène 1 - Le couloir\n\n**HAMLET :** Des mots.');
     expect(app.vault.text('Théâtre/Hamlet.md')).toBe(HAMLET);
-    expect(notices.map(n => n.message)).toEqual(['✅ Pièce découpée dans « Hamlet/ » (2 acte(s), 3 scène(s))']);
+    expect(summary).toBe('✅ Pièce découpée dans « Hamlet/ » (2 acte(s), 3 scène(s))');
   });
 
-  it('redécoupe sans erreur en réécrivant les fichiers existants', async () => {
+  it('signale les fichiers qu’un second découpage remplacerait, puis les réécrit si on le lui demande', async () => {
     const app = await split({ 'Théâtre/Hamlet.md': HAMLET }, 'Théâtre/Hamlet.md');
     const first = app.vault.text('Théâtre/Hamlet/index.md');
     app.vault.put('Théâtre/Hamlet/Acte I - Le château/Scène 1 - La terrasse.md', 'modifié à la main');
 
-    await splitPlayIntoFiles(app as never, app.file('Théâtre/Hamlet.md') as never);
+    const plan = (await planSplit(app as never, app.file('Théâtre/Hamlet.md') as never))!;
+    expect(splitConflicts(app as never, plan)).toEqual([
+      'Théâtre/Hamlet/Acte I - Le château/Scène 1 - La terrasse.md',
+      'Théâtre/Hamlet/Acte I - Le château/Scène 2 - La salle.md',
+      'Théâtre/Hamlet/Acte II - La folie/Scène 1 - Le couloir.md',
+      'Théâtre/Hamlet/index.md',
+    ]);
+    await applySplit(app as never, plan);
 
     expect(app.vault.text('Théâtre/Hamlet/index.md')).toBe(first);
     expect(app.vault.text('Théâtre/Hamlet/Acte I - Le château/Scène 1 - La terrasse.md'))
       .toBe('### Scène 1 - La terrasse\n\n**HAMLET :** Être.');
+  });
+
+  it('range dans la pièce ses fiches, ses versions et son carnet, et le tableau des fiches suit', async () => {
+    const app = FakeApp.with({
+      'Théâtre/Hamlet.md': HAMLET,
+      'Théâtre/Hamlet - Personnages/HAMLET.md': '# HAMLET\n',
+      'Théâtre/Hamlet - Versions/2026-01-01 10h00 - V1.md': '# Hamlet\n',
+      'Théâtre/Hamlet - Carnet/Fiches personnages.base': 'filters:\n  and:\n    - file.inFolder("Théâtre/Hamlet - Personnages")\n',
+    });
+
+    const { result } = await splitIn(app, 'Théâtre/Hamlet.md');
+
+    expect(result.moved).toEqual(['Personnages', 'Versions', 'Carnet']);
+    expect(app.paths().filter(p => !p.endsWith('.md') || p.includes('/Personnages/') || p.includes('/Versions/'))).toEqual([
+      'Théâtre/Hamlet/Carnet/Fiches personnages.base',
+      'Théâtre/Hamlet/Personnages/HAMLET.md',
+      'Théâtre/Hamlet/Versions/2026-01-01 10h00 - V1.md',
+    ]);
+    expect(app.vault.text('Théâtre/Hamlet/Carnet/Fiches personnages.base')).toContain('file.inFolder("Théâtre/Hamlet/Personnages")');
+    expect(summary).toBe('✅ Pièce découpée dans « Hamlet/ » (2 acte(s), 3 scène(s)) ; rangés dans la pièce : Personnages, Versions, Carnet');
+  });
+
+  it('laisse en place un dossier annexe quand la pièce découpée en a déjà un', async () => {
+    const app = FakeApp.with({
+      'Théâtre/Hamlet.md': HAMLET,
+      'Théâtre/Hamlet - Carnet/Lieux/Elseneur.md': '# Elseneur\n',
+      'Théâtre/Hamlet/Carnet/Carnet.md': '# Carnet — Hamlet\n',
+    });
+
+    const { result } = await splitIn(app, 'Théâtre/Hamlet.md');
+
+    expect(result).toMatchObject({ moved: [], kept: ['Carnet'] });
+    expect(app.vault.text('Théâtre/Hamlet - Carnet/Lieux/Elseneur.md')).toBe('# Elseneur\n');
+    expect(summary).toContain('« Hamlet - Carnet » laissé en place, « Hamlet/Carnet » existe déjà');
   });
 
   it('met les scènes d’une pièce sans actes à la racine du dossier, nommé d’après le titre', async () => {
@@ -70,7 +118,7 @@ describe('splitPlayIntoFiles', () => {
     expect(app.paths()).toEqual(['Farce.md', 'La Farce/Scène 1 - Début.md', 'La Farce/Scène 2 - Fin.md', 'La Farce/index.md']);
     expect(app.vault.text('La Farce/index.md')).toBe('# La Farce\n\n- [[Scène 1 - Début]]\n- [[Scène 2 - Fin]]\n');
     expect(app.vault.text('La Farce/Scène 2 - Fin.md')).toBe('### Scène 2 - Fin\n\n**B :** b');
-    expect(notices.map(n => n.message)).toEqual(['✅ Pièce découpée dans « La Farce/ » (0 acte(s), 2 scène(s))']);
+    expect(summary).toBe('✅ Pièce découpée dans « La Farce/ » (0 acte(s), 2 scène(s))');
   });
 
   it('prend le nom du fichier sans titre #, et nettoie un titre aux caractères interdits', async () => {
@@ -108,16 +156,17 @@ describe('splitPlayIntoFiles', () => {
     );
   });
 
-  it('refuse un document sans acte ni scène, sans rien créer', async () => {
-    const app = await split({ 'Note.md': '# Note\n\n**A :** a' }, 'Note.md');
+  it('ne prévoit rien pour un document sans acte ni scène', async () => {
+    const app = FakeApp.with({ 'Note.md': '# Note\n\n**A :** a' });
 
+    expect(await planSplit(app as never, app.file('Note.md') as never)).toBeNull();
     expect(app.paths()).toEqual(['Note.md']);
-    expect(notices.map(n => n.message)).toEqual(['Aucun acte (##) ni scène (###) trouvé dans le document.']);
   });
 
   it('échoue si un fichier porte déjà le nom du dossier de la pièce', async () => {
     const app = FakeApp.with({ 'P.md': '# P\n\n### Scène 1\n', 'P': 'fichier sans extension' });
 
-    await expect(splitPlayIntoFiles(app as never, app.file('P.md') as never)).rejects.toThrow('P existe déjà en tant que fichier.');
+    const plan = (await planSplit(app as never, app.file('P.md') as never))!;
+    await expect(applySplit(app as never, plan)).rejects.toThrow('P existe déjà en tant que fichier.');
   });
 });

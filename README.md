@@ -202,7 +202,7 @@ Roméo et Juliette/
   Versions/                        ← versions enregistrées
 ```
 
-> Le fichier original n'est pas supprimé. Les dossiers `Personnages` et `Versions` ne sont jamais lus comme des actes. Une pièce sans actes donne des scènes à la racine du dossier. Les liens de `index.md` sont tenus à jour à chaque nouvelle scène et à chaque renumérotation.
+> Le fichier original n'est pas supprimé ; l'index de la pièce découpée s'ouvre aussitôt. Les fiches, versions et carnet déjà créés à côté du fichier (`Roméo et Juliette - Personnages/`…) sont rangés dans le dossier de la pièce, et le tableau des fiches (Bases) suit. Si la pièce a déjà été découpée, la commande liste les fichiers qu'elle remplacerait et demande confirmation. Les dossiers `Personnages` et `Versions` ne sont jamais lus comme des actes. Une pièce sans actes donne des scènes à la racine du dossier. Les liens de `index.md` sont tenus à jour à chaque nouvelle scène et à chaque renumérotation.
 
 ### 📄 Export ODT et PDF
 
