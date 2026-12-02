@@ -287,7 +287,9 @@ absente → ajoutée en fin d'index. Liens au format choisi par l'utilisateur (`
 
 ### Texte en cours d'édition
 `editorContent(app, file)` lit l'éditeur ouvert (onglet actif d'abord, mode édition seulement : un
-onglet en mode lecture peut garder un texte périmé), sinon on lit le disque. `CharacterIndex`,
+onglet en mode lecture peut garder un texte périmé), sinon on lit le disque. L'export et les versions font de même
+(`prepareExport`, `currentPlayText`) : fichier seul lu dans l'éditeur, scènes d'une pièce découpée enregistrées
+(`saveOpenViews`) avant l'assemblage, qui lit le disque. `CharacterIndex`,
 la barre d'état et l'autocomplétion reçoivent directement le texte de l'éditeur actif.
 
 ### Renommage de fichiers de scène

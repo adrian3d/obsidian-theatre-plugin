@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
+import { openMarkdownView } from '../obsidian/fake-editor';
 import { prepareExport } from '../../src/export-context';
 
 describe('prepareExport', () => {
@@ -58,5 +59,23 @@ describe('prepareExport', () => {
     expect(ctx.title).toBe('Brouillon');
     expect(ctx.cast).toEqual([]);
     expect(ctx.outputDir).toBe('/');
+  });
+
+  it('exporte le texte de l’éditeur ouvert, pas celui du disque, encore en retard sur la frappe', async () => {
+    const app = FakeApp.with({ 'Hamlet.md': '# Hamlet\n\n**HAMLET :** Être.\n' });
+    openMarkdownView(app, app.file('Hamlet.md'), '# Hamlet\n\n**HAMLET :** Être ou ne pas être.\n');
+
+    const ctx = await prepareExport(app as never, app.file('Hamlet.md') as never);
+
+    expect(ctx.raw).toBe('# Hamlet\n\n**HAMLET :** Être ou ne pas être.\n');
+  });
+
+  it('enregistre les éditeurs ouverts sur les scènes avant d’assembler une pièce découpée', async () => {
+    const app = FakeApp.with({ 'H/index.md': '# H\n', 'H/Acte I/Scène 1.md': '**HAMLET :** Être.' });
+    const view = openMarkdownView(app, app.file('H/Acte I/Scène 1.md'), '**HAMLET :** Être.');
+
+    await prepareExport(app as never, app.file('H/index.md') as never);
+
+    expect(view.saves).toBe(1);
   });
 });

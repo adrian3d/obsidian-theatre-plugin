@@ -1,7 +1,8 @@
 import { App, TFile } from 'obsidian';
 import { parseDocument } from './parser';
-import { assemblePlay, playTitle, resolvePlay } from './assembler';
+import { assemblePlay, editorContent, playTitle, resolvePlay } from './assembler';
 import { parseCast, type CastMember } from './cast';
+import { saveOpenViews } from './play-ops';
 
 // Retire les caractères interdits dans un nom de fichier
 function sanitizeFilename(name: string): string {
@@ -21,8 +22,8 @@ export interface ExportContext {
 
 /**
  * Phase 1 — Collecte les données (pièce assemblée ou fichier seul)
- * et calcule le nom de fichier par défaut.
- * N'écrit rien sur disque.
+ * et calcule le nom de fichier par défaut. Le texte est celui des éditeurs ouverts, comme pour
+ * une version : les dernières secondes de frappe ne sont pas encore sur le disque.
  */
 export async function prepareExport(app: App, file: TFile): Promise<ExportContext> {
   const play = resolvePlay(app, file);
@@ -31,6 +32,7 @@ export async function prepareExport(app: App, file: TFile): Promise<ExportContex
   const author = typeof properties?.auteur === 'string' ? properties.auteur.trim() : '';
 
   if (play.root) {
+    await saveOpenViews(app, play.files);
     const title = await playTitle(app, play.root);
     return {
       raw:             await assemblePlay(app, play.root),
@@ -42,7 +44,7 @@ export async function prepareExport(app: App, file: TFile): Promise<ExportContex
     };
   }
 
-  const raw   = await app.vault.read(file);
+  const raw   = editorContent(app, file) ?? await app.vault.read(file);
   const title = parseDocument(raw).find(b => b.type === 'title')?.text ?? file.basename;
   return {
     raw,
