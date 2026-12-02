@@ -116,6 +116,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/layout.ts` | *Pur.* Mise en page : `LayoutOptions`, modèles (`LAYOUT_PRESETS`), `applyLayout` (répliques, didascalie d'ouverture, numérotation, acte et scène de chaque bloc), en-tête et pied (`bands`) |
 | `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) |
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
+| `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes` (retirées de l'export et des statistiques), `findNotes` |
 | `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
 | `src/stages.ts` | *Pur.* Didascalies employées dans la pièce et courantes, classement pour l'autocomplétion |
 | `src/writing-log.ts` | *Pur.* Mots écrits par jour (`WritingTracker`), historique |
@@ -124,6 +125,8 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/characters.ts` | `CharacterIndex` : personnages de toute la pièce, cache par fichier (mtime), contenu de l'éditeur en direct |
 | `src/new-play.ts` / `src/new-scene.ts` | Création d'une pièce et d'une scène (Markdown du modèle, chemin libre, insertion après la scène active) |
 | `src/stats-query.ts` / `src/presence-query.ts` / `src/version-query.ts` | Données des vues statistiques, présence et comparaison, calculées depuis le coffre |
+| `src/notes-query.ts` / `src/notes-view.ts` | Notes de toute la pièce rangées par scène ; onglet « Notes de la pièce » (`NotesPanel.vue`) |
+| `src/carnet.ts` | Carnet : genres de fiches (`CARNET_SHEETS`), modèles, création, page d'accueil `Carnet.md` (listes de liens par `rebuildIndex`) |
 | `src/play-ops.ts` | Opérations sur le vault : `syncPlayIndex`, renumérotation des fichiers, `makeRoomAfter`, renommage |
 | `src/editor/` | Extensions CodeMirror : décorations + vérifications, touche Entrée, guillemets, contexte « document de théâtre » |
 | `src/editor-commands.ts` | Commandes d'édition : didascalie, scène numérotée, renumérotation, `replaceDocument` |
@@ -150,7 +153,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
 | `src/character-suggest.ts` | Autocomplétion des noms de personnages dans l'éditeur |
 | `src/main.ts` | Point d'entrée : réglages, services partagés, enregistrement des fonctionnalités |
-| `src/features/` | Fonctionnalités (`Feature`) : structure (pièce, scènes, renumérotation, découpage), répliques et personnages, navigation, vues, versions, export, aide |
+| `src/features/` | Fonctionnalités (`Feature`) : structure (pièce, scènes, renumérotation, découpage), répliques et personnages, navigation, notes, carnet, vues, versions, export, aide |
 | `src/settings-tab.ts` | Onglet de réglages |
 | `src/ui/` | Bases Vue des coquilles : `mountVue`, `VueModal`, `VueView`, `PlayFileView`, `LiveQuery`, dialogue natif d'enregistrement (`save-dialog.ts`) |
 | `src/composables/` | Composables Vue : `useAutofocus`, `layout-draft`, `useSavedLayouts` |
@@ -169,11 +172,12 @@ Titre de la pièce/
     Scène 1 - Nom.md
   Personnages/          ← fiches (character-sheets.ts)
   Versions/             ← versions enregistrées (versions.ts)
+  Carnet/               ← fiches de travail (carnet.ts) : Carnet.md, Lieux/, Accessoires/…
 ```
 
 Une pièce sans actes donne ses scènes directement à la racine du dossier. Dans une pièce avec actes, les fichiers à la racine sont les scènes d'avant le premier acte (le prologue) : `playSceneFiles()` et `assemblePlay()` les placent en tête. Un acte sans scènes garde son texte dans `Acte/index.md` (`## Titre` puis le texte), que l'assemblage reprend à sa place parmi les actes. Pour une pièce en un seul
-fichier `Pièce.md`, les dossiers annexes sont `Pièce - Personnages/` et `Pièce - Versions/` à côté
-(`sideFolderPath`). `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
+fichier `Pièce.md`, les dossiers annexes sont `Pièce - Personnages/`, `Pièce - Versions/` et `Pièce - Carnet/` à côté
+(`sideFolderPath`). Depuis un fichier d'un dossier annexe, `resolvePlayFrom()` retrouve la pièce. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
 
 **Règle d'or** : l'assemblage (export ODT, stats, relecture, personnages…) se fait **toujours par scan physique** des dossiers, jamais en suivant les liens de `index.md`. Ajouter une scène = créer le fichier dans le bon dossier, c'est tout ; les liens de l'index ne servent qu'à la navigation et sont régénérés depuis le scan.
 
@@ -245,6 +249,8 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `character-sheet` | — | Fiche du personnage (aussi Ctrl/⌘+clic sur un nom et clic droit) |
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
+| `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |
+| `new-carnet-sheet` / `open-carnet` | — | Nouvelle fiche du carnet / page d'accueil du carnet (`carnet.ts`) |
 | `show-stats` | — | Afficher le panneau statistiques |
 | `split-into-files` | — | Découper la pièce en dossiers/fichiers |
 | `export-odt` / `export-pdf` | — | Exporter en ODT / en PDF |
@@ -253,6 +259,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 ## Export ODT et PDF
 
 - `prepareExport()` (`export-context.ts`) s'appuie sur `resolvePlay()` : pièce découpée assemblée par `assemblePlay()`, sinon le fichier seul ; la distribution vient du `castFile`
+- Ce qui n'est jamais exporté : les dossiers annexes (Personnages, Versions, Carnet), le frontmatter, les notes (`stripNotes()` en tête de `buildScript()` et de `characterStats()`), les fichiers `export: false` (`isOutOfPlay()`, écartés de `resolvePlay().files` et de `assemblePlay()`)
 - `buildScript()` (`script.ts`) produit la pièce ; `applyLayout()` (`layout.ts`) la met en forme selon `LayoutOptions` (`ExportOptions.layout`) ; l'ODT la traduit en XML, le PDF en HTML (`layout-html.ts`)
 - Mises en page : un modèle n'est qu'un jeu de `LayoutOptions` (`LAYOUT_PRESETS`) ; la fenêtre reconnaît le modèle par `presetOf()`, sinon « personnalisée ». Modèles de l'utilisateur dans `settings.savedLayouts` (`SavedLayout`), changés en cartes par `savedPresets()`, émis par la fenêtre (`saveLayouts`) et enregistrés aussitôt, même si l'export est annulé ; nom unique sans casse, ceux des modèles fournis réservés. Dernière mise en page retenue dans `settings.exportLayout`, complétée par `normalizeLayout()`, et le choix des personnages présents dans `settings.exportSceneCast` (null : celui du modèle) ; ce choix compte pour reconnaître un modèle. Le texte des didascalies reste brut dans `buildScript` : les parenthèses sont ajoutées par `stageText()` selon le réglage
 - Aperçus de la fenêtre : `previewHtml()` rend un extrait fixe avec la CSS du PDF, préfixée par une classe propre à chaque aperçu (`layoutCss(o, scope)`), injectée par `v-html` et réduite par `zoom`

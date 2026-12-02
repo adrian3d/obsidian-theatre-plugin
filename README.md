@@ -86,6 +86,41 @@ Roméo et Juliette/Personnages/ROMÉO.md      ← pièce découpée
 Roméo et Juliette - Personnages/ROMÉO.md    ← pièce en un seul fichier
 ```
 
+### 📝 Notes de l'auteur (jamais exportées)
+
+Les notes restent dans le texte, à leur place, mais ne sortent jamais dans l'export ODT ou PDF, et ne comptent ni dans les statistiques, ni dans la durée, ni dans le tableau de présence :
+
+```markdown
+**ALICE :** Je t'attendais. %% trop direct ? %%
+
+%%
+Idée : couper la scène ici,
+et reprendre au matin.
+%%
+
+> [!todo] Écrire la réponse de Bob
+```
+
+- **Commentaires Obsidian** `%% … %%` : sur une ligne, dans une réplique ou sur plusieurs lignes. Une note glissée entre deux vers ne coupe pas la réplique.
+- **Encadrés** `> [!note]`, `> [!todo]`, `> [!question]`… : visibles en lecture, repliables.
+- Commande **« Insérer une note (non exportée) »** : met la sélection en commentaire, ou ouvre un commentaire au curseur.
+- Commande **« Notes de la pièce »** : un onglet rassemble les notes de toutes les scènes, rangées par acte et scène, avec leur genre (note, à faire, question) ; un clic amène à la note.
+- **Fichier hors pièce** : `export: false` dans le frontmatter d'un fichier rangé parmi les scènes (scène coupée, notes d'acte) le sort de la pièce : ni export, ni statistiques, ni relecture. L'index garde son lien.
+
+### 📓 Carnet de la pièce (world building)
+
+Un dossier de fiches de travail rangé avec la pièce, jamais exporté :
+
+```
+Roméo et Juliette/Carnet/Carnet.md            ← page d'accueil, listes de fiches à jour
+Roméo et Juliette/Carnet/Lieux/Vérone.md
+Roméo et Juliette - Carnet/…                  ← pièce en un seul fichier
+```
+
+- Commande **« Nouvelle fiche du carnet… »** : choisir le genre (Lieu, Accessoire, Thème, Contexte, Documentation, Mise en scène) et le nom ; la fiche est créée dans son dossier, avec les rubriques de son genre et la propriété `carnet:` (pour Bases ou Dataview).
+- Commande **« Ouvrir le carnet de la pièce »** : la page d'accueil liste les fiches par genre, fiches personnages comprises. Le texte que vous y ajoutez est conservé, comme les liens vers des fiches encore à écrire.
+- Les liens `[[Vérone]]` du texte, les rétroliens et la vue graphe d'Obsidian relient les fiches aux scènes.
+
 ### 🪪 Renommer un personnage
 
 Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (le nom suggéré par la vérification est prérempli). Le renommage porte sur toutes les scènes de la pièce, sur sa distribution et, en option, sur le nom cité dans le texte (mot entier, même casse). Renommer vers un nom existant fusionne les deux personnages.
@@ -184,6 +219,10 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Tableau de présence | Scènes × personnages |
 | Enregistrer une version de la pièce… | Figer la pièce sous un nom |
 | Comparer avec une version… | Différences depuis une version |
+| Insérer une note (non exportée) | Commentaire `%% … %%` sur la sélection ou au curseur |
+| Notes de la pièce | Toutes les notes et choses à faire, par scène |
+| Nouvelle fiche du carnet… | Lieu, accessoire, thème, contexte, documentation, mise en scène |
+| Ouvrir le carnet de la pièce | Page d'accueil des fiches de travail |
 | Afficher les statistiques | Ouvrir le panneau latéral des répliques et de l'objectif d'écriture |
 | Découper en actes/scènes | Éclater la pièce en dossiers et fichiers |
 | Exporter en ODT… / en PDF… | Générer un fichier `.odt` ou `.pdf` |
