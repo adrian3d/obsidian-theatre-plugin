@@ -12,7 +12,7 @@ export class SaveVersionModal extends VueModal {
   protected props() {
     return {
       initialLabel: this.initialLabel,
-      onConfirm:    (label: string) => this.closeAfter(() => this.onSave(label)),
+      onConfirm:    (label: string) => this.closeAfter('Enregistrement de la version', () => this.onSave(label)),
       onCancel:     () => this.close(),
     };
   }

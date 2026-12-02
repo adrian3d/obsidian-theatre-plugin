@@ -54,7 +54,7 @@ describe('découpage', () => {
     expect(app.vault.text('Théâtre/Hamlet/Acte II - La folie/Scène 1 - Le couloir.md'))
       .toBe('### Scène 1 - Le couloir\n\n**HAMLET :** Des mots.');
     expect(app.vault.text('Théâtre/Hamlet.md')).toBe(HAMLET);
-    expect(summary).toBe('✅ Pièce découpée dans « Hamlet/ » (2 acte(s), 3 scène(s))');
+    expect(summary).toBe('Pièce découpée dans « Hamlet/ » (2 actes, 3 scènes).');
   });
 
   it('signale les fichiers qu’un second découpage remplacerait, puis les réécrit si on le lui demande', async () => {
@@ -93,7 +93,7 @@ describe('découpage', () => {
       'Théâtre/Hamlet/Versions/2026-01-01 10h00 - V1.md',
     ]);
     expect(app.vault.text('Théâtre/Hamlet/Carnet/Fiches personnages.base')).toContain('file.inFolder("Théâtre/Hamlet/Personnages")');
-    expect(summary).toBe('✅ Pièce découpée dans « Hamlet/ » (2 acte(s), 3 scène(s)) ; rangés dans la pièce : Personnages, Versions, Carnet');
+    expect(summary).toBe('Pièce découpée dans « Hamlet/ » (2 actes, 3 scènes) ; rangés dans la pièce : Personnages, Versions, Carnet.');
   });
 
   it('laisse en place un dossier annexe quand la pièce découpée en a déjà un', async () => {
@@ -118,7 +118,7 @@ describe('découpage', () => {
     expect(app.paths()).toEqual(['Farce.md', 'La Farce/Scène 1 - Début.md', 'La Farce/Scène 2 - Fin.md', 'La Farce/index.md']);
     expect(app.vault.text('La Farce/index.md')).toBe('# La Farce\n\n- [[Scène 1 - Début]]\n- [[Scène 2 - Fin]]\n');
     expect(app.vault.text('La Farce/Scène 2 - Fin.md')).toBe('### Scène 2 - Fin\n\n**B :** b');
-    expect(summary).toBe('✅ Pièce découpée dans « La Farce/ » (0 acte(s), 2 scène(s))');
+    expect(summary).toBe('Pièce découpée dans « La Farce/ » (0 acte, 2 scènes).');
   });
 
   it('prend le nom du fichier sans titre #, et nettoie un titre aux caractères interdits', async () => {

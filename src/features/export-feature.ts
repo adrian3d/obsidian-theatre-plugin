@@ -1,4 +1,4 @@
-import { MarkdownView, Notice, type App, type TFile } from 'obsidian';
+import { MarkdownView, type App, type TFile } from 'obsidian';
 import { nameKey } from '../cast';
 import { speakerAt } from '../character-card';
 import { prepareExport, type ExportContext } from '../export-context';
@@ -10,6 +10,7 @@ import { writeOdt } from '../odt-exporter';
 import { writePdf } from '../pdf-exporter';
 import { roleChoices } from '../script';
 import { activeMarkdownFile, type Feature } from './feature';
+import { attempt } from '../ui/notify';
 
 const FORMATS: ExportFormat[] = ['odt', 'pdf'];
 
@@ -31,7 +32,7 @@ export const exportFeature: Feature = ({ plugin, app, host }) => {
       checkCallback: (checking: boolean) => {
         const file = activeMarkdownFile(app);
         if (!file) return false;
-        if (!checking) void openExport(app, host, file, format, write[format]);
+        if (!checking) attempt('Préparation de l’export', () => openExport(app, host, file, format, write[format]));
         return true;
       },
     });
@@ -43,7 +44,7 @@ export const exportFeature: Feature = ({ plugin, app, host }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) void openExport(app, host, file, 'pdf', write.pdf, speakerUnderCursor(app) ?? '');
+      if (!checking) attempt('Préparation de l’export', () => openExport(app, host, file, 'pdf', write.pdf, speakerUnderCursor(app) ?? ''));
       return true;
     },
   });
@@ -58,33 +59,26 @@ function speakerUnderCursor(app: App): string | null {
 async function openExport(
   app: App, host: TheatreHost, file: TFile, format: ExportFormat, write: PlayWriter, role: string | null = null,
 ): Promise<void> {
-  try {
-    const ctx = await prepareExport(app, file);
-    new ExportModal(app, {
-      ctx,
-      format,
-      role:         role === null ? null : chosenRole(ctx, role),
-      typography:   host.settings.exportTypography,
-      layout:       normalizeLayout(host.settings.exportLayout),
-      sceneCast:    host.settings.exportSceneCast,
-      savedLayouts: host.settings.savedLayouts,
-      saveLayouts:  (saved: SavedLayout[]) => {
-        host.settings.savedLayouts = saved;
-        void host.saveSettings();
-      },
-      confirm: (absolutePath, options) => {
-        host.settings.exportLayout    = options.layout;
-        host.settings.exportSceneCast = options.includeSceneCast;
-        void host.saveSettings();
-        write(ctx, absolutePath, options).catch(err => {
-          console.error(`[Théâtre Writer] Erreur export ${format.toUpperCase()}:`, err);
-          new Notice(`Export ${format.toUpperCase()} impossible : ${(err as Error).message}`);
-        });
-      },
-    }).open();
-  } catch (err) {
-    console.error('[Théâtre Writer] Erreur préparation export:', err);
-  }
+  const ctx = await prepareExport(app, file);
+  new ExportModal(app, {
+    ctx,
+    format,
+    role:         role === null ? null : chosenRole(ctx, role),
+    typography:   host.settings.exportTypography,
+    layout:       normalizeLayout(host.settings.exportLayout),
+    sceneCast:    host.settings.exportSceneCast,
+    savedLayouts: host.settings.savedLayouts,
+    saveLayouts:  (saved: SavedLayout[]) => {
+      host.settings.savedLayouts = saved;
+      void host.saveSettings();
+    },
+    confirm: (absolutePath, options) => {
+      host.settings.exportLayout    = options.layout;
+      host.settings.exportSceneCast = options.includeSceneCast;
+      void host.saveSettings();
+      attempt(`Export ${format.toUpperCase()}`, () => write(ctx, absolutePath, options));
+    },
+  }).open();
 }
 
 /** Le personnage demandé s'il est de la pièce, sous la forme de la liste ; sinon le premier. */

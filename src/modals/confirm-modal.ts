@@ -8,6 +8,8 @@ export interface ConfirmSpec {
   items?:       string[];
   after?:       string[];
   confirmLabel: string;
+  /** Nom de l'action, pour signaler son échec. */
+  action:       string;
   onConfirm:    () => Promise<void>;
 }
 
@@ -20,10 +22,10 @@ export class ConfirmModal extends VueModal {
   protected component() { return ConfirmAction; }
 
   protected props() {
-    const { onConfirm, ...shown } = this.spec;
+    const { onConfirm, action, ...shown } = this.spec;
     return {
       ...shown,
-      onConfirm: () => this.closeAfter(onConfirm),
+      onConfirm: () => this.closeAfter(action, onConfirm),
       onCancel:  () => this.close(),
     };
   }

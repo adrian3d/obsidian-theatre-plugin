@@ -112,6 +112,9 @@ Les mêmes mots partout : commandes, fenêtres, vues, notifications, README et g
   « … » quand la commande demande encore quelque chose avant d'agir (fenêtre, liste de choix) ;
 - **propriétés** (pas « en-tête » ni « frontmatter »), **coffre** (pas « vault »), **Shift** (comme l'affiche Obsidian, pas « Maj ») ;
 - **répl.** pour abréger « réplique » ; apostrophe courbe (’) dans tout texte affiché.
+- **notifications** : des phrases finies par un point, sans émoji ; nombres et pluriels par `plural()` / `count()` (`plural.ts`),
+  jamais « (s) » ; un échec dit toujours « Action impossible : raison. » (`notifyFailure`, `attempt` de `ui/notify.ts`) :
+  chaque commande asynchrone passe par `attempt`, chaque fenêtre par `closeAfter(action, …)`.
 
 Dans les fichiers : encadré `[!rapport]`, rubrique `## Rapports` des fiches (rapports au lever du rideau) ; la propriété `relations` garde son nom. Les anciens `[!relation]` et `## Relations` ne sont plus lus.
 
@@ -224,7 +227,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/main.ts` | Point d'entrée : réglages, services partagés, enregistrement des fonctionnalités |
 | `src/features/` | Fonctionnalités (`Feature`) : structure (pièce, scènes, renumérotation, découpage), répliques et personnages, fiches personnages enrichies, relations, navigation, notes, carnet, vues, versions, export, aide |
 | `src/settings-tab.ts` | Onglet de réglages |
-| `src/ui/` | Bases Vue des coquilles : `mountVue`, `VueModal`, `VueView`, `PlayFileView`, `LiveQuery`, `openAt` (un fichier dans l'onglet qui l'affiche, sinon un nouvel onglet, à une ligne au besoin), `openPlayView` (vue de la pièce : reprend l'onglet de la même vue pour la même pièce), dialogue natif d'enregistrement (`save-dialog.ts`) |
+| `src/ui/` | Bases Vue des coquilles : `mountVue`, `VueModal`, `VueView`, `PlayFileView`, `LiveQuery`, `openAt` (un fichier dans l'onglet qui l'affiche, sinon un nouvel onglet, à une ligne au besoin), `openPlayView` (vue de la pièce : reprend l'onglet de la même vue pour la même pièce), dialogue natif d'enregistrement (`save-dialog.ts`), échecs signalés (`notify.ts`) |
 | `src/composables/` | Composables Vue : `useAutofocus`, `layout-draft`, `useSavedLayouts` |
 | `src/vault-path.ts` | Chemin absolu de la racine du coffre |
 | `styles.css` | Styles des répliques, didascalies, éditeur, vérifications, modales, stats, relecture, présence, versions |

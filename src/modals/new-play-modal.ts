@@ -14,7 +14,7 @@ export class NewPlayModal extends VueModal {
   protected props() {
     return {
       initialAuthor: this.author,
-      onConfirm:     (spec: NewPlaySpec) => this.closeAfter(() => this.create(spec)),
+      onConfirm:     (spec: NewPlaySpec) => this.closeAfter('Création de la pièce', () => this.create(spec)),
       onCancel:      () => this.close(),
     };
   }

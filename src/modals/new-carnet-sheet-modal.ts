@@ -16,7 +16,7 @@ export class NewCarnetSheetModal extends VueModal {
     return {
       sheets:       SHEET_CHOICES,
       initialSheet: SHEET_CHOICES[0].id,
-      onConfirm:    (spec: NewCarnetSheetSpec) => this.closeAfter(() => this.create(spec)),
+      onConfirm:    (spec: NewCarnetSheetSpec) => this.closeAfter('Création de la fiche', () => this.create(spec)),
       onCancel:     () => this.close(),
     };
   }

@@ -20,7 +20,7 @@ export class NewSceneModal extends VueModal {
       afterLabel:         this.after?.file.basename ?? null,
       suggestedNameAfter: this.after ? `Scène ${this.after.number}` : null,
       characters:         this.characters,
-      onConfirm:          (spec: NewSceneSpec) => this.closeAfter(() => this.create(spec)),
+      onConfirm:          (spec: NewSceneSpec) => this.closeAfter('Création de la scène', () => this.create(spec)),
       onCancel:           () => this.close(),
     };
   }

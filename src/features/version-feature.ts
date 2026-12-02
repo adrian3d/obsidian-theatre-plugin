@@ -4,6 +4,7 @@ import { VERSION_VIEW_TYPE, VersionDiffView } from '../version-view';
 import { VersionPickerModal, listVersions, saveVersion } from '../versions';
 import { activeMarkdownFile, type Feature } from './feature';
 import { openPlayView } from '../ui/open-at';
+import { attempt } from '../ui/notify';
 
 /** Versions de la pièce : enregistrer, comparer avec la pièce actuelle. */
 export const versionFeature: Feature = ({ plugin, app }) => {
@@ -36,7 +37,7 @@ function openSaveVersion(app: App, file: TFile): void {
   const today = new Date().toLocaleDateString('fr-FR', { dateStyle: 'long' });
   new SaveVersionModal(app, `Version du ${today}`, async label => {
     const version = await saveVersion(app, file, label);
-    new Notice(`Version « ${label} » enregistrée : ${version.path}`);
+    new Notice(`Version « ${label} » enregistrée : ${version.path}.`);
   }).open();
 }
 
@@ -46,5 +47,5 @@ function openCompareVersion(app: App, file: TFile): void {
     new Notice('Aucune version enregistrée pour cette pièce.');
     return;
   }
-  new VersionPickerModal(app, versions, v => void openPlayView(app, VERSION_VIEW_TYPE, file, { version: v.file.path })).open();
+  new VersionPickerModal(app, versions, v => attempt('Comparaison', () => openPlayView(app, VERSION_VIEW_TYPE, file, { version: v.file.path }))).open();
 }

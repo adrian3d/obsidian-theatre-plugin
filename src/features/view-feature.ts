@@ -4,6 +4,7 @@ import { PresenceView, PRESENCE_VIEW_TYPE } from '../presence-view';
 import { STATS_VIEW_TYPE, TheatreStatsView } from '../stats-view';
 import { activeMarkdownFile, type Feature } from './feature';
 import { openPlayView } from '../ui/open-at';
+import { attempt } from '../ui/notify';
 
 /** Les statistiques suivent la frappe sans la ralentir. */
 const STATS_TYPING_DELAY = 800;
@@ -24,7 +25,7 @@ export const viewFeature: Feature = ({ plugin, app, host }) => {
       checkCallback: (checking: boolean) => {
         const file = activeMarkdownFile(app);
         if (!file) return false;
-        if (!checking) void openPlayView(app, type, file);
+        if (!checking) attempt(`Ouverture de « ${name} »`, () => openPlayView(app, type, file));
         return true;
       },
     });

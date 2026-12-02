@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { VersionDiffData } from '../version-query';
+import { count, plural } from '../plural';
 
 defineProps<{ data: VersionDiffData | null }>();
 const emit = defineEmits<{ refresh: []; openVersion: [] }>();
@@ -23,14 +24,14 @@ const SIGN = { same: ' ', add: '+', del: '−' } as const;
 
     <template v-else-if="data">
       <p class="theatre-diff-summary">
-        <span class="theatre-diff-added">+{{ data.added }}</span> ligne{{ data.added > 1 ? 's' : '' }} ajoutée{{ data.added > 1 ? 's' : '' }},
-        <span class="theatre-diff-removed">−{{ data.removed }}</span> supprimée{{ data.removed > 1 ? 's' : '' }}
+        <span class="theatre-diff-added">+{{ count(data.added) }}</span> {{ data.added > 1 ? 'lignes ajoutées' : 'ligne ajoutée' }},
+        <span class="theatre-diff-removed">−{{ count(data.removed) }}</span> {{ data.removed > 1 ? 'supprimées' : 'supprimée' }}
       </p>
       <p v-if="data.added + data.removed === 0" class="theatre-no-data">Aucune différence avec cette version.</p>
 
       <div class="theatre-diff-body">
         <template v-for="(block, i) in data.blocks" :key="i">
-          <div v-if="block.kind === 'skip'" class="theatre-diff-skip">… {{ block.count }} ligne{{ block.count > 1 ? 's' : '' }} identique{{ block.count > 1 ? 's' : '' }} …</div>
+          <div v-if="block.kind === 'skip'" class="theatre-diff-skip">… {{ plural(block.count, 'ligne identique', 'lignes identiques') }} …</div>
           <template v-else>
             <div
               v-for="(line, j) in block.lines"

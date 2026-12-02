@@ -43,7 +43,7 @@ export class AddLinkModal extends VueModal {
       characters:  this.characters,
       choices:     LINK_CHOICES,
       initialFrom: this.initialFrom,
-      onConfirm:   (spec: AddLinkSpec) => this.closeAfter(() => this.link(spec)),
+      onConfirm:   (spec: AddLinkSpec) => this.closeAfter('Ajout du lien', () => this.link(spec)),
       onCancel:    () => this.close(),
     };
   }
@@ -65,6 +65,7 @@ export class AddLinkModal extends VueModal {
       items:        errors.map(e => e.message),
       after:        ['Une pièce peut le vouloir ; sinon, vérifiez les liens déjà écrits dans les fiches.'],
       confirmLabel: 'Écrire quand même',
+      action:       'Ajout du lien',
       onConfirm:    write,
     }).open();
   }

@@ -4,6 +4,7 @@ import { groupBlocks, hasGroups } from '../groups';
 import { relationMatrix } from '../relation-matrix';
 import type { MatrixData } from '../relations-query';
 import type { RapportStep } from '../relations';
+import { count, plural } from '../plural';
 
 const { data, canvas = false } = defineProps<{ data: MatrixData | null; canvas?: boolean }>();
 const emit = defineEmits<{
@@ -36,7 +37,7 @@ function arrow(step: RapportStep): string {
 
 function cellTitle(a: string, b: string, shared: number, exchanged: number, rapport: RapportStep | null): string {
   const r = rapport ? `${rapport.from} ${arrow(rapport)} ${rapport.to} : ${rapport.nature} (${rapport.sceneTitle})` : `${a} → ${b} : aucun rapport noté`;
-  return `${r}\n${shared} scène(s) ensemble · ${exchanged} réplique(s) échangée(s)`;
+  return `${r}\n${plural(shared, 'scène')} ensemble · ${plural(exchanged, 'réplique échangée', 'répliques échangées')}`;
 }
 </script>
 
@@ -96,7 +97,7 @@ function cellTitle(a: string, b: string, shared: number, exchanged: number, rapp
                     class="theatre-matrix-rapport"
                     @click="emit('openStep', cell.rapport.file, cell.rapport.line)"
                   >{{ cell.rapport.nature }}</button>
-                  <span v-if="cell.shared" class="theatre-matrix-counts">{{ cell.shared }} sc. · {{ cell.exchanged }} répl.</span>
+                  <span v-if="cell.shared" class="theatre-matrix-counts">{{ count(cell.shared) }} sc. · {{ count(cell.exchanged) }} répl.</span>
                 </template>
               </td>
             </tr>

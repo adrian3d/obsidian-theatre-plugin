@@ -3,6 +3,8 @@ import { CHARACTER_BLOCK, CharacterBlock } from '../character-block';
 import { CHARACTER_PANEL_VIEW_TYPE, CharacterPanelView } from '../character-panel-view';
 import { completeCharacterSheets } from '../character-sheets';
 import { activeMarkdownFile, type Feature } from './feature';
+import { attempt } from '../ui/notify';
+import { plural } from '../plural';
 
 /**
  * Fiches personnages enrichies : bloc « Dans la pièce » calculé en direct, fiches créées ou complétées d'un coup,
@@ -18,7 +20,7 @@ export const characterSheetFeature: Feature = ({ plugin, app, host }) => {
   plugin.addCommand({
     id: 'character-panel',
     name: 'Panneau du personnage',
-    callback: () => void revealCharacterPanel(app),
+    callback: () => attempt('Ouverture du panneau', () => revealCharacterPanel(app)),
   });
 
   plugin.addCommand({
@@ -28,10 +30,11 @@ export const characterSheetFeature: Feature = ({ plugin, app, host }) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
       if (checking) return true;
-      void completeCharacterSheets(app, file).then(({ created, completed }) => {
+      attempt('Création des fiches', async () => {
+        const { created, completed } = await completeCharacterSheets(app, file);
         new Notice(created + completed === 0
           ? 'Toutes les fiches personnages sont à jour.'
-          : `Fiches personnages : ${created} créée(s), ${completed} complétée(s).`);
+          : `Fiches personnages : ${plural(created, 'créée', 'créées')}, ${plural(completed, 'complétée', 'complétées')}.`);
       });
       return true;
     },

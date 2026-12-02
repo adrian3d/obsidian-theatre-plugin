@@ -15,6 +15,7 @@ import { missingKinship } from '../breadcrumbs';
 import { syncFamilyTreePage } from '../family-tree-page';
 import { ConfirmModal } from '../modals/confirm-modal';
 import { openAt, openPlayView } from '../ui/open-at';
+import { attempt } from '../ui/notify';
 
 /** Relations entre personnages : liens fixes dans les fiches, rapports qui évoluent dans les scènes. */
 export const relationFeature: Feature = ({ plugin, app, host }) => {
@@ -27,7 +28,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) void openPlayView(app, RELATION_MATRIX_VIEW_TYPE, file);
+      if (!checking) attempt('Ouverture de la matrice', () => openPlayView(app, RELATION_MATRIX_VIEW_TYPE, file));
       return true;
     },
   });
@@ -38,7 +39,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file || !corePluginEnabled(app, 'canvas')) return false;
-      if (!checking) void writeRelationCanvas(app, file);
+      if (!checking) attempt('Création de la carte', () => writeRelationCanvas(app, file));
       return true;
     },
   });
@@ -49,7 +50,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file || !breadcrumbsPlugin(app)) return false;
-      if (!checking) void openFamilyTree(app, file);
+      if (!checking) attempt('Ouverture de l’arbre', () => openFamilyTree(app, file));
       return true;
     },
   });
@@ -57,7 +58,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
   plugin.addCommand({
     id: 'mark-relation',
     name: 'Noter un rapport…',
-    editorCallback: (editor: Editor, view) => { if (view.file) void openMarker(app, host, editor, view.file); },
+    editorCallback: (editor: Editor, view) => { const file = view.file; if (file) attempt('Préparation du repère', () => openMarker(app, host, editor, file)); },
   });
 
   plugin.addCommand({
@@ -66,7 +67,7 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) void openAddLink(app, host, file);
+      if (!checking) attempt('Préparation du lien', () => openAddLink(app, host, file));
       return true;
     },
   });
@@ -142,6 +143,7 @@ async function openFamilyTree(app: App, file: TFile): Promise<void> {
     items:        missing,
     after:        ['Rien n’est retiré des réglages de Breadcrumbs ; vous pourrez les retoucher dans ses paramètres.'],
     confirmLabel: 'Ajouter et afficher l’arbre',
+    action:       'Ouverture de l’arbre',
     onConfirm:    async () => { await teachKinship(breadcrumbs); await show(); },
   }).open();
 }

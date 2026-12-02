@@ -3,6 +3,7 @@ import { openCarnet, openRelationsPage, openSheetsBase } from '../carnet';
 import { carnetToRefresh, refreshCarnetPages } from '../carnet-sync';
 import { NewCarnetSheetModal } from '../modals/new-carnet-sheet-modal';
 import { activeMarkdownFile, corePluginEnabled, type Feature } from './feature';
+import { attempt } from '../ui/notify';
 
 /** Les pages du carnet suivent la pièce au calme, pas à chaque enregistrement pendant la frappe. */
 const REFRESH_DELAY = 1500;
@@ -44,7 +45,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file || !corePluginEnabled(app, 'bases')) return false;
-      if (!checking) void openSheetsBase(app, file);
+      if (!checking) attempt('Ouverture du tableau des fiches', () => openSheetsBase(app, file));
       return true;
     },
   });
@@ -55,7 +56,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) void openRelationsPage(app, file);
+      if (!checking) attempt('Ouverture des relations', () => openRelationsPage(app, file));
       return true;
     },
   });
@@ -67,9 +68,10 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
       if (!checking) {
-        void refreshCarnetPages(app, file, true)
-          .then(pages => new Notice(`Carnet mis à jour : ${pages.join(', ')}.`))
-          .catch(err => new Notice(`Carnet non mis à jour : ${(err as Error).message}`));
+        attempt('Mise à jour du carnet', async () => {
+          const pages = await refreshCarnetPages(app, file, true);
+          new Notice(`Carnet mis à jour : ${pages.join(', ')}.`);
+        });
       }
       return true;
     },
@@ -81,7 +83,7 @@ export const carnetFeature: Feature = ({ plugin, app }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) void openCarnet(app, file);
+      if (!checking) attempt('Ouverture du carnet', () => openCarnet(app, file));
       return true;
     },
   });

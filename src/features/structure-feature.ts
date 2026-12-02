@@ -7,6 +7,8 @@ import { NewSceneModal } from '../modals/new-scene-modal';
 import { renumberSplitScenes } from '../play-ops';
 import { applySplit, planSplit, splitConflicts, splitSummary, type SplitPlan } from '../splitter';
 import { activeMarkdownFile, type Feature, type FeatureContext } from './feature';
+import { attempt, notifyFailure } from '../ui/notify';
+import { plural } from '../plural';
 
 /** Pièces, actes et scènes : créer, insérer, renuméroter, découper. */
 export const structureFeature: Feature = ctx => {
@@ -24,7 +26,7 @@ export const structureFeature: Feature = ctx => {
     checkCallback: (checking: boolean) => {
       const folder = app.workspace.getActiveFile()?.parent;
       if (!folder || folder.isRoot()) return false;
-      if (!checking) void openNewScene(ctx, folder);
+      if (!checking) attempt('Préparation de la scène', () => openNewScene(ctx, folder));
       return true;
     },
   });
@@ -70,7 +72,7 @@ export const structureFeature: Feature = ctx => {
     menu.addItem(item => item
       .setTitle('Nouvelle scène…')
       .setIcon('file-plus')
-      .onClick(() => void openNewScene(ctx, file)));
+      .onClick(() => attempt('Préparation de la scène', () => openNewScene(ctx, file))));
   }));
 };
 
@@ -86,9 +88,9 @@ async function renumber({ app }: FeatureContext, view: MarkdownView, root: TFold
   try {
     const changed = root ? await renumberSplitScenes(app, root) : renumberInEditor(view.editor);
     new Notice(changed === 0 ? 'La numérotation est déjà à jour.'
-      : root ? `${changed} scène(s) renumérotée(s).` : `${changed} titre(s) renuméroté(s).`);
+      : root ? `${plural(changed, 'scène renumérotée', 'scènes renumérotées')}.` : `${plural(changed, 'titre renuméroté', 'titres renumérotés')}.`);
   } catch (e) {
-    new Notice((e as Error).message);
+    notifyFailure('Renumérotation', e);
   }
 }
 
@@ -111,13 +113,14 @@ async function splitPlay(app: App, file: TFile): Promise<void> {
     new ConfirmModal(app, {
       title:        'Découper en actes et scènes',
       paragraphs:   [`« ${plan.folder} » existe déjà. Ces fichiers seront remplacés par le texte de « ${file.basename} » :`],
-      items:        hidden > 0 ? [...replaced.slice(0, LISTED_CONFLICTS), `… et ${hidden} autre(s)`] : replaced,
+      items:        hidden > 0 ? [...replaced.slice(0, LISTED_CONFLICTS), `… et ${plural(hidden, 'autre')}`] : replaced,
       after:        ['Ce qui a été retouché dans ces fichiers depuis le précédent découpage sera perdu.'],
       confirmLabel: 'Remplacer',
+      action:       'Découpage',
       onConfirm:    () => finishSplit(app, plan),
     }).open();
   } catch (e) {
-    new Notice(`Découpage impossible : ${(e as Error).message}`);
+    notifyFailure('Découpage', e);
   }
 }
 

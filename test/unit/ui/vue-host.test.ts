@@ -47,7 +47,7 @@ describe('mountVue', () => {
 class GreetingModal extends VueModal {
   constructor(private action: () => Promise<void>) { super({} as never); }
   protected component() { return Greeting; }
-  protected props() { return { name: 'Hamlet', onDone: () => this.closeAfter(this.action) }; }
+  protected props() { return { name: 'Hamlet', onDone: () => this.closeAfter('Salutation', this.action) }; }
 }
 
 describe('VueModal', () => {
@@ -76,6 +76,6 @@ describe('VueModal', () => {
     modal.open();
     modal.contentEl.querySelector('button')!.click();
     await vi.waitFor(() => expect(close).toHaveBeenCalled());
-    expect(notices.at(-1)?.message).toBe('Théâtre Writer : disque plein');
+    expect(notices.at(-1)?.message).toBe('Salutation impossible : disque plein.');
   });
 });

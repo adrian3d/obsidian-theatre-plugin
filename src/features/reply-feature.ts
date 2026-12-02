@@ -11,6 +11,8 @@ import { renameCharacterInPlay } from '../play-ops';
 import { formatReadingView } from '../reading-view';
 import { StageSuggest } from '../stage-suggest';
 import type { Feature, FeatureContext } from './feature';
+import { attempt } from '../ui/notify';
+import { plural } from '../plural';
 
 /** Répliques, didascalies et personnages : insertion, autocomplétion, renommage, fiches, mode lecture. */
 export const replyFeature: Feature = ctx => {
@@ -30,7 +32,7 @@ export const replyFeature: Feature = ctx => {
     id: 'insert-character-line',
     name: 'Insérer une réplique…',
     hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'r' }],
-    editorCallback: (editor: Editor, view) => void openInsertCharacter(ctx, editor, view.file),
+    editorCallback: (editor: Editor, view) => attempt('Préparation de la réplique', () => openInsertCharacter(ctx, editor, view.file)),
   });
 
   plugin.addCommand({
@@ -45,8 +47,9 @@ export const replyFeature: Feature = ctx => {
     name: 'Renommer un personnage…',
     checkCallback: (checking: boolean) => {
       const view = app.workspace.getActiveViewOfType(MarkdownView);
-      if (!view?.file) return false;
-      if (!checking) void openRenameCharacter(ctx, view.file, view.editor.getValue(), null);
+      const file = view?.file;
+      if (!view || !file) return false;
+      if (!checking) attempt('Préparation du renommage', () => openRenameCharacter(ctx, file, view.editor.getValue(), null));
       return true;
     },
   });
@@ -56,8 +59,9 @@ export const replyFeature: Feature = ctx => {
     name: 'Fiche du personnage…',
     checkCallback: (checking: boolean) => {
       const view = app.workspace.getActiveViewOfType(MarkdownView);
-      if (!view?.file) return false;
-      if (!checking) void openSheetFromView(ctx, view, view.file);
+      const file = view?.file;
+      if (!view || !file) return false;
+      if (!checking) attempt('Ouverture de la fiche', () => openSheetFromView(ctx, view, file));
       return true;
     },
   });
@@ -106,9 +110,9 @@ async function openRenameCharacter(ctx: FeatureContext, file: TFile, content: st
     const summary = await renameCharacterInPlay(app, host.settings, file, oldName, to, alsoInText);
     await host.saveSettings();
     const sheet = summary.sheet === 'renamed' ? ' Fiche renommée.' : summary.sheet === 'merged' ? ' Fiches fusionnées.' : '';
-    const markers = summary.markers ? `, ${summary.markers} repère(s) de rapport` : '';
-    new Notice(`${oldName} → ${to} : ${summary.labels} réplique(s), ${summary.mentions} mention(s)${markers} `
-      + `dans ${summary.files} fichier(s).${sheet}`);
+    const markers = summary.markers ? `, ${plural(summary.markers, 'repère de rapport', 'repères de rapport')}` : '';
+    new Notice(`${oldName} → ${to} : ${plural(summary.labels, 'réplique')}, ${plural(summary.mentions, 'mention')}${markers} `
+      + `dans ${plural(summary.files, 'fichier')}.${sheet}`);
   }).open();
 }
 

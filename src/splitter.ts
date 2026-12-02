@@ -20,6 +20,7 @@ import { refreshCarnetPages } from './carnet-sync';
 import { parseDocument, splitFrontmatter } from './parser';
 import { renameEntry, syncPlayIndex } from './play-ops';
 import type { Block } from './types';
+import { plural } from './plural';
 
 interface SceneSection { title: string; blocks: Block[] }
 interface ActSection   { title: string; preamble: Block[]; scenes: SceneSection[] }
@@ -199,10 +200,10 @@ async function retargetBases(app: App, carnet: string, from: string, to: string)
 
 export function splitSummary(plan: SplitPlan, result: SplitResult): string {
   const folder = plan.folder.split('/').pop();
-  let text = `✅ Pièce découpée dans « ${folder}/ » (${plan.acts} acte(s), ${plan.scenes} scène(s))`;
+  let text = `Pièce découpée dans « ${folder}/ » (${plural(plan.acts, 'acte')}, ${plural(plan.scenes, 'scène')})`;
   if (result.moved.length) text += ` ; rangés dans la pièce : ${result.moved.join(', ')}`;
   for (const kind of result.kept) {
     text += ` ; « ${plan.source.basename} - ${kind} » laissé en place, « ${folder}/${kind} » existe déjà`;
   }
-  return text;
+  return `${text}.`;
 }

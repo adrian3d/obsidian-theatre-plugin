@@ -20,7 +20,7 @@ export class RenameCharacterModal extends VueModal {
       characters:  this.characters,
       initialFrom: this.from,
       initialTo:   this.suggestion,
-      onConfirm:   (rename: CharacterRename) => this.closeAfter(() => this.onRename(rename)),
+      onConfirm:   (rename: CharacterRename) => this.closeAfter('Renommage', () => this.onRename(rename)),
       onCancel:    () => this.close(),
     };
   }

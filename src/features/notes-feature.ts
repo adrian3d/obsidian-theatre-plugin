@@ -3,6 +3,7 @@ import { insertNote } from '../editor-commands';
 import { NOTES_VIEW_TYPE, NotesView } from '../notes-view';
 import { activeMarkdownFile, type Feature } from './feature';
 import { openPlayView } from '../ui/open-at';
+import { attempt } from '../ui/notify';
 
 /** Notes de l'auteur dans le texte, jamais exportées : insertion et panneau qui les rassemble. */
 export const notesFeature: Feature = ({ plugin, app }) => {
@@ -20,7 +21,7 @@ export const notesFeature: Feature = ({ plugin, app }) => {
     checkCallback: (checking: boolean) => {
       const file = activeMarkdownFile(app);
       if (!file) return false;
-      if (!checking) void openPlayView(app, NOTES_VIEW_TYPE, file);
+      if (!checking) attempt('Ouverture des notes', () => openPlayView(app, NOTES_VIEW_TYPE, file));
       return true;
     },
   });

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { groupBlocks, hasGroups } from '../groups';
 import type { PresenceData } from '../presence-query';
+import { plural } from '../plural';
 
 const { data } = defineProps<{ data: PresenceData | null }>();
 const emit = defineEmits<{ refresh: []; openScene: [index: number] }>();
@@ -15,7 +16,7 @@ function intensity(words: number): string {
 }
 
 function cellTitle(name: string, scene: string, replies: number, words: number): string {
-  return replies ? `${name} — ${scene} : ${replies} réplique${replies > 1 ? 's' : ''}, ${words} mots` : `${name} — ${scene} : absent`;
+  return replies ? `${name} — ${scene} : ${plural(replies, 'réplique')}, ${plural(words, 'mot')}` : `${name} — ${scene} : absent`;
 }
 </script>
 

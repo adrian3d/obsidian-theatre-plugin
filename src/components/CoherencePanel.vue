@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { Issue, IssueDomain } from '../coherence';
 import type { CoherenceData } from '../coherence-query';
+import { plural } from '../plural';
 
 const { data } = defineProps<{ data: CoherenceData | null }>();
 const emit = defineEmits<{
@@ -25,8 +26,8 @@ const counts = computed(() => {
   const issues = data?.issues ?? [];
   const errors = issues.filter(i => i.severity === 'error').length;
   const parts: string[] = [];
-  if (errors) parts.push(`${errors} incohérence${errors > 1 ? 's' : ''}`);
-  if (issues.length - errors) parts.push(`${issues.length - errors} point${issues.length - errors > 1 ? 's' : ''} à vérifier`);
+  if (errors) parts.push(plural(errors, 'incohérence'));
+  if (issues.length - errors) parts.push(plural(issues.length - errors, 'point à vérifier', 'points à vérifier'));
   return parts.join(' · ');
 });
 </script>
