@@ -85,8 +85,10 @@ export function sceneAt(lines: string[], line: number): SceneSpan {
     if (ACT_RE.test(t) || TITLE_RE.test(t)) { from = i + 1; break; }
   }
 
+  // Une scène commence à son titre, qu'il ne faut pas prendre pour sa fin ; après un acte, le passage part de `from`.
+  const searchFrom = title !== null ? from + 1 : from;
   let to = lines.length;
-  for (let i = Math.max(from + 1, line + 1); i < lines.length; i++) {
+  for (let i = Math.max(searchFrom, line + 1); i < lines.length; i++) {
     if (/^#{1,3}\s/.test(lines[i].trim())) { to = i; break; }
   }
   return { title, from, to };

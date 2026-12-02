@@ -115,13 +115,12 @@ describe('sceneAt', () => {
     expect(sceneAt(lines, 8)).toEqual({ title: null, from: 8, to: 9 });
   });
 
-  it('sur la ligne d’un acte, renvoie un passage sans titre qui englobe la scène suivante', () => {
-    // NOTE: comportement actuel discutable : le passage commence après l’acte mais saute le titre « Scène 1 » (to = 5).
-    expect(sceneAt(lines, 1)).toEqual({ title: null, from: 2, to: 5 });
+  it('sur la ligne d’un acte, renvoie le passage sans titre entre l’acte et sa première scène (vide ici)', () => {
+    expect(sceneAt(lines, 1)).toEqual({ title: null, from: 2, to: 2 });
   });
 
-  it('sur le titre de la pièce, renvoie un passage sans titre qui commence à l’acte', () => {
-    expect(sceneAt(lines, 0)).toEqual({ title: null, from: 1, to: 2 });
+  it('sur le titre de la pièce, renvoie le passage sans titre entre le titre et l’acte (vide ici)', () => {
+    expect(sceneAt(lines, 0)).toEqual({ title: null, from: 1, to: 1 });
   });
 
   it('ramène une ligne au-delà du texte à la dernière ligne', () => {
