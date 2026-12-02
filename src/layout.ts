@@ -302,3 +302,13 @@ export function openingBand(b: Band): Band {
   const pages = (t: BandToken[]) => t.filter(x => x === 'page');
   return { left: pages(b.left), center: pages(b.center), right: pages(b.right) };
 }
+
+/** Un champ numérique vidé ou négatif reprend la valeur du manuscrit plutôt que de casser la mise en page. */
+export function withValidNumbers(o: LayoutOptions): LayoutOptions {
+  const out = { ...o } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(DEFAULT_LAYOUT)) {
+    const n = out[k];
+    if (typeof v === 'number' && (typeof n !== 'number' || !Number.isFinite(n) || n < 0)) out[k] = v;
+  }
+  return out as unknown as LayoutOptions;
+}
