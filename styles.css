@@ -965,7 +965,16 @@
   font-size: 0.9em;
 }
 .theatre-group-filters label { display: flex; align-items: center; gap: 6px; }
-.theatre-group-nature { display: block; }
+.theatre-group-matrix-head { text-align: left; white-space: nowrap; }
+.theatre-group-nature {
+  display: inline-block;
+  margin: 0 4px 2px 0;
+  padding: 1px 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  font-size: 0.95em;
+}
+.theatre-group-nature + .theatre-matrix-counts { display: block; }
 .theatre-matrix-table .theatre-group-start { border-left: 2px solid var(--text-faint); }
 .theatre-matrix-table .theatre-group-top > * { border-top: 2px solid var(--text-faint); }
 
