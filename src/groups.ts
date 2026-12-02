@@ -35,7 +35,7 @@ export function groupBlocks<T>(items: T[], groupOf: (item: T) => string | null):
 export const hasGroups = <T>(blocks: GroupBlock<T>[]) => blocks.some(b => b.group !== null);
 
 /** Écart de teinte entre deux membres d'un groupe : ils se distinguent sans quitter la couleur de leur camp. */
-const MEMBER_STEP = 14;
+const MEMBER_STEP = 24;
 /** Part de la portion de cercle d'un groupe que ses membres se partagent ; le reste sépare les groupes voisins. */
 const GROUP_SPREAD = 0.6;
 

@@ -22,7 +22,7 @@ describe('CharacterHues', () => {
 
     expect(hues.hueOf(scene, 'HAMLET')).toBe(hueFor('La cour'));
     const [ophelie, laerte] = [hues.hueOf(scene, 'OPHÉLIE'), hues.hueOf(scene, 'Laerte')];
-    expect(distance(ophelie, laerte)).toBe(14);
+    expect(distance(ophelie, laerte)).toBe(24);
     expect(hues.hueOf(scene, 'YORICK')).toBe(hueFor('YORICK'));
     expect(hues.hueOf(app.file('H/Personnages/LAERTE.md') as never, 'LAERTE')).toBe(laerte);
     expect(hues.hueOf(null, 'HAMLET')).toBe(hueFor('HAMLET'));
@@ -44,6 +44,6 @@ describe('CharacterHues', () => {
     await app.vault.modify(sheet as never, '---\npersonnage: HAMLET\ngroupe: Les Polonius\n---\n# HAMLET\n');
     hues.fileChanged(sheet as never);
     expect(listen).toHaveBeenCalledOnce();
-    expect(distance(hues.hueOf(scene, 'HAMLET'), hues.hueOf(scene, 'OPHÉLIE'))).toBe(14);
+    expect(distance(hues.hueOf(scene, 'HAMLET'), hues.hueOf(scene, 'OPHÉLIE'))).toBe(24);
   });
 });

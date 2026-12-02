@@ -46,8 +46,8 @@ describe('groupHues', () => {
     const capulet  = hues.groups.get('capulet')!;
     expect(montaigu).toBe(hueFor('Montaigu'));
     expect(distance(montaigu, capulet)).toBe(180);
-    expect([hues.members.get('ROMÉO'), hues.members.get('BENVOLIO')]).toEqual([(montaigu + 353) % 360, (montaigu + 7) % 360]);
-    expect(distance(hues.members.get('JULIETTE')!, capulet)).toBe(7);
+    expect([hues.members.get('ROMÉO'), hues.members.get('BENVOLIO')]).toEqual([(montaigu + 348) % 360, (montaigu + 12) % 360]);
+    expect(distance(hues.members.get('JULIETTE')!, capulet)).toBe(12);
     expect(hues.members.has('FRÈRE LAURENT')).toBe(false);
   });
 
