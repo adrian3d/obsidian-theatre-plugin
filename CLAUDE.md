@@ -135,6 +135,12 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/character-sheets.ts` | Fiches personnages : modèle (propriétés `personnage`, `âge`, `emploi`, `relations` ; bloc « Dans la pièce »), ouverture, création, `completeCharacterSheets`, choix du personnage |
 | `src/character-presence.ts` | Ce que dit un personnage dans la pièce (`summarizeCharacter` : répliques, scènes, partenaires ; `loadCharacterPresence` depuis sa fiche) |
 | `src/character-block.ts` | Bloc ` ```theatre-personnage``` ` des fiches : `MarkdownRenderChild` montant `CharacterPresence.vue`, recalculé quand une scène change, sans écrire dans la fiche |
+| `src/relations.ts` | *Pur.* Relations : repères `> [!relation] A → B : nature` (`findRelationMarkers`, `relationMarker`), liens fixes de la fiche (`LINK_KINDS`, `linkTargets`, `characterLinks`), rapports au lever du rideau (`initialRapports`), `rapportAt`, `timelineOf` |
+| `src/relations-query.ts` | Relations d'une pièce (`buildRelations` sur la présence déjà calculée, `loadRelations`, `loadRelationMatrix`) : liens des fiches, rapports des fiches puis des scènes dans l'ordre, personnages muets signalés |
+| `src/relation-ops.ts` | `addFixedLink` : lien écrit dans les deux fiches (`LINK_CHOICES`, propriété et sa réciproque) |
+| `src/relations-page.ts` | *Pur.* Page « Relations » du carnet (liens, chronologie par paire) |
+| `src/relation-matrix.ts` / `src/relation-canvas.ts` | *Purs.* Matrice au moment choisi (rapport, scènes partagées, répliques échangées) ; données Canvas (positions conservées, liens réciproques fusionnés) |
+| `src/relation-canvas-file.ts` / `src/relation-matrix-view.ts` | Écriture de `Carnet/Relations.canvas` ; vue `PlayFileView` de la matrice (`RelationMatrix.vue`) |
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
 | `src/presence-view.ts` | Coquille `PlayFileView` du tableau de présence montant `PresenceTable.vue` |
 | `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
@@ -155,7 +161,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
 | `src/character-suggest.ts` | Autocomplétion des noms de personnages dans l'éditeur |
 | `src/main.ts` | Point d'entrée : réglages, services partagés, enregistrement des fonctionnalités |
-| `src/features/` | Fonctionnalités (`Feature`) : structure (pièce, scènes, renumérotation, découpage), répliques et personnages, fiches personnages enrichies, navigation, notes, carnet, vues, versions, export, aide |
+| `src/features/` | Fonctionnalités (`Feature`) : structure (pièce, scènes, renumérotation, découpage), répliques et personnages, fiches personnages enrichies, relations, navigation, notes, carnet, vues, versions, export, aide |
 | `src/settings-tab.ts` | Onglet de réglages |
 | `src/ui/` | Bases Vue des coquilles : `mountVue`, `VueModal`, `VueView`, `PlayFileView`, `LiveQuery`, `openAt` (ouvrir un fichier à une ligne), dialogue natif d'enregistrement (`save-dialog.ts`) |
 | `src/composables/` | Composables Vue : `useAutofocus`, `layout-draft`, `useSavedLayouts` |
@@ -179,7 +185,9 @@ Titre de la pièce/
 
 Une pièce sans actes donne ses scènes directement à la racine du dossier. Dans une pièce avec actes, les fichiers à la racine sont les scènes d'avant le premier acte (le prologue) : `playSceneFiles()` et `assemblePlay()` les placent en tête. Un acte sans scènes garde son texte dans `Acte/index.md` (`## Titre` puis le texte), que l'assemblage reprend à sa place parmi les actes. Pour une pièce en un seul
 fichier `Pièce.md`, les dossiers annexes sont `Pièce - Personnages/`, `Pièce - Versions/` et `Pièce - Carnet/` à côté
-(`sideFolderPath`). Depuis un fichier d'un dossier annexe, `resolvePlayFrom()` retrouve la pièce. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
+(`sideFolderPath`). Depuis un fichier d'un dossier annexe, `resolvePlayFrom()` retrouve la pièce (`sidePlay()` : null hors d'un dossier annexe).
+
+Relations : les **liens** fixes sont des propriétés de la fiche (`parents`, `enfants`, `conjoint`, `fratrie`, `relations`) ; les **rapports** qui évoluent sont des encadrés `> [!relation] A → B : nature` dans la scène où ils changent (encadrés, donc exclus de l'export), datés par leur place. Renommer un personnage renomme sa fiche (`renameCharacterSheet`, fusion si la cible existe) et toujours les repères. Les commandes qui s'appuient sur un plugin du cœur (Bases, Canvas) passent par `corePluginEnabled()`. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
 
 **Règle d'or** : l'assemblage (export ODT, stats, relecture, personnages…) se fait **toujours par scan physique** des dossiers, jamais en suivant les liens de `index.md`. Ajouter une scène = créer le fichier dans le bon dossier, c'est tout ; les liens de l'index ne servent qu'à la navigation et sont régénérés depuis le scan.
 
@@ -250,6 +258,9 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `rename-character` | — | Renommer un personnage dans toute la pièce (aussi au clic droit sur une réplique) |
 | `character-sheet` | — | Fiche du personnage (aussi Ctrl/⌘+clic sur un nom et clic droit) |
 | `complete-character-sheets` | — | Créer les fiches manquantes, ajouter le bloc « Dans la pièce » aux anciennes |
+| `add-link` / `mark-relation` | — | Lien fixe dans les deux fiches / repère `[!relation]` au curseur (`relation-feature.ts`) |
+| `play-relations` / `relation-matrix` / `relation-canvas` | — | Page « Relations » du carnet / matrice avec curseur / carte Canvas (si Canvas est actif) |
+| `open-distribution` | — | `Carnet/Distribution.base`, créé une fois (si Bases est actif) |
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
 | `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |

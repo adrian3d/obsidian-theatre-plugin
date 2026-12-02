@@ -125,9 +125,33 @@ Roméo et Juliette - Carnet/…                  ← pièce en un seul fichier
 - Commande **« Ouvrir le carnet de la pièce »** : la page d'accueil liste les fiches par genre, fiches personnages comprises. Le texte que vous y ajoutez est conservé, comme les liens vers des fiches encore à écrire.
 - Les liens `[[Vérone]]` du texte, les rétroliens et la vue graphe d'Obsidian relient les fiches aux scènes.
 
+### 🔗 Relations entre personnages
+
+Deux sortes de relations, à deux endroits :
+
+- **Les liens**, qui ne changent pas (parenté, mariage, fratrie), sont des propriétés de la fiche : `parents`, `enfants`, `conjoint`, `fratrie`, `relations`. Commande **« Ajouter un lien entre personnages… »** : « HAMLET enfant de GERTRUDE » écrit `parents` dans la fiche d'HAMLET et `enfants` dans celle de GERTRUDE, fiches créées s'il le faut.
+- **Les rapports**, qui évoluent (amour, méfiance, trahison…), sont notés dans la scène où ils changent, par un encadré jamais exporté :
+
+  ```markdown
+  > [!relation] HAMLET → OPHÉLIE : rejet
+  > Il la repousse pour la protéger.
+  ```
+
+  `→` pour un sens, `↔` pour un rapport mutuel. Commande **« Marquer une évolution de relation… »** : les personnages de la scène d'abord, les rapports déjà employés proposés. Le repère est daté par sa place : il reste juste si l'on déplace ou renumérote les scènes. L'état au lever du rideau s'écrit dans la rubrique « Relations » de la fiche : `- [[OPHÉLIE]] (amour) : il l'aime.`
+
+Ce que le plugin en tire :
+
+- **Dans la fiche**, le bloc « Dans la pièce » montre les liens et la frise des rapports partenaire par partenaire (→ le sien, ← celui de l'autre, ↔ mutuel) ; un repère qui cite un personnage muet dans sa scène est signalé.
+- **« Relations de la pièce »** : une page du carnet, réécrite à chaque fois, avec les liens et la chronologie de chaque paire.
+- **« Matrice des relations »** : les personnages en lignes et en colonnes ; un curseur choisit le moment (du lever du rideau à la dernière scène) et chaque case donne le rapport en vigueur, les scènes partagées et les répliques échangées jusque-là.
+- **« Carte des relations (Canvas) »** : `Carnet/Relations.canvas`, fiches en cartes, rapports en flèches étiquetées de leur évolution (« amour → rejet »), liens par le bas des cartes. Les cartes déplacées à la main gardent leur place. Depuis la matrice, « Carte à ce moment » dessine la carte du moment choisi.
+- **« Distribution de la pièce (Bases) »** : `Carnet/Distribution.base`, toutes les fiches en tableau modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter.
+
+Canvas et Bases sont des plugins du cœur d'Obsidian : leurs commandes ne paraissent que s'ils sont activés.
+
 ### 🪪 Renommer un personnage
 
-Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (le nom suggéré par la vérification est prérempli). Le renommage porte sur toutes les scènes de la pièce, sur sa distribution et, en option, sur le nom cité dans le texte (mot entier, même casse). Renommer vers un nom existant fusionne les deux personnages.
+Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (le nom suggéré par la vérification est prérempli). Le renommage porte sur toutes les scènes de la pièce, sur sa distribution et, en option, sur le nom cité dans le texte (mot entier, même casse). Renommer vers un nom existant fusionne les deux personnages. La fiche suit : elle est renommée (fichier, titre, propriété `personnage`, liens des autres fiches et du carnet), ou versée dans la fiche du nom existant en cas de fusion. Les repères `[!relation]` sont toujours renommés.
 
 ### 🔢 Numérotation
 
@@ -221,6 +245,12 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Renommer un personnage… | Dans toute la pièce |
 | Fiche du personnage… | Celui de la réplique sous le curseur, sinon au choix |
 | Créer et compléter les fiches personnages | Fiches manquantes créées, bloc « Dans la pièce » ajouté aux anciennes |
+| Ajouter un lien entre personnages… | Parenté, mariage, fratrie : écrit dans les deux fiches |
+| Marquer une évolution de relation… | Repère `[!relation]` au curseur |
+| Relations de la pièce | Page des liens et de la chronologie des rapports |
+| Matrice des relations | Rapports au moment choisi, scènes partagées, répliques échangées |
+| Carte des relations (Canvas) | Carte générée dans le carnet |
+| Distribution de la pièce (Bases) | Tableau des fiches modifiable sur place |
 | Tableau de présence | Scènes × personnages |
 | Enregistrer une version de la pièce… | Figer la pièce sous un nom |
 | Comparer avec une version… | Différences depuis une version |
