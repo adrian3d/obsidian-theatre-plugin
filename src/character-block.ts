@@ -32,6 +32,7 @@ export class CharacterBlock extends MarkdownRenderChild {
       message:         this.query.data.value?.message ?? null,
       links:           this.query.data.value?.links ?? [],
       timeline:        this.query.data.value?.timeline ?? [],
+      issues:          this.query.data.value?.issues ?? [],
       onOpenStep:      (path: string, line: number | null) => void this.openStep(path, line),
       onOpenScene:     (index: number) => void this.openScene(index),
       onOpenCharacter: (name: string) => void openCharacterSheet(this.app, this.sheet, name),

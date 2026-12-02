@@ -1090,3 +1090,43 @@
 .theatre-confirm-items { margin: 0.4em 0 0.8em; }
 .theatre-confirm-after { color: var(--text-muted); font-size: 0.9em; }
 
+/* ---- Cohérence ---- */
+
+.theatre-coherence-count { margin: 0.6em 0; color: var(--text-muted); }
+.theatre-coherence-section h4 {
+  margin: 1.2em 0 0.4em;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.theatre-coherence ul,
+.theatre-sheet-presence .theatre-sheet-issues ul { list-style: none; margin: 0; padding: 0; }
+.theatre-issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 6px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--color-orange);
+  border-radius: 0 4px 4px 0;
+  background: var(--background-secondary);
+}
+.theatre-issue-error { border-left-color: var(--color-red); }
+.theatre-issue-severity {
+  flex: none;
+  font-size: 0.75em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-orange);
+}
+.theatre-issue-error .theatre-issue-severity { color: var(--color-red); }
+.theatre-issue-message { flex: 1 1 20em; }
+.theatre-issue-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.theatre-issue-go, .theatre-issue-fix { height: auto; padding: 1px 8px; font-size: 0.85em; }
+.theatre-sheet-issues { margin: 0.8em 0 0; }
+.theatre-sheet-issues .theatre-issue { background: var(--background-primary); }
+/* Le rendu Markdown d'Obsidian décale chaque élément de liste (`margin-inline-start`), même sans puce. */
+.markdown-rendered .theatre-sheet-presence li { margin-inline-start: 0; }

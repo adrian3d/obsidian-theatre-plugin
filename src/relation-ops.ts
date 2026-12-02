@@ -33,3 +33,9 @@ export async function addFixedLink(app: App, from: TFile, a: string, choice: Lin
   await app.fileManager.processFrontMatter(sheetA, fm => { fm[choice.own] = withLink(fm[choice.own], b); });
   await app.fileManager.processFrontMatter(sheetB, fm => { fm[choice.other] = withLink(fm[choice.other], a); });
 }
+
+/** Écrit un seul côté d'un lien : `link.to` dans la propriété `link.kind` de la fiche de `link.from`, créée s'il le faut. */
+export async function writeLink(app: App, from: TFile, link: { from: string; kind: string; to: string }): Promise<void> {
+  const sheet = await ensureCharacterSheet(app, resolvePlayFrom(app, from), link.from);
+  await app.fileManager.processFrontMatter(sheet, fm => { fm[link.kind] = withLink(fm[link.kind], link.to); });
+}

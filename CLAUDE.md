@@ -172,6 +172,8 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/relation-ops.ts` | `addFixedLink` : lien écrit dans les deux fiches (`LINK_CHOICES`, propriété et sa réciproque) |
 | `src/relations-page.ts` | *Pur.* Page « Relations » du carnet (liens, chronologie par paire) |
 | `src/relation-matrix.ts` / `src/relation-canvas.ts` | *Purs.* Matrice au moment choisi (rapport, scènes partagées, répliques échangées) ; données Canvas (positions conservées, liens réciproques fusionnés) |
+| `src/coherence.ts` | *Pur.* Signalements de cohérence (`checkCoherence`) : parenté (cycles, frère ou sœur d'un ancêtre, âges, conjoints de la famille), liens à sens unique (correction proposée), rapports jamais joués, muets, bascules sans rencontre, présence ; `stageMentions` |
+| `src/coherence-query.ts` / `src/coherence-view.ts` | `buildCoherence` (vue, bloc de la fiche), `newKinshipErrors` (vérification avant « Ajouter un lien… ») ; onglet `CoherencePanel.vue` |
 | `src/kinship.ts` / `src/breadcrumbs.ts` | *Purs.* Familles de la pièce (`families` : ancêtre et membres) ; réglages de Breadcrumbs pour la parenté (`missingKinship`, `addKinship`), bloc ` ```breadcrumbs``` ` de l'arbre |
 | `src/breadcrumbs-bridge.ts` / `src/family-tree-page.ts` | Breadcrumbs s'il est activé (`breadcrumbsPlugin`), apprentissage des champs avec l'accord de l'auteur (`ConfirmModal`) ; page `Carnet/Arbre généalogique.md`, qui fait reconstruire le graphe de Breadcrumbs quand la parenté change |
 | `src/carnet-sync.ts` | Pages générées du carnet (`Carnet.md`, `Relations.md`, `Relations.canvas`) remises à jour quand la pièce change, seulement si elles existent ; branché sur `metadataCache.on('changed')` dans `carnet-feature.ts`, au calme |
@@ -297,6 +299,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `add-link` / `mark-relation` | — | Lien fixe dans les deux fiches / repère `[!relation]` au curseur (`relation-feature.ts`) |
 | `play-relations` / `relation-matrix` / `relation-canvas` | — | Page « Relations » du carnet / matrice avec curseur / carte Canvas (si Canvas est actif) |
 | `open-distribution` | — | `Carnet/Distribution.base`, créé une fois (si Bases est actif) |
+| `play-coherence` | — | Onglet « Cohérence de la pièce » (`coherence-view.ts`) |
 | `family-tree` | — | `Carnet/Arbre généalogique.md`, arbres dessinés par Breadcrumbs (si ce plugin communautaire est actif) |
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |

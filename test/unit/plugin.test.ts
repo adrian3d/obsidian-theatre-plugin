@@ -56,6 +56,7 @@ describe('TheatreWriterPlugin', () => {
       ['relation-matrix', 'Matrice des relations', null],
       ['relation-canvas', 'Carte des relations (Canvas)', null],
       ['family-tree', 'Arbre généalogique (Breadcrumbs)', null],
+      ['play-coherence', 'Vérifier la cohérence de la pièce', null],
       ['save-version', 'Enregistrer une version de la pièce…', null],
       ['compare-version', 'Comparer avec une version…', null],
       ['show-stats', 'Afficher les statistiques', null],
@@ -67,14 +68,14 @@ describe('TheatreWriterPlugin', () => {
     ].sort(byId));
   });
 
-  it('enregistre les sept vues', async () => {
+  it('enregistre les huit vues', async () => {
     const { views } = await load();
-    expect(views.sort()).toEqual(['theatre-character-panel', 'theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
+    expect(views.sort()).toEqual(['theatre-character-panel', 'theatre-coherence-view', 'theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
   });
 
   it('les commandes liées à un fichier ne sont proposées qu’avec un fichier Markdown actif', async () => {
     const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n', 'P/image.png': '' });
-    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-role'];
+    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-role'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;

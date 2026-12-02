@@ -28,7 +28,7 @@
   <main>
     <h1>Relations entre personnages</h1>
     <p class="lede">Les liens qui ne changent pas, les rapports qui évoluent de scène en scène, et quatre façons de les voir.</p>
-    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#liens">Les liens : une seule commande, deux fiches</a></li><li><a href="#rapports">Les rapports : un repère à l’endroit où ils changent</a></li><li><a href="#fiche">Dans la fiche : la frise des rapports</a></li><li><a href="#page">La page « Relations »</a></li><li><a href="#matrice">La matrice des relations</a></li><li><a href="#canvas">La carte Canvas</a></li><li><a href="#bases">La distribution dans Bases</a></li><li><a href="#arbre">L’arbre généalogique (Breadcrumbs)</a></li></ul></div>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#liens">Les liens : une seule commande, deux fiches</a></li><li><a href="#rapports">Les rapports : un repère à l’endroit où ils changent</a></li><li><a href="#fiche">Dans la fiche : la frise des rapports</a></li><li><a href="#page">La page « Relations »</a></li><li><a href="#matrice">La matrice des relations</a></li><li><a href="#canvas">La carte Canvas</a></li><li><a href="#bases">La distribution dans Bases</a></li><li><a href="#arbre">L’arbre généalogique (Breadcrumbs)</a></li><li><a href="#coherence">Vérifier la cohérence</a></li></ul></div>
 <p>Le plugin distingue deux sortes de relations, écrites à deux endroits différents :</p>
 
 <table>
@@ -143,6 +143,38 @@
 </figure>
 
 <p>Une fois les champs connus de Breadcrumbs, ses autres vues servent aussi : la vue en arbre du panneau latéral montre, sur la fiche ouverte, les parents au-dessus et les enfants en dessous.</p>
+
+<h2 id="coherence">Vérifier la cohérence<a class="anchor" href="#coherence" aria-label="Lien vers cette section">#</a></h2>
+
+<p>Une famille mal nouée, un rapport jamais joué, un personnage oublié en route : <b>Vérifier la cohérence de la pièce</b> rassemble tout ce qui cloche dans un onglet, rangé par domaine. Rien n’est corrigé de force, une pièce peut vouloir ce qui paraît incohérent (Œdipe épouse sa mère) : <b>Incohérent</b> signale une impossibilité, <b>À vérifier</b> un point à regarder.</p>
+
+<figure>
+  <img src="img/48-coherence.webp" width="1388" height="328" alt="La cohérence de La Dernière Lumière, après avoir déclaré par erreur PAUL frère de MARTHE, sa mère" loading="lazy">
+  <figcaption><b>La cohérence de La Dernière Lumière</b>, après avoir déclaré par erreur PAUL frère de MARTHE, sa mère. Chaque nom ouvre sa fiche, « Voir le repère » mène au repère en cause.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Domaine</th><th>Ce qui est signalé</th></tr>
+  <tr><td>Parenté</td><td><b>Incohérent</b> : un personnage qui est son propre parent ou son propre ancêtre ; l’enfant (ou le petit-enfant…) qui serait aussi frère ou sœur de son parent ; un parent plus jeune que son enfant, d’après la propriété <code>âge</code>.<br><b>À vérifier</b> : un parent qui n’a que quelques années de plus que son enfant ; des conjoints de la même famille ; plus de deux parents.</td></tr>
+  <tr><td>Liens et rapports</td><td>Un lien écrit dans une seule fiche, avec le bouton <b>Compléter la fiche de…</b> ; un rapport entre deux personnages qui ne parlent jamais dans la même scène ; un repère qui cite un personnage muet dans sa scène ; un rapport qui bascule sans que les deux se soient croisés depuis ; deux rapports différents dans la même scène.</td></tr>
+  <tr><td>Présence en scène</td><td>Deux personnages souvent ensemble sans lien ni rapport noté ; un personnage qui ne parle plus dans le dernier tiers de la pièce ; un rôle de la distribution qui ne parle jamais et qu’aucune didascalie ne nomme.</td></tr>
+</table>
+
+<p>L’onglet se met à jour quand la pièce change. Dans chaque fiche, le bloc « Dans la pièce » montre aussi ce qui concerne le personnage.</p>
+
+<figure>
+  <img src="img/49-fiche-a-verifier.webp" width="724" height="529" alt="Dans la fiche de PAUL, l’incohérence le concernant" loading="lazy">
+  <figcaption><b>Dans la fiche de PAUL</b>, l’incohérence le concernant.</figcaption>
+</figure>
+
+<h3 id="coherence-saisie">Dès la saisie d’un lien<a class="anchor" href="#coherence-saisie" aria-label="Lien vers cette section">#</a></h3>
+
+<p><b>Ajouter un lien entre personnages…</b> vérifie la parenté avant d’écrire : un lien qui la rendrait incohérente est annoncé, et n’est écrit qu’avec <b>Écrire quand même</b>.</p>
+
+<figure class="narrow">
+  <img src="img/47-parente-incoherente.webp" width="592" height="254" alt="PAUL frère ou sœur de MARTHE, alors que MARTHE est sa mère : le lien attend votre accord" loading="lazy">
+  <figcaption><b>PAUL frère ou sœur de MARTHE</b>, alors que MARTHE est sa mère : le lien attend votre accord.</figcaption>
+</figure>
     <div class="pager"><a class="prev" href="personnages.html"><small>← Précédent</small>Personnages et carnet</a><a class="next" href="suivre.html"><small>Suivant →</small>Notes et statistiques</a></div>
   </main>
   <script src="site.js"></script>

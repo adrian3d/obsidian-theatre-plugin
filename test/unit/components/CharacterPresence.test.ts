@@ -103,4 +103,19 @@ describe('CharacterPresence : relations', () => {
     expect(steps[1].classes()).toContain('theatre-sheet-step-warning');
     expect(onOpenStep).toHaveBeenCalledWith('S1.md', 9);
   });
+
+  it('liste ce qui est à vérifier pour ce personnage, les incohérences en rouge', () => {
+    const issues = [
+      { domain: 'kinship' as const, code: 'kin-age', severity: 'error' as const, message: 'MARTHE (30 ans) n’est pas plus âgé que son enfant HAMLET (32 ans).', characters: ['MARTHE', 'HAMLET'] },
+      { domain: 'presence' as const, code: 'vanishes', severity: 'warning' as const, message: 'HAMLET ne parle plus après Acte I : un fil abandonné ?', characters: ['HAMLET'] },
+    ];
+    const wrapper = mount(CharacterPresence, { props: { summary: HAMLET, message: null, issues } });
+    const items = wrapper.findAll('.theatre-sheet-issues .theatre-issue');
+    expect(items.map(i => [i.classes().includes('theatre-issue-error'), i.find('.theatre-issue-message').text()])).toEqual([
+      [true, 'MARTHE (30 ans) n’est pas plus âgé que son enfant HAMLET (32 ans).'],
+      [false, 'HAMLET ne parle plus après Acte I : un fil abandonné ?'],
+    ]);
+    expect(mount(CharacterPresence, { props: { summary: HAMLET, message: null } }).find('.theatre-sheet-issues').exists()).toBe(false);
+  });
 });
+

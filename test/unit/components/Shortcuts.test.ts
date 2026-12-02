@@ -22,10 +22,10 @@ describe('Shortcuts', () => {
     ]);
   });
 
-  it('liste 3 raccourcis clavier, 7 aides de saisie et 30 commandes', () => {
+  it('liste 3 raccourcis clavier, 7 aides de saisie et 31 commandes', () => {
     const { wrapper } = mountDialog();
 
-    expect(wrapper.findAll('table.theatre-shortcuts-table').map(t => t.findAll('tr').length)).toEqual([3, 7, 30]);
+    expect(wrapper.findAll('table.theatre-shortcuts-table').map(t => t.findAll('tr').length)).toEqual([3, 7, 31]);
   });
 
   it('écrit les raccourcis avec la touche de modification reçue : « Ctrl+Shift+R »', () => {
@@ -65,10 +65,10 @@ describe('Shortcuts', () => {
     expect(rows.map(r => r.find('kbd').text())).toEqual([
       'nouvelle pièce', 'nouvelle scène', 'insérer une scène', 'renuméroter', 'scène suivante',
       'aller à la scène', 'relire', 'renommer', 'fiche', 'compléter', 'panneau', 'évolution', 'lien', 'matrice', 'carte', 'relations',
-      'distribution', 'arbre', 'présence', 'version', 'note', 'notes de la pièce',
+      'distribution', 'arbre', 'cohérence', 'présence', 'version', 'note', 'notes de la pièce',
       'nouvelle fiche', 'carnet', 'mettre à jour', 'statistiques', 'découper', 'exporter', 'rôle', 'raccourcis',
     ]);
-    expect(rows[29].find('.theatre-shortcuts-label').text()).toBe('Afficher cette fenêtre');
+    expect(rows[30].find('.theatre-shortcuts-label').text()).toBe('Afficher cette fenêtre');
   });
 
   it('se ferme par le bouton « Fermer »', async () => {

@@ -3,11 +3,12 @@ import { computed } from 'vue';
 import type { CharacterPresence, CharacterSummary } from '../character-presence';
 import type { RelationStep } from '../relations';
 
-const { summary, message, links = [], timeline = [] } = defineProps<{
+const { summary, message, links = [], timeline = [], issues = [] } = defineProps<{
   summary:   CharacterSummary | null;
   message:   string | null;
   links?:    CharacterPresence['links'];
   timeline?: CharacterPresence['timeline'];
+  issues?:   CharacterPresence['issues'];
 }>();
 const emit = defineEmits<{
   openScene:     [index: number];
@@ -97,6 +98,16 @@ const span = computed(() => {
             @click="emit('openStep', step.file, step.line)"
           >{{ arrow(step) }} {{ step.nature }}</button>
         </div>
+      </div>
+
+      <div v-if="issues.length" class="theatre-sheet-issues">
+        <span class="theatre-sheet-label">À vérifier</span>
+        <ul>
+          <li v-for="(issue, i) in issues" :key="i" class="theatre-issue" :class="`theatre-issue-${issue.severity}`">
+            <span class="theatre-issue-severity">{{ issue.severity === 'error' ? 'Incohérent' : 'À vérifier' }}</span>
+            <span class="theatre-issue-message">{{ issue.message }}</span>
+          </li>
+        </ul>
       </div>
     </template>
   </div>

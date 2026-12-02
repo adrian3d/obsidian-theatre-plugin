@@ -3,6 +3,8 @@ import { sidePlay } from './assembler';
 import { nameKey } from './cast';
 import { loadPresence, type PlayScene, type PresenceData } from './presence-query';
 import { buildRelations } from './relations-query';
+import { buildCoherence } from './coherence-query';
+import type { Issue } from './coherence';
 import { characterLinks, timelineOf, type RelationStep } from './relations';
 import { formatDuration } from './stats';
 
@@ -66,6 +68,8 @@ export interface CharacterPresence {
   links:    { kind: string; label: string; names: string[] }[];
   /** Rapports au fil de la pièce, partenaire par partenaire. */
   timeline: { partner: string; steps: RelationStep[] }[];
+  /** Signalements de cohérence qui le concernent. */
+  issues:   Issue[];
   /** Scènes de la pièce, pour ouvrir celle où il parle. */
   scenes:   PlayScene[];
   /** Préfixe des chemins de la pièce découpée, pour suivre ses modifications. */
@@ -83,7 +87,7 @@ function sheetCharacter(app: App, sheet: TFile, name: string): string {
 export async function loadCharacterPresence(app: App, sheet: TFile, name: string, wordsPerMinute: number): Promise<CharacterPresence> {
   const play = sidePlay(app, sheet);
   const anchor = play && (play.castFile ?? play.files[0]);
-  if (!anchor) return { summary: null, links: [], timeline: [], scenes: [], scope: '', message: 'Cette fiche n’est rangée avec aucune pièce.' };
+  if (!anchor) return { summary: null, links: [], timeline: [], issues: [], scenes: [], scope: '', message: 'Cette fiche n’est rangée avec aucune pièce.' };
 
   const presence  = await loadPresence(app, anchor, false);
   const summary   = summarizeCharacter(presence.data, sheetCharacter(app, sheet, name), wordsPerMinute);
@@ -92,6 +96,7 @@ export async function loadCharacterPresence(app: App, sheet: TFile, name: string
     summary,
     links:    characterLinks(relations.links, summary.name),
     timeline: timelineOf(relations.steps, summary.name),
+    issues:   buildCoherence(app, play, presence, relations).filter(i => i.characters.some(c => nameKey(c) === nameKey(summary.name))),
     scenes:   presence.scenes,
     scope:    presence.scope,
   };

@@ -142,12 +142,13 @@ Deux sortes de relations, à deux endroits :
 
 Ce que le plugin en tire :
 
-- **Dans la fiche**, le bloc « Dans la pièce » montre les liens et la frise des rapports partenaire par partenaire (→ le sien, ← celui de l'autre, ↔ mutuel) ; un repère qui cite un personnage muet dans sa scène est signalé.
+- **Dans la fiche**, le bloc « Dans la pièce » montre les liens et la frise des rapports partenaire par partenaire (→ le sien, ← celui de l'autre, ↔ mutuel) ; ce qui est à vérifier pour ce personnage y est listé.
 - **« Relations de la pièce »** : une page du carnet avec les liens et la chronologie de chaque paire. Une fois créée, elle se met à jour toute seule quand une fiche ou une scène change ; la carte Canvas et la page d'accueil du carnet aussi.
 - **« Matrice des relations »** : les personnages en lignes et en colonnes ; un curseur choisit le moment (du lever du rideau à la dernière scène) et chaque case donne le rapport en vigueur, les scènes partagées et les répliques échangées jusque-là. Les personnages d'un même groupe sont côte à côte.
 - **« Carte des relations (Canvas) »** : `Carnet/Relations.canvas`, fiches en cartes, rapports en flèches étiquetées de leur évolution (« amour → rejet »), liens par le bas des cartes. Les cartes déplacées à la main gardent leur place. Depuis la matrice, « Carte à ce moment » dessine la carte du moment choisi.
 - **« Distribution de la pièce (Bases) »** : `Carnet/Distribution.base`, toutes les fiches en tableau groupé par `groupe`, modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter.
 
+- **« Vérifier la cohérence de la pièce »** : un onglet qui rassemble, sans rien imposer, ce qui cloche. *Parenté* : son propre parent ou ancêtre, enfant et frère ou sœur de son parent, parent plus jeune que son enfant (propriété `âge`) sont incohérents ; parent à peine plus âgé, conjoints de la même famille, plus de deux parents sont à vérifier. *Liens et rapports* : lien écrit dans une seule fiche (bouton pour compléter l'autre), rapport entre personnages qui ne se croisent jamais, repère qui cite un muet de la scène, bascule sans rencontre, deux rapports dans la même scène. *Présence* : partenaires fréquents sans lien noté, personnage qui disparaît dans le dernier tiers, rôle muet jamais nommé. « Ajouter un lien… » vérifie la parenté avant d'écrire et demande confirmation.
 - **« Arbre généalogique (Breadcrumbs) »** : avec le plugin communautaire [Breadcrumbs](https://github.com/SkepticMystic/breadcrumbs), `Carnet/Arbre généalogique.md` montre chaque famille en arbre, tenu à jour. La première fois, Théâtre Writer propose d'apprendre à Breadcrumbs les champs de parenté des fiches (`parents`, `enfants`, `conjoint`, `fratrie`) et leurs réciproques ; rien n'est retiré de ses réglages.
 
 Canvas et Bases sont des plugins du cœur d'Obsidian, Breadcrumbs un plugin communautaire : leurs commandes ne paraissent que s'ils sont activés.
@@ -256,6 +257,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Matrice des relations | Rapports au moment choisi, scènes partagées, répliques échangées |
 | Carte des relations (Canvas) | Carte générée dans le carnet |
 | Distribution de la pièce (Bases) | Tableau des fiches modifiable sur place |
+| Vérifier la cohérence de la pièce | Parenté, liens, rapports et présence : ce qui cloche |
 | Arbre généalogique (Breadcrumbs) | Familles en arbre, si Breadcrumbs est installé |
 | Tableau de présence | Scènes × personnages |
 | Enregistrer une version de la pièce… | Figer la pièce sous un nom |
