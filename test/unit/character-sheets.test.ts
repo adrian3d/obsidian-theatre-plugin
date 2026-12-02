@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
 import { openMarkdownView } from '../obsidian/fake-editor';
-import { CharacterPickerModal, openCharacterSheet } from '../../src/character-sheets';
+import { CharacterPickerModal, completeCharacterSheets, openCharacterSheet, withPresenceBlock } from '../../src/character-sheets';
 
 const play = () => FakeApp.with({
   'Hamlet/index.md': '---\npersonnages:\n  - HAMLET, prince de Danemark\n---\n# Hamlet\n',
@@ -16,11 +16,14 @@ describe('openCharacterSheet', () => {
     await openCharacterSheet(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never, 'hamlet');
 
     expect(app.vault.text('Hamlet/Personnages/hamlet.md')).toBe([
+      '---', 'personnage: hamlet', 'âge: ', 'emploi: ', 'relations: []', '---',
       '# hamlet', '', '> prince de Danemark', '',
       '## Portrait', '', '',
-      '## Dans la pièce', '', '',
+      '## Dans la pièce', '', '```theatre-personnage', '```', '',
       '## Relations', '',
     ].join('\n'));
+    expect(app.metadataCache.getFileCache(app.file('Hamlet/Personnages/hamlet.md'))?.frontmatter)
+      .toEqual({ personnage: 'hamlet', 'âge': null, emploi: null, relations: [] });
     expect(getLeaf).toHaveBeenCalledWith('tab');
     expect(app.workspace.getActiveFile()).toBe(app.file('Hamlet/Personnages/hamlet.md'));
   });
@@ -31,7 +34,7 @@ describe('openCharacterSheet', () => {
     await openCharacterSheet(app as never, app.file('Théâtre/Farce.md') as never, 'M. DUPONT/FILS');
 
     expect(app.vault.text('Théâtre/Farce - Personnages/M. DUPONT-FILS.md')).toBe(
-      '# M. DUPONT/FILS\n\n## Portrait\n\n\n## Dans la pièce\n\n\n## Relations\n',
+      '---\npersonnage: M. DUPONT/FILS\nâge: \nemploi: \nrelations: []\n---\n# M. DUPONT/FILS\n\n## Portrait\n\n\n## Dans la pièce\n\n```theatre-personnage\n```\n\n## Relations\n',
     );
   });
 
@@ -41,7 +44,7 @@ describe('openCharacterSheet', () => {
 
     await openCharacterSheet(app as never, app.file('Hamlet/Carnet/Carnet.md') as never, 'OPHÉLIE');
 
-    expect(app.vault.text('Hamlet/Personnages/OPHÉLIE.md')).toMatch(/^# OPHÉLIE\n/);
+    expect(app.vault.text('Hamlet/Personnages/OPHÉLIE.md')).toMatch(/\n# OPHÉLIE\n/);
   });
 
   it('ne recrée pas une fiche existante', async () => {
@@ -77,5 +80,45 @@ describe('CharacterPickerModal', () => {
 
     expect(modal.getItems().map(n => modal.getItemText(n))).toEqual(['HAMLET', 'OPHÉLIE']);
     expect(chosen).toEqual(['OPHÉLIE']);
+  });
+});
+
+describe('withPresenceBlock', () => {
+  it('ajoute le bloc sous « ## Dans la pièce » d’une ancienne fiche', () => {
+    expect(withPresenceBlock('# HAMLET\n\n## Dans la pièce\n\nMes notes.\n\n## Relations\n'))
+      .toBe('# HAMLET\n\n## Dans la pièce\n\n```theatre-personnage\n```\n\nMes notes.\n\n## Relations\n');
+  });
+
+  it('ajoute la rubrique à la fin d’une fiche qui ne l’a pas', () => {
+    expect(withPresenceBlock('# HAMLET\n\nMes notes.')).toBe('# HAMLET\n\nMes notes.\n\n## Dans la pièce\n\n```theatre-personnage\n```\n');
+  });
+
+  it('ne touche pas à une fiche qui a déjà le bloc', () => {
+    const sheet = '# HAMLET\n\n```theatre-personnage\n```\n';
+    expect(withPresenceBlock(sheet)).toBe(sheet);
+  });
+});
+
+describe('completeCharacterSheets', () => {
+  it('crée les fiches manquantes de la distribution et des répliques, et complète les anciennes', async () => {
+    const app = FakeApp.with({
+      'H/index.md': '---\npersonnages:\n  - HAMLET, prince\n  - SPECTRE\n---\n# Hamlet\n',
+      'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n**OPHÉLIE :** Non.',
+      'H/Personnages/HAMLET.md': '# HAMLET\n\nMes notes.',
+      'H/Personnages/SPECTRE.md': '# SPECTRE\n\n```theatre-personnage\n```\n',
+    });
+
+    const result = await completeCharacterSheets(app as never, app.file('H/Acte I/Scène 1.md') as never);
+
+    expect(result).toEqual({ created: 1, completed: 1 });
+    expect(app.vault.text('H/Personnages/OPHÉLIE.md')).toMatch(/^---\npersonnage: OPHÉLIE\n/);
+    expect(app.vault.text('H/Personnages/HAMLET.md')).toBe('# HAMLET\n\nMes notes.\n\n## Dans la pièce\n\n```theatre-personnage\n```\n');
+    expect(app.vault.text('H/Personnages/SPECTRE.md')).toBe('# SPECTRE\n\n```theatre-personnage\n```\n');
+  });
+
+  it('ne fait rien la seconde fois', async () => {
+    const app = FakeApp.with({ 'H/index.md': '# H\n', 'H/Scène 1.md': '**A :** a' });
+    await completeCharacterSheets(app as never, app.file('H/Scène 1.md') as never);
+    expect(await completeCharacterSheets(app as never, app.file('H/Scène 1.md') as never)).toEqual({ created: 0, completed: 0 });
   });
 });

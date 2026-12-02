@@ -14,7 +14,7 @@ export interface NewPlaySpec {
 }
 
 /** Scalaire YAML : entre guillemets seulement si la syntaxe YAML l'exige. */
-function yamlScalar(s: string): string {
+export function yamlScalar(s: string): string {
   return /^[-?:,\[\]{}#&*!|>'"%@`\s]|: | #|\s$/.test(s) ? JSON.stringify(s) : s;
 }
 

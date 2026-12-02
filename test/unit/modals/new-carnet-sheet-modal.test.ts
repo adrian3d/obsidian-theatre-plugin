@@ -27,7 +27,7 @@ describe('NewCarnetSheetModal', () => {
 
     await create(app, 'Hamlet/Acte I/Scène 1.md', 'Personnage', 'ophélie');
 
-    expect(app.vault.text('Hamlet/Personnages/OPHÉLIE.md')).toMatch(/^# OPHÉLIE\n\n> fille de Polonius\n/);
+    expect(app.vault.text('Hamlet/Personnages/OPHÉLIE.md')).toMatch(/^---\npersonnage: OPHÉLIE\n[\s\S]*\n# OPHÉLIE\n\n> fille de Polonius\n/);
     expect(app.workspace.getActiveFile()?.path).toBe('Hamlet/Personnages/OPHÉLIE.md');
   });
 
