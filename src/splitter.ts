@@ -15,7 +15,7 @@
  */
 
 import { App, TFile, TFolder, normalizePath } from 'obsidian';
-import type { SideFolderKind } from './assembler';
+import { ensureFolder, type SideFolderKind } from './assembler';
 import { refreshCarnetPages } from './carnet-sync';
 import { parseDocument, splitFrontmatter } from './parser';
 import { renameEntry, syncPlayIndex } from './play-ops';
@@ -54,13 +54,6 @@ function sanitize(name: string): string {
 
 function renderBlocks(blocks: Block[]): string {
   return blocks.map(b => b.raw).join('\n').trim();
-}
-
-async function ensureFolder(app: App, path: string): Promise<void> {
-  const existing = app.vault.getAbstractFileByPath(path);
-  if (existing instanceof TFolder) return;
-  if (existing) throw new Error(`${path} existe déjà en tant que fichier.`);
-  await app.vault.createFolder(path);
 }
 
 async function writeFile(app: App, path: string, content: string): Promise<void> {

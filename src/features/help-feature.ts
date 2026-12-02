@@ -5,6 +5,6 @@ export const helpFeature: Feature = ({ plugin, app }) => {
   plugin.addCommand({
     id: 'show-shortcuts',
     name: 'Raccourcis',
-    callback: () => new ShortcutsModal(app).open(),
+    callback: () => new ShortcutsModal(app, plugin.manifest).open(),
   });
 };

@@ -81,7 +81,10 @@ export function editorContent(app: App, file: TFile): string | null {
 }
 
 export async function ensureFolder(app: App, path: string): Promise<void> {
-  if (!app.vault.getAbstractFileByPath(path)) await app.vault.createFolder(path);
+  const existing = app.vault.getAbstractFileByPath(path);
+  if (existing instanceof TFolder) return;
+  if (existing) throw new Error(`${path} existe déjà en tant que fichier.`);
+  await app.vault.createFolder(path);
 }
 
 export function sortedMdFiles(folder: TFolder): TFile[] {

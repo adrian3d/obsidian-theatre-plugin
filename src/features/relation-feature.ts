@@ -1,5 +1,4 @@
 import { MarkdownView, type App, type Editor, type TFile } from 'obsidian';
-import { resolvePlayFrom } from '../assembler';
 import { nameKey } from '../cast';
 import type { TheatreHost } from '../host';
 import { AddLinkModal, RapportModal } from '../modals/relation-modals';
@@ -73,13 +72,6 @@ export const relationFeature: Feature = ({ plugin, app, host }) => {
   });
 };
 
-/** Les personnages de la pièce, quel que soit le fichier ouvert (scène, fiche, carnet). */
-async function playCharacters(app: App, host: Pick<TheatreHost, 'characters'>, file: TFile): Promise<string[]> {
-  const play   = resolvePlayFrom(app, file);
-  const anchor = play.files.includes(file) ? file : play.castFile ?? play.files[0];
-  return (await host.characters.playCast(anchor)).names;
-}
-
 function replyName(line: string): string {
   return line.trim().match(CHARACTER_RE)?.[1].trim() ?? '';
 }
@@ -110,7 +102,7 @@ async function knownNatures(app: App, file: TFile): Promise<string[]> {
 async function openMarker(app: App, host: TheatreHost, editor: Editor, file: TFile): Promise<void> {
   const { sceneCharacters, speaker } = sceneContext(editor);
   new RapportModal(app, editor, {
-    characters:  await playCharacters(app, host, file),
+    characters:  (await host.characters.castFrom(file)).names,
     sceneCharacters,
     natures:     await knownNatures(app, file),
     initialFrom: speaker,
@@ -118,7 +110,7 @@ async function openMarker(app: App, host: TheatreHost, editor: Editor, file: TFi
 }
 
 async function openAddLink(app: App, host: TheatreHost, file: TFile): Promise<void> {
-  const characters = await playCharacters(app, host, file);
+  const characters = (await host.characters.castFrom(file)).names;
   const declared   = app.metadataCache.getFileCache(file)?.frontmatter?.personnage;
   const view       = app.workspace.getActiveViewOfType(MarkdownView);
   const onLine     = view?.file === file ? replyName(view.editor.getLine(view.editor.getCursor().line)) : '';

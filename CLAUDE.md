@@ -341,7 +341,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `split-into-files` | — | Découper la pièce en dossiers/fichiers |
 | `export-odt` / `export-pdf` | — | Exporter en ODT / en PDF |
 | `export-role` | — | Export PDF du texte d'un rôle, le personnage sous le curseur choisi d'avance |
-| `show-shortcuts` | — | Fenêtre des raccourcis |
+| `show-shortcuts` | — | Fenêtre des raccourcis : aides à la saisie, puis les commandes enregistrées du plugin et leurs raccourcis (`pluginCommands`), sans liste à tenir à jour |
 
 ## Export ODT et PDF
 

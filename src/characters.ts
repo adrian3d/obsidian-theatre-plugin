@@ -1,5 +1,5 @@
 import type { App, TFile } from 'obsidian';
-import { resolvePlay, type PlayInfo } from './assembler';
+import { resolvePlay, resolvePlayFrom, type PlayInfo } from './assembler';
 import { nameKey, parseCast, rankSpeakers, speakerHistory, type CastMember } from './cast';
 import { characterStats, totals } from './stats';
 import { collectStageDirections, mergeUsage, type StageUsage } from './stages';
@@ -101,6 +101,14 @@ export class CharacterIndex {
       words,
       stages,
     };
+  }
+
+  /** Les personnages de la pièce, quel que soit le fichier ouvert : scène, index, fiche ou page du carnet. */
+  async castFrom(file: TFile, liveContent?: string): Promise<PlayCast> {
+    const play   = resolvePlayFrom(this.app, file);
+    const inPlay = play.files.includes(file);
+    const anchor = inPlay ? file : play.castFile ?? play.files[0] ?? file;
+    return this.playCast(anchor, inPlay ? liveContent : undefined);
   }
 
   /** Personnages dans l'ordre où ils ont le plus de chances de parler à la ligne `line`. */

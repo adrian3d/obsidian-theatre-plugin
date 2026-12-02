@@ -1,5 +1,4 @@
 import { MarkdownView, Notice, TFile, type Editor, type Menu } from 'obsidian';
-import { resolvePlayFrom } from '../assembler';
 import { findSuspiciousNames } from '../cast';
 import { CharacterPickerModal, openCharacterSheet } from '../character-sheets';
 import { CharacterSuggest } from '../character-suggest';
@@ -88,7 +87,8 @@ async function openInsertCharacter({ app, host }: FeatureContext, editor: Editor
 }
 
 /** Personnages de la pièce, du plus bavard au plus discret, puis ceux de la distribution qui ne parlent pas. */
-async function playCharacters({ host }: FeatureContext, file: TFile, content: string) {
+/** Personnages de la pièce, du plus bavard au plus discret, rôles muets de la distribution à la fin. */
+async function charactersByReplies({ host }: FeatureContext, file: TFile, content: string) {
   const cast       = await host.characters.playCast(file, content);
   const characters = [...cast.counts].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
   for (const m of cast.cast) {
@@ -99,7 +99,7 @@ async function playCharacters({ host }: FeatureContext, file: TFile, content: st
 
 async function openRenameCharacter(ctx: FeatureContext, file: TFile, content: string, from: string | null): Promise<void> {
   const { app, host } = ctx;
-  const { cast, characters } = await playCharacters(ctx, file, content);
+  const { cast, characters } = await charactersByReplies(ctx, file, content);
   if (characters.length === 0) {
     new Notice('Aucun personnage dans cette pièce.');
     return;
@@ -122,10 +122,6 @@ async function openSheetFromView({ app, host }: FeatureContext, view: MarkdownVi
     const m = view.editor.getLine(view.editor.getCursor().line).trim().match(CHARACTER_RE);
     if (m) return openCharacterSheet(app, file, m[1].trim());
   }
-  // Depuis une fiche ou le carnet, les personnages sont ceux de la pièce, pas ceux de la page ouverte.
-  const play   = resolvePlayFrom(app, file);
-  const inPlay = play.files.includes(file);
-  const anchor = inPlay ? file : play.castFile ?? play.files[0];
-  const names  = (await host.characters.playCast(anchor, inPlay ? view.editor.getValue() : undefined)).names;
+  const names = (await host.characters.castFrom(file, view.editor.getValue())).names;
   new CharacterPickerModal(app, names, name => void openCharacterSheet(app, file, name)).open();
 }

@@ -17,9 +17,9 @@ personnages:
 ---
 # Roméo et Juliette
 
-## Acte I — La rencontre
+## Acte I - La rencontre
 
-### Scène 1 — La place publique
+### Scène 1 - La place publique
 
 *La place principale de Vérone. Des citoyens se promènent.*
 
@@ -69,7 +69,7 @@ Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnage
 
 > Sur macOS, `Ctrl` est remplacé par `⌘`. Ces comportements ne s'appliquent qu'aux documents de théâtre (au moins deux répliques, une distribution, ou une scène d'une pièce découpée) : une note ordinaire contenant un `**Note :**` n'est pas affectée.
 
-La commande **« Raccourcis »** (palette `Ctrl+P`) ouvre un récapitulatif de tous ces raccourcis directement dans Obsidian.
+La commande **« Raccourcis »** (palette `Ctrl+P`) ouvre un récapitulatif de ces aides à la saisie et de toutes les commandes du plugin, avec leurs raccourcis, ceux que vous avez choisis compris.
 
 ### 🔍 Vérifications
 
@@ -194,11 +194,11 @@ Commande **« Découper en actes et scènes »** dans la palette (`Ctrl+P`) :
 ```
 Roméo et Juliette/
   index.md                         ← titre, distribution, liens vers les scènes
-  Acte I — La rencontre/
-    Scène 1 — La place publique.md
-    Scène 2 — Le bal.md
-  Acte II — La nuit/
-    Scène 1 — Le balcon.md
+  Acte I - La rencontre/
+    Scène 1 - La place publique.md
+    Scène 2 - Le bal.md
+  Acte II - La nuit/
+    Scène 1 - Le balcon.md
   Personnages/                     ← fiches des personnages
   Versions/                        ← versions enregistrées
 ```
