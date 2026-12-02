@@ -130,35 +130,38 @@ const TAG: Record<Exclude<LaidItem['kind'], 'reply' | 'text' | 'cue'>, [string, 
 
 function replyHtml(item: Extract<LaidItem, { kind: 'reply' }>, o: LayoutOptions, data: string): string {
   const no    = item.number !== null ? `<span class="no">${item.number}</span>` : '';
-  const lines = item.lines.map(l => inline(l.text) + (l.number !== null ? `<span class="vno">${l.number}</span>` : '')).join('<br>');
+  const lines = item.lines.map(l => inline(l.text) + (l.number !== null ? `<span class="vno">${l.number}</span>` : '')).join('<br/>');
   const name  = item.name === null ? '' : h(displayName(item.name, o));
   const withAside = item.aside !== null && o.openingAside === 'with-name' ? `${name}, <em>${h(item.aside)}</em>` : name;
 
   if (item.name !== null && o.namePosition === 'inline') {
     const own = item.aside !== null && o.openingAside === 'own-line' ? ` <em>(${h(item.aside)})</em>` : '';
     const text = item.lines.length > 0 ? ` — ${lines}` : '';
-    return `<p class="reply" ${data}>${no}<span class="name">${withAside}</span>${own}.${text}</p>`;
+    return `<p class="reply"${data}>${no}<span class="name">${withAside}</span>${own}.${text}</p>`;
   }
   const parts: string[] = [];
-  if (item.name !== null) parts.push(`<p class="character" ${data}>${no}${withAside}</p>`);
-  if (item.aside !== null && o.openingAside === 'own-line') parts.push(`<p class="aside" ${data}>(${h(item.aside)})</p>`);
-  if (item.lines.length > 0) parts.push(`<p class="dialogue${item.verse ? ' verse' : ''}" ${data}>${lines}</p>`);
+  if (item.name !== null) parts.push(`<p class="character"${data}>${no}${withAside}</p>`);
+  if (item.aside !== null && o.openingAside === 'own-line') parts.push(`<p class="aside"${data}>(${h(item.aside)})</p>`);
+  if (item.lines.length > 0) parts.push(`<p class="dialogue${item.verse ? ' verse' : ''}"${data}>${lines}</p>`);
   return parts.join('\n');
 }
 
-/** Blocs de la pièce ; chacun porte son acte et sa scène, pour l'en-tête et le pied de sa page. */
-export function laidToHtml(items: LaidItem[], o: LayoutOptions): string {
+/**
+ * Blocs de la pièce ; chacun porte son acte et sa scène (`withPlace`), pour l'en-tête et le pied de sa page.
+ * Balisage valable aussi en XHTML, pour l'EPUB : `<br/>`, pas d'entité nommée.
+ */
+export function laidToHtml(items: LaidItem[], o: LayoutOptions, withPlace = true): string {
   return items.map(item => {
-    const data = placeData(item.at);
+    const data = withPlace ? ` ${placeData(item.at)}` : '';
     switch (item.kind) {
       case 'reply':     return replyHtml(item, o, data);
-      case 'text':      return `<p class="text" ${data}>${inline(item.text)}</p>`;
-      case 'stage':     return `<p class="stage" ${data}>${inline(item.text)}</p>`;
-      case 'cue':       return `<p class="cue" ${data}><span class="name">${h(displayName(item.name, o))}</span>&nbsp;: ${inline(item.text)}</p>`;
-      case 'sceneCast': return `<p class="scene-cast" ${data}>${h(o.nameCase === 'small-caps' ? displayName(item.text, o) : item.text)}</p>`;
+      case 'text':      return `<p class="text"${data}>${inline(item.text)}</p>`;
+      case 'stage':     return `<p class="stage"${data}>${inline(item.text)}</p>`;
+      case 'cue':       return `<p class="cue"${data}><span class="name">${h(displayName(item.name, o))}</span>&#160;: ${inline(item.text)}</p>`;
+      case 'sceneCast': return `<p class="scene-cast"${data}>${h(o.nameCase === 'small-caps' ? displayName(item.text, o) : item.text)}</p>`;
       default: {
         const [tag, cls] = TAG[item.kind];
-        return `<${tag} class="${cls}" ${data}>${h(item.text)}</${tag}>`;
+        return `<${tag} class="${cls}"${data}>${h(item.text)}</${tag}>`;
       }
     }
   }).join('\n');

@@ -28,10 +28,10 @@
   <main>
     <h1>Exporter en PDF et ODT</h1>
     <p class="lede">Un manuscrit, une édition, un tapuscrit ou un cahier de régie, à partir du même texte.</p>
-    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#fenetre">La fenêtre d’export</a></li><li><a href="#modeles">Les cinq modèles</a></li><li><a href="#contenu">Le contenu</a></li><li><a href="#personnaliser">Personnaliser la mise en page</a></li><li><a href="#pdf">Le résultat en PDF</a></li><li><a href="#role">Le texte d’un rôle</a></li><li><a href="#odt">Le résultat en ODT</a></li></ul></div>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#fenetre">La fenêtre d’export</a></li><li><a href="#modeles">Les cinq modèles</a></li><li><a href="#contenu">Le contenu</a></li><li><a href="#personnaliser">Personnaliser la mise en page</a></li><li><a href="#pdf">Le résultat en PDF</a></li><li><a href="#role">Le texte d’un rôle</a></li><li><a href="#odt">Le résultat en ODT</a></li><li><a href="#epub">Le résultat en EPUB</a></li></ul></div>
 <h2 id="fenetre">La fenêtre d’export<a class="anchor" href="#fenetre" aria-label="Lien vers cette section">#</a></h2>
 
-<p><b>Exporter en PDF…</b>, prêt à imprimer ou à envoyer, ou <b>Exporter en ODT…</b>, pour LibreOffice Writer. Les deux formats partagent la même mise en page, et la fenêtre laisse passer de l’un à l’autre. Lancez la commande depuis n’importe quel fichier de la pièce : une pièce découpée est assemblée scène par scène.</p>
+<p><b>Exporter en PDF…</b>, prêt à imprimer ou à envoyer, <b>Exporter en ODT…</b>, pour LibreOffice Writer, ou <b>Exporter en EPUB…</b>, pour une liseuse, une tablette ou un téléphone. Les trois formats partagent la même mise en page, et la fenêtre laisse passer de l’un à l’autre. Lancez la commande depuis n’importe quel fichier de la pièce : une pièce découpée est assemblée scène par scène.</p>
 
 <figure>
   <img src="img/37-export.webp" width="912" height="871" alt="Exporter en PDF" loading="lazy">
@@ -39,7 +39,7 @@
 </figure>
 
 <ol class="steps">
-  <li><b>Format</b> : PDF ou ODT, celui de la commande d’abord.</li>
+  <li><b>Format</b> : PDF, ODT ou EPUB, celui de la commande d’abord.</li>
   <li><b>Nom du fichier</b> et <b>Emplacement</b> : par défaut le titre de la pièce, dans son dossier, ou dans celui du dernier export de la même pièce. <b>Parcourir…</b> ouvre le sélecteur du système ; le chemin complet s’affiche en dessous.</li>
   <li><b>Mise en page</b> : un des cinq modèles, chacun avec son aperçu, ou un de vos modèles enregistrés.</li>
   <li><b>Contenu</b> : toute la pièce ou le texte d’un rôle, liste des personnages, personnages présents à chaque scène, typographie française.</li>
@@ -129,7 +129,7 @@
 
 <h2 id="role">Le texte d’un rôle<a class="anchor" href="#role" aria-label="Lien vers cette section">#</a></h2>
 
-<p>Pour qu’un comédien apprenne son texte : ses scènes, ses répliques, et avant chacune la fin de la réplique qui l’appelle. Placez le curseur dans une réplique du personnage, puis palette → <b>Exporter le texte d’un rôle…</b> : la fenêtre d’export s’ouvre en PDF (ODT au choix), ce rôle déjà choisi, et le nom du fichier le porte (<code>La Dernière Lumière - MARTHE</code>). Depuis <b>Exporter en PDF…</b> ou <b>Exporter en ODT…</b>, le même choix se fait dans <b>Contenu</b>.</p>
+<p>Pour qu’un comédien apprenne son texte : ses scènes, ses répliques, et avant chacune la fin de la réplique qui l’appelle. Placez le curseur dans une réplique du personnage, puis palette → <b>Exporter le texte d’un rôle…</b> : la fenêtre d’export s’ouvre en PDF (ODT ou EPUB au choix), ce rôle déjà choisi, et le nom du fichier le porte (<code>La Dernière Lumière - MARTHE</code>). Depuis <b>Exporter en PDF…</b> ou <b>Exporter en ODT…</b>, le même choix se fait dans <b>Contenu</b>.</p>
 
 <figure>
   <img src="img/43-texte-du-role.webp" width="880" height="193" alt="Contenu : « le rôle : MARTHE » à la place de toute la pièce" loading="lazy">
@@ -164,6 +164,19 @@
   <span class="label">Différences entre ODT et PDF</span>
   <p>En ODT, le numéro acte-scène-page du format anglo-saxon devient un numéro de page simple, et la colonne de notes du cahier de régie est séparée par un filet, sans lignes.</p>
 </div>
+
+<h2 id="epub">Le résultat en EPUB<a class="anchor" href="#epub" aria-label="Lien vers cette section">#</a></h2>
+
+<p>L’EPUB est un livre numérique : le texte suit l’écran de la liseuse, de la tablette ou du téléphone, et le lecteur y choisit lui-même la taille des caractères. La table des matières de la liseuse range les scènes sous leur acte ; chaque acte commence une nouvelle page, chaque scène aussi si la mise en page le demande.</p>
+
+<p>Le modèle choisi garde son caractère : police, interligne, justification, place et casse des noms, didascalies, numérotation des vers ou des répliques, retraits (dans la même proportion de la largeur que sur la page imprimée). Le reste n’a pas de sens sur un écran : dans <b>Personnaliser la mise en page</b>, le format de page, les marges, la taille du texte, la colonne de notes, l’en-tête, le pied et le numéro de page disparaissent, et l’aperçu n’a plus ni en-tête ni numéro.</p>
+
+<figure>
+  <img src="img/45-export-epub.webp" width="866" height="663" alt="Personnaliser la mise en page, en EPUB : modèle Édition, sans les réglages qui supposent une page fixe" loading="lazy">
+  <figcaption><b>Personnaliser la mise en page, en EPUB</b> : modèle Édition, sans les réglages qui supposent une page fixe.</figcaption>
+</figure>
+
+<p>Le titre et l’auteur de la pièce sont ceux que la liseuse affiche dans sa bibliothèque. Un nouvel export de la même pièce, même titre et même auteur, porte le même identifiant : la liseuse peut remplacer l’ancien au lieu de l’ajouter.</p>
     <div class="pager"><a class="prev" href="versions.html"><small>← Précédent</small>Versions de la pièce</a><a class="next" href="reference.html"><small>Suivant →</small>Aide-mémoire</a></div>
   </main>
   <script src="site.js"></script>

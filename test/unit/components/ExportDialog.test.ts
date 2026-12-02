@@ -8,7 +8,7 @@ import type { ExportOptions } from '../../../src/script';
 type BrowseResult = { dir: string; filename?: string } | null;
 
 interface Overrides {
-  format?: 'odt' | 'pdf';
+  format?: 'odt' | 'pdf' | 'epub';
   initialFilename?: string;
   initialDir?: string;
   hasCast?: boolean;
@@ -684,10 +684,10 @@ describe('ExportDialog', () => {
   });
 
   describe('format', () => {
-    it('propose le format de la commande et laisse choisir l’autre : titre, extension et export suivent', async () => {
+    it('propose le format de la commande et laisse en choisir un autre : titre, extension et export suivent', async () => {
       const { wrapper, onConfirm } = mountDialog({ format: 'pdf', initialRole: 'HAMLET', roles: ['HAMLET'] });
       const formats = wrapper.findAll('.theatre-export-format .theatre-choice');
-      expect(formats.map(b => [b.text(), b.classes('is-selected')])).toEqual([['PDF', true], ['ODT', false]]);
+      expect(formats.map(b => [b.text(), b.classes('is-selected')])).toEqual([['PDF', true], ['ODT', false], ['EPUB', false]]);
 
       await formats[1].trigger('click');
       await exportButton(wrapper).trigger('click');
@@ -807,6 +807,41 @@ describe('ExportDialog', () => {
 
       expect(before).toBe(false);
       expect(hidden(field(wrapper, 'Forme'))).toBe(true);
+    });
+
+    it('en EPUB, retire ce que règle la liseuse et ce qui suppose une page fixe, et le dit', () => {
+      const { wrapper } = mountDialog({ format: 'epub' });
+      const labels = wrapper.findAll('.theatre-layout-field > span:first-child').map(s => s.text());
+
+      for (const gone of ['Format', 'Marges (mm)', 'Taille (pt)', 'Colonne de notes (mm)', 'Acte et scène en cours', 'Numéro de page', 'Forme']) {
+        expect(labels).not.toContain(gone);
+      }
+      expect(labels).toEqual(expect.arrayContaining(['Police', 'Interligne', 'Alinéa (mm)', 'Numérotation']));
+      expect(hints(wrapper)).toEqual(expect.arrayContaining([
+        'En EPUB, la liseuse règle la page, les marges et la taille du texte.',
+        'En EPUB, le texte suit l’écran : ni colonne de notes, ni en-tête, ni numéro de page.',
+      ]));
+    });
+
+    it('en EPUB, l’aperçu n’a ni en-tête, ni pied, ni colonne de notes', async () => {
+      const { wrapper } = mountDialog({ format: 'epub' });
+
+      await card(wrapper, 'Cahier de régie').trigger('click');
+
+      expect(wrapper.find('.theatre-layout-big .page-head').exists()).toBe(false);
+      expect(wrapper.find('.theatre-layout-big .page-foot').exists()).toBe(false);
+      expect(wrapper.find('.theatre-layout-big .page-notes').exists()).toBe(false);
+    });
+
+    it('passer de l’EPUB au PDF rend les réglages de la page', async () => {
+      const { wrapper, onConfirm } = mountDialog({ format: 'epub' });
+
+      await wrapper.findAll('.theatre-export-format .theatre-choice')[0].trigger('click');
+      await exportButton(wrapper).trigger('click');
+
+      expect(field(wrapper, 'Marges (mm)')).toBeDefined();
+      expect(field(wrapper, 'Numéro de page')).toBeDefined();
+      expect(onConfirm.mock.calls[0][2]).toBe('pdf');
     });
   });
 

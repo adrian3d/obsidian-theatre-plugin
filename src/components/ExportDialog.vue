@@ -14,7 +14,7 @@ import ModalButtons from './ModalButtons.vue';
 
 // Sans valeur par défaut, Vue changerait un booléen absent en false.
 const props = withDefaults(defineProps<{
-  /** Format proposé ; la fenêtre laisse choisir l'autre. */
+  /** Format proposé ; la fenêtre laisse en choisir un autre. */
   format:            ExportFormat;
   initialFilename:   string;
   initialDir:        string;
@@ -40,7 +40,7 @@ const emit = defineEmits<{
 }>();
 
 const nodePath = require('path') as typeof import('path');
-const FORMATS: ExportFormat[] = ['pdf', 'odt'];
+const FORMATS: ExportFormat[] = ['pdf', 'odt', 'epub'];
 
 const draft = provideLayoutDraft(props.initialLayout);
 const { saved, presets, save, forget } = useSavedLayouts(props.initialSaved, list => emit('saveLayouts', list));

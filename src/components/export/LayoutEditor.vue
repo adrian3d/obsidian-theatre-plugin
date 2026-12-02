@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { ExportFormat } from '../../exporters';
 import { useLayoutDraft } from '../../composables/layout-draft';
 import LayoutPreview from '../LayoutPreview.vue';
@@ -8,7 +9,7 @@ import RepliesFieldset from './RepliesFieldset.vue';
 import StageFieldset from './StageFieldset.vue';
 import MarkersFieldset from './MarkersFieldset.vue';
 
-defineProps<{
+const { format } = defineProps<{
   format:      ExportFormat;
   sceneCast:   boolean;
   /** Nom du modèle reconnu, sinon « Personnalisée ». */
@@ -16,6 +17,9 @@ defineProps<{
 }>();
 
 const { layout } = useLayoutDraft();
+const preview = computed(() => format === 'epub'
+  ? { ...layout, runningHeads: 'none' as const, pageNumber: 'none' as const, notesColumn: 0 }
+  : layout);
 </script>
 
 <template>
@@ -23,7 +27,7 @@ const { layout } = useLayoutDraft();
     <summary>Personnaliser la mise en page</summary>
     <div class="theatre-layout-editor">
       <div class="theatre-layout-form">
-        <PageFieldset />
+        <PageFieldset :format="format" />
         <HeadingsFieldset />
         <RepliesFieldset />
         <StageFieldset />
@@ -31,7 +35,7 @@ const { layout } = useLayoutDraft();
       </div>
 
       <div class="theatre-layout-big">
-        <LayoutPreview :options="layout" :scene-cast="sceneCast" :width="300" />
+        <LayoutPreview :options="preview" :scene-cast="sceneCast" :width="300" />
         <p class="theatre-layout-hint">{{ presetLabel }}</p>
       </div>
     </div>

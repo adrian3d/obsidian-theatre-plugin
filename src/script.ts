@@ -5,7 +5,7 @@ import { stripNotes } from './notes';
 import { frenchTypography } from './typography';
 import type { LayoutOptions } from './layout';
 
-/** Options choisies par l'utilisateur dans la modale d'export (ODT ou PDF). */
+/** Options choisies par l'utilisateur dans la modale d'export. */
 export interface ExportOptions {
   includeCharacterList:  boolean;
   characterListOrder:    'cast' | 'appearance' | 'lines';

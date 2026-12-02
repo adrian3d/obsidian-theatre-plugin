@@ -173,7 +173,7 @@ exports[`previewHtml > retient l’aperçu complet du manuscrit 1`] = `
 <p class="character" data-act="Acte I" data-scene="Scène 2 - Le quai" data-act-no="1" data-scene-no="1">ALICE</p>
 <p class="dialogue" data-act="Acte I" data-scene="Scène 2 - Le quai" data-act-no="1" data-scene-no="1">Je n’attends plus rien. <em>(À part.)</em> Pas même lui.</p>
 <p class="character" data-act="Acte I" data-scene="Scène 2 - Le quai" data-act-no="1" data-scene-no="1">BOB</p>
-<p class="dialogue verse" data-act="Acte I" data-scene="Scène 2 - Le quai" data-act-no="1" data-scene-no="1">Le train ne viendra pas, la gare s’est endormie,<br>Les rails ont oublié le pas de ceux qui partent ;<br>Et vous restez debout, comme une sentinelle<br>Qui garderait la nuit d’un royaume perdu.</p>
+<p class="dialogue verse" data-act="Acte I" data-scene="Scène 2 - Le quai" data-act-no="1" data-scene-no="1">Le train ne viendra pas, la gare s’est endormie,<br/>Les rails ont oublié le pas de ceux qui partent ;<br/>Et vous restez debout, comme une sentinelle<br/>Qui garderait la nuit d’un royaume perdu.</p>
 <p class="stage" data-act="Acte I" data-scene="Scène 2 - Le quai" data-act-no="1" data-scene-no="1">(Un temps. Au loin, un sifflet.)</p>
 <p class="character" data-act="Acte I" data-scene="Scène 2 - Le quai" data-act-no="1" data-scene-no="1">ALICE</p>
 <p class="dialogue" data-act="Acte I" data-scene="Scène 2 - Le quai" data-act-no="1" data-scene-no="1">Alors gardons-la ensemble.</p>

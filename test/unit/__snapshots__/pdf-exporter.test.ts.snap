@@ -72,9 +72,9 @@ em { font-style: italic; } strong { font-weight: bold; }
 <p class="character" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Hamlet, <em>s’approchant</em></p>
 <p class="dialogue" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Qui va là ? Répondez-moi.</p>
 <p class="character" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Polonius</p>
-<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Monseigneur, c’est moi.<br><em>(À part.)</em> Il ne me reconnaît pas.</p>
+<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Monseigneur, c’est moi.<br/><em>(À part.)</em> Il ne me reconnaît pas.</p>
 <p class="character" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Hamlet</p>
-<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Être ou ne pas être, voilà la question :<br>Est-il plus noble pour l’esprit de souffrir<br>Les coups et les flèches de la fortune outrageante,<span class="vno">5</span><br>Ou de prendre les armes contre une mer de tourments,<br>Et, en leur faisant face, d’y mettre fin ?<br>Mourir, dormir ;<br>Rien de plus.</p>
+<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Être ou ne pas être, voilà la question :<br/>Est-il plus noble pour l’esprit de souffrir<br/>Les coups et les flèches de la fortune outrageante,<span class="vno">5</span><br/>Ou de prendre les armes contre une mer de tourments,<br/>Et, en leur faisant face, d’y mettre fin ?<br/>Mourir, dormir ;<br/>Rien de plus.</p>
 <p class="character" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Ophélie</p>
 <p class="dialogue" data-act="Acte I - La terrasse" data-scene="Scène 1 - Minuit" data-act-no="1" data-scene-no="1">Monseigneur, <em>(à part)</em> comme il est pâle ! Vous sentez-vous bien ?</p>
 <h3 class="scene" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Scène 2 - Le spectre</h3>
@@ -83,7 +83,7 @@ em { font-style: italic; } strong { font-weight: bold; }
 <p class="character" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Hamlet</p>
 <p class="dialogue" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">« Parle »… je t’écoute.</p>
 <p class="character" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Ophélie</p>
-<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Je n’ai rien vu.<span class="vno">10</span><br>Rien entendu.</p>
+<p class="dialogue verse" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Je n’ai rien vu.<span class="vno">10</span><br/>Rien entendu.</p>
 <p class="stage" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Elle sort.</p>
 <p class="dialogue" data-act="Acte I - La terrasse" data-scene="Scène 2 - Le spectre" data-act-no="1" data-scene-no="2">Mais je reviendrai.</p>
 <h2 class="act" data-act="Acte II - Le cimetière" data-scene="" data-act-no="2" data-scene-no="0">Acte II - Le cimetière</h2>

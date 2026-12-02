@@ -66,6 +66,7 @@ describe('TheatreWriterPlugin', () => {
       ['split-into-files', 'Découper en actes et scènes', null],
       ['export-odt', 'Exporter en ODT…', null],
       ['export-pdf', 'Exporter en PDF…', null],
+      ['export-epub', 'Exporter en EPUB…', null],
       ['export-role', 'Exporter le texte d’un rôle…', null],
       ['show-shortcuts', 'Raccourcis', null],
     ].sort(byId));
@@ -78,7 +79,7 @@ describe('TheatreWriterPlugin', () => {
 
   it('les commandes de la pièce ne sont proposées que dans un fichier Markdown d’une pièce', async () => {
     const { app, command } = await load({ 'P/Pièce.md': PIECE, 'P/image.png': '', 'Courses.md': '# Courses\n\n## Marché\n' });
-    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-role'];
+    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-epub', 'export-role'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;

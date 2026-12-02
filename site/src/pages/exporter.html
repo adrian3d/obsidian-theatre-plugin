@@ -1,11 +1,11 @@
 <h2 id="fenetre">La fenêtre d’export</h2>
 
-<p><b>Exporter en PDF…</b>, prêt à imprimer ou à envoyer, ou <b>Exporter en ODT…</b>, pour LibreOffice Writer. Les deux formats partagent la même mise en page, et la fenêtre laisse passer de l’un à l’autre. Lancez la commande depuis n’importe quel fichier de la pièce : une pièce découpée est assemblée scène par scène.</p>
+<p><b>Exporter en PDF…</b>, prêt à imprimer ou à envoyer, <b>Exporter en ODT…</b>, pour LibreOffice Writer, ou <b>Exporter en EPUB…</b>, pour une liseuse, une tablette ou un téléphone. Les trois formats partagent la même mise en page, et la fenêtre laisse passer de l’un à l’autre. Lancez la commande depuis n’importe quel fichier de la pièce : une pièce découpée est assemblée scène par scène.</p>
 
 {{img 37-export|<b>Exporter en PDF.</b> Format, nom du fichier, emplacement, mise en page et contenu.}}
 
 <ol class="steps">
-  <li><b>Format</b> : PDF ou ODT, celui de la commande d’abord.</li>
+  <li><b>Format</b> : PDF, ODT ou EPUB, celui de la commande d’abord.</li>
   <li><b>Nom du fichier</b> et <b>Emplacement</b> : par défaut le titre de la pièce, dans son dossier, ou dans celui du dernier export de la même pièce. <b>Parcourir…</b> ouvre le sélecteur du système ; le chemin complet s’affiche en dessous.</li>
   <li><b>Mise en page</b> : un des cinq modèles, chacun avec son aperçu, ou un de vos modèles enregistrés.</li>
   <li><b>Contenu</b> : toute la pièce ou le texte d’un rôle, liste des personnages, personnages présents à chaque scène, typographie française.</li>
@@ -77,7 +77,7 @@
 
 <h2 id="role">Le texte d’un rôle</h2>
 
-<p>Pour qu’un comédien apprenne son texte : ses scènes, ses répliques, et avant chacune la fin de la réplique qui l’appelle. Placez le curseur dans une réplique du personnage, puis palette → <b>Exporter le texte d’un rôle…</b> : la fenêtre d’export s’ouvre en PDF (ODT au choix), ce rôle déjà choisi, et le nom du fichier le porte (<code>La Dernière Lumière - MARTHE</code>). Depuis <b>Exporter en PDF…</b> ou <b>Exporter en ODT…</b>, le même choix se fait dans <b>Contenu</b>.</p>
+<p>Pour qu’un comédien apprenne son texte : ses scènes, ses répliques, et avant chacune la fin de la réplique qui l’appelle. Placez le curseur dans une réplique du personnage, puis palette → <b>Exporter le texte d’un rôle…</b> : la fenêtre d’export s’ouvre en PDF (ODT ou EPUB au choix), ce rôle déjà choisi, et le nom du fichier le porte (<code>La Dernière Lumière - MARTHE</code>). Depuis <b>Exporter en PDF…</b> ou <b>Exporter en ODT…</b>, le même choix se fait dans <b>Contenu</b>.</p>
 
 {{img 43-texte-du-role|<b>Contenu</b> : « le rôle : MARTHE » à la place de toute la pièce. La liste des personnages laisse la place au nom du rôle.}}
 
@@ -103,3 +103,13 @@
   <span class="label">Différences entre ODT et PDF</span>
   <p>En ODT, le numéro acte-scène-page du format anglo-saxon devient un numéro de page simple, et la colonne de notes du cahier de régie est séparée par un filet, sans lignes.</p>
 </div>
+
+<h2 id="epub">Le résultat en EPUB</h2>
+
+<p>L’EPUB est un livre numérique : le texte suit l’écran de la liseuse, de la tablette ou du téléphone, et le lecteur y choisit lui-même la taille des caractères. La table des matières de la liseuse range les scènes sous leur acte ; chaque acte commence une nouvelle page, chaque scène aussi si la mise en page le demande.</p>
+
+<p>Le modèle choisi garde son caractère : police, interligne, justification, place et casse des noms, didascalies, numérotation des vers ou des répliques, retraits (dans la même proportion de la largeur que sur la page imprimée). Le reste n’a pas de sens sur un écran : dans <b>Personnaliser la mise en page</b>, le format de page, les marges, la taille du texte, la colonne de notes, l’en-tête, le pied et le numéro de page disparaissent, et l’aperçu n’a plus ni en-tête ni numéro.</p>
+
+{{img 45-export-epub|<b>Personnaliser la mise en page, en EPUB</b> : modèle Édition, sans les réglages qui supposent une page fixe.}}
+
+<p>Le titre et l’auteur de la pièce sont ceux que la liseuse affiche dans sa bibliothèque. Un nouvel export de la même pièce, même titre et même auteur, porte le même identifiant : la liseuse peut remplacer l’ancien au lieu de l’ajouter.</p>

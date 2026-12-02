@@ -34,7 +34,7 @@ Qui sentirait toujours aussi bon ?
 
 | Élément             | Syntaxe                                         | Résultat                                      |
 |---------------------|-------------------------------------------------|-----------------------------------------------|
-| Auteur              | `auteur:` dans les propriétés                   | Sous le titre à l'export, métadonnées ODT          |
+| Auteur              | `auteur:` dans les propriétés                   | Sous le titre à l'export, métadonnées ODT et EPUB |
 | Distribution        | `personnages:` dans les propriétés              | Autocomplétion, liste des personnages à l'export |
 | Titre               | `# Titre`                                       | Titre de la pièce                             |
 | Acte                | `## Acte I`                                     | Saut de page + titre centré                   |
@@ -94,7 +94,7 @@ Roméo et Juliette - Personnages/ROMÉO.md    ← pièce en un seul fichier
 
 ### 📝 Notes de l'auteur (jamais exportées)
 
-Les notes restent dans le texte, à leur place, mais ne sortent jamais dans l'export ODT ou PDF, et ne comptent ni dans les statistiques, ni dans la durée, ni dans le tableau de présence :
+Les notes restent dans le texte, à leur place, mais ne sortent jamais dans l'export ODT, PDF ou EPUB, et ne comptent ni dans les statistiques, ni dans la durée, ni dans le tableau de présence :
 
 ```markdown
 **ALICE :** Je t'attendais. %% trop direct ? %%
@@ -205,9 +205,9 @@ Roméo et Juliette/
 
 > Le fichier original n'est pas supprimé ; l'index de la pièce découpée s'ouvre aussitôt. Les fiches, versions et carnet déjà créés à côté du fichier (`Roméo et Juliette - Personnages/`…) sont rangés dans le dossier de la pièce, et le tableau des fiches (Bases) suit. Si la pièce a déjà été découpée, la commande liste les fichiers qu'elle remplacerait et demande confirmation. Les dossiers `Personnages` et `Versions` ne sont jamais lus comme des actes. Une pièce sans actes donne des scènes à la racine du dossier. Les liens de `index.md` sont tenus à jour à chaque nouvelle scène et à chaque renumérotation.
 
-### 📄 Export ODT et PDF
+### 📄 Export ODT, PDF et EPUB
 
-Commandes **« Exporter en ODT… »**, pour **LibreOffice Writer**, et **« Exporter en PDF… »**, prêt à imprimer ou à envoyer. Les deux formats partagent la même mise en page, et la fenêtre laisse passer de l'un à l'autre. Elle reprend les choix du dernier export (mise en page, liste des personnages et son ordre, personnages présents, typographie) et le dossier où la même pièce a été exportée.
+Commandes **« Exporter en ODT… »**, pour **LibreOffice Writer**, **« Exporter en PDF… »**, prêt à imprimer ou à envoyer, et **« Exporter en EPUB… »**, pour une liseuse, une tablette ou un téléphone. Les trois formats partagent la même mise en page, et la fenêtre laisse passer de l'un à l'autre. Elle reprend les choix du dernier export (mise en page, liste des personnages et son ordre, personnages présents, typographie) et le dossier où la même pièce a été exportée.
 
 **Mises en page :** la fenêtre d'export présente cinq modèles, chacun avec un aperçu.
 
@@ -225,8 +225,10 @@ Une mise en page personnalisée peut être **enregistrée comme modèle** : donn
 
 La page de titre porte le titre et, sous lui, l'auteur (propriété `auteur:` de la pièce, à côté de `personnages:`) ; elle n'a ni en-tête ni numéro ; la page qui ouvre un acte n'affiche que son numéro. En ODT, le numéro acte-scène-page devient un numéro de page simple, et la colonne de notes est séparée par un filet, sans lignes.
 
+En EPUB, le texte suit l'écran et la liseuse règle la taille des caractères : format de page, marges, taille, colonne de notes, en-tête, pied et numéro de page n'existent pas (la fenêtre les retire). Le reste de la mise en page s'applique, les retraits dans la même proportion de la largeur. La table des matières range les scènes sous leur acte ; chaque acte commence une page, chaque scène aussi si la mise en page le demande. Un nouvel export de la même pièce (même titre, même auteur) garde le même identifiant, pour que la liseuse remplace l'ancien.
+
 **Contenu :**
-- Exporter toute la pièce, ou **le texte d'un rôle** : ses scènes et ses répliques, chacune précédée de sa **réplique d'appel** (le nom de celui qui parle avant lui et ses huit derniers mots, en gris). Commande **« Exporter le texte d'un rôle… »** : la fenêtre s'ouvre en PDF, ODT au choix, avec le personnage de la réplique sous le curseur déjà choisi.
+- Exporter toute la pièce, ou **le texte d'un rôle** : ses scènes et ses répliques, chacune précédée de sa **réplique d'appel** (le nom de celui qui parle avant lui et ses huit derniers mots, en gris). Commande **« Exporter le texte d'un rôle… »** : la fenêtre s'ouvre en PDF, ODT ou EPUB au choix, avec le personnage de la réplique sous le curseur déjà choisi.
 - ☑ Inclure la liste des personnages après le titre (ordre de la distribution avec les descriptions, d'apparition, ou par nombre de répliques)
 - ☑ Personnages présents au début de chaque scène
 - ☑ Typographie française : « », espaces insécables avant `; : ! ?`, `…`, apostrophes courbes
@@ -270,7 +272,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Mettre à jour le carnet | Régénérer tout de suite l'accueil du carnet, la page et la carte des relations |
 | Statistiques | Panneau latéral des répliques et de l'objectif d'écriture |
 | Découper en actes et scènes | Éclater la pièce en dossiers et fichiers |
-| Exporter en ODT… / en PDF… | Générer un fichier `.odt` ou `.pdf` |
+| Exporter en ODT… / en PDF… / en EPUB… | Générer un fichier `.odt`, `.pdf` ou `.epub` |
 | Exporter le texte d'un rôle… | Ses répliques et leurs répliques d'appel, pour le comédien |
 | **Raccourcis** | Récapitulatif de tous les raccourcis du plugin |
 

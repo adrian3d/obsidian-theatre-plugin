@@ -8,7 +8,7 @@ Plugin Obsidian pour l'écriture de pièces de théâtre en Markdown étendu.
 - `isDesktopOnly: true` — utilise Node.js (`zlib`, `fs`, `path`) + Electron
 - **Vue 3** (SFC `.vue`) pour l'UI — compilé par `unplugin-vue` dans esbuild. Forcé en
   build *runtime-only* (`alias: { vue: 'vue/dist/vue.runtime.esm-bundler.js' }`) car les
-  templates sont pré-compilés ; ne PAS mettre `vue` dans `external`. ZIP/ODT toujours
+  templates sont pré-compilés ; ne PAS mettre `vue` dans `external`. ZIP, ODT et EPUB toujours
   écrits à la main (pas de dépendance tierce pour la logique).
 - **CodeMirror 6** pour l'éditeur (`src/editor/`) : `@codemirror/state` et `@codemirror/view`
   sont fournis par Obsidian (marqués `external`), jamais embarqués.
@@ -167,9 +167,9 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/lint.ts` | *Pur.* Répliques mal formées, messages des vérifications |
 | `src/typography.ts` | *Pur.* Typographie française (export) |
 | `src/plural.ts` | *Pur.* Nombres et pluriels de l'interface : `plural(n, 'réplique')`, `count(n)` (milliers séparés) |
-| `src/script.ts` | *Pur.* La pièce à exporter (`buildScript`), commune aux exports ODT et PDF ; `ExportOptions` ; texte d'un rôle (`roleScript`, répliques d'appel `cue`, `roleChoices`) |
+| `src/script.ts` | *Pur.* La pièce à exporter (`buildScript`), commune aux exports ODT, PDF et EPUB ; `ExportOptions` ; texte d'un rôle (`roleScript`, répliques d'appel `cue`, `roleChoices`) |
 | `src/layout.ts` | *Pur.* Mise en page : `LayoutOptions`, modèles (`LAYOUT_PRESETS`), `applyLayout` (répliques, didascalie d'ouverture, numérotation, acte et scène de chaque bloc), en-tête et pied (`bands`) |
-| `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) |
+| `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) ; `laidToHtml` écrit un balisage valable en XHTML, repris par l'EPUB |
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
 | `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes` (retirées de l'export et des statistiques), `findNotes` |
 | `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
@@ -219,6 +219,8 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/splitter.ts` | Découpe un fichier unique en arborescence dossiers/fichiers : `planSplit` (sans écrire), `splitConflicts` (fichiers qu'un nouveau découpage remplacerait, confirmés par l'auteur), `applySplit` (écrit, range les dossiers annexes `Pièce - …/` dans la pièce, réoriente le tableau des fiches) |
 | `src/odt-exporter.ts` | Export ODT : `odtArchive()` (archive en mémoire) et `writeOdt()` (écriture sur le disque) |
 | `src/odt/` | XML de l'ODT : `styles.ts` (styles de paragraphe), `page-styles.ts` (pages, en-têtes et pieds), `body.ts` (pièce mise en page), `package.ts` (manifeste, métadonnées, `content.xml`), `xml.ts` |
+| `src/epub-exporter.ts` | Export EPUB 3 : `epubArchive()` (archive en mémoire, identifiant `bookId` stable pour un même titre et un même auteur) et `writeEpub()` |
+| `src/epub/` | EPUB : `book.ts` (sections par acte et scène, `chapters` : un fichier par acte, et par scène si `sceneNewPage`, `toc`), `package.ts` (conteneur, OPF, `nav.xhtml`, `toc.ncx` pour les liseuses EPUB 2), `css.ts` (`epubCss` : tailles en em, retraits en proportion de la largeur) |
 | `src/zip-writer.ts` | Générateur ZIP sans dépendance externe |
 | `src/modals/` | Coquilles `VueModal`, une par fichier : insertion de réplique, export, nouvelle pièce, nouvelle scène, renommage, version, raccourcis ; `VaultFolderModal` (choix d'un dossier) |
 | `src/components/*.vue` | UI Vue : `ModalButtons` (boutons de toutes les fenêtres), `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `VersionDiff` |
@@ -339,15 +341,15 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `refresh-carnet` | — | Régénère aussitôt les pages du carnet (`refreshCarnetPages(…, true)` : accueil créé s'il manque) |
 | `show-stats` | — | Panneau latéral des statistiques |
 | `split-into-files` | — | Découper la pièce en dossiers/fichiers |
-| `export-odt` / `export-pdf` | — | Exporter en ODT / en PDF |
+| `export-odt` / `export-pdf` / `export-epub` | — | Exporter en ODT / en PDF / en EPUB |
 | `export-role` | — | Export PDF du texte d'un rôle, le personnage sous le curseur choisi d'avance |
 | `show-shortcuts` | — | Fenêtre des raccourcis : aides à la saisie, puis les commandes enregistrées du plugin et leurs raccourcis (`pluginCommands`), sans liste à tenir à jour |
 
-## Export ODT et PDF
+## Export ODT, PDF et EPUB
 
 - `prepareExport()` (`export-context.ts`) s'appuie sur `resolvePlay()` : pièce découpée assemblée par `assemblePlay()`, sinon le fichier seul ; la distribution vient du `castFile`
 - Ce qui n'est jamais exporté : les dossiers annexes (Personnages, Versions, Carnet), le frontmatter, les notes (`stripNotes()` en tête de `buildScript()` et de `characterStats()`), les fichiers `export: false` (`isOutOfPlay()`, écartés de `resolvePlay().files` et de `assemblePlay()`)
-- `buildScript()` (`script.ts`) produit la pièce ; `applyLayout()` (`layout.ts`) la met en forme selon `LayoutOptions` (`ExportOptions.layout`) ; l'ODT la traduit en XML, le PDF en HTML (`layout-html.ts`)
+- `buildScript()` (`script.ts`) produit la pièce ; `applyLayout()` (`layout.ts`) la met en forme selon `LayoutOptions` (`ExportOptions.layout`) ; l'ODT la traduit en XML, le PDF et l'EPUB en HTML (`layout-html.ts`)
 - Mises en page : un modèle n'est qu'un jeu de `LayoutOptions` (`LAYOUT_PRESETS`) ; la fenêtre reconnaît le modèle par `presetOf()`, sinon « personnalisée ». Modèles de l'utilisateur dans `settings.savedLayouts` (`SavedLayout`), changés en cartes par `savedPresets()`, émis par la fenêtre (`saveLayouts`) et enregistrés aussitôt, même si l'export est annulé ; nom unique sans casse, ceux des modèles fournis réservés. Dernière mise en page retenue dans `settings.exportLayout`, complétée par `normalizeLayout()`, et le choix des personnages présents dans `settings.exportSceneCast` (null : celui du modèle) ; ce choix compte pour reconnaître un modèle. Le texte des didascalies reste brut dans `buildScript` : les parenthèses sont ajoutées par `stageText()` selon le réglage
 - Aperçus de la fenêtre : `previewHtml()` rend un extrait fixe avec la CSS du PDF, préfixée par une classe propre à chaque aperçu (`layoutCss(o, scope)`), injectée par `v-html` et réduite par `zoom`
 - PDF : HTML écrit dans un fichier temporaire (une URL `data:` serait trop longue), chargé dans une `BrowserWindow` cachée (`@electron/remote`), mis en pages par `paginate()` (`pdf-paginate.ts`, exécuté dans la fenêtre via `toString()`), puis `printToPDF`. Chromium ne gère pas `string-set` : c'est cette pagination maison qui écrit en-tête et pied (`bands()`) sur chaque page ; elle coupe les répliques entre deux mots ou deux vers et garde nom de personnage et titres avec ce qui suit
@@ -356,5 +358,6 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 - Réplique : nom (`TheatreCharacter`) puis texte (`TheatreDialogue`, ou `TheatreVerse` dès deux vers), ou un seul paragraphe `TheatreReply` quand le nom est en tête de réplique ; les vers sont joints par `<text:line-break/>`
 - Typographie française optionnelle (`frenchTypography`), appliquée avant l'échappement XML
 - Écriture via `fs.writeFileSync` (chemin absolu système, pas chemin vault)
+- EPUB (`epub-exporter.ts`, `src/epub/`) : EPUB 3 avec `toc.ncx` en plus, `mimetype` en tête non compressé comme l'ODT ; XHTML de `laidToHtml(items, o, false)` (sans les attributs de place du PDF) rangé en `<section>` par acte et scène, que la table des matières vise. La fenêtre retire les réglages de page (format, marges, taille, colonne de notes, en-tête, pied, numéro), et l'aperçu ses bandes
 - Fin d'export : `exportDoneNotice()` (`export-notice.ts`), notification avec un bouton « Ouvrir » (`shell.openPath` d'Electron, application par défaut du système)
 - Dialog natif Electron (`showSaveDialog`) avec fallback vers le sélecteur de dossier vault

@@ -7,6 +7,7 @@ interface ElectronDialog {
 const FILTERS: Record<ExportFormat, { label: string; filter: string }> = {
   odt: { label: 'ODT', filter: 'OpenDocument Text' },
   pdf: { label: 'PDF', filter: 'Document PDF' },
+  epub: { label: 'EPUB', filter: 'Livre numérique EPUB' },
 };
 
 /** electron.remote avant Obsidian 1.0, @electron/remote ensuite. */

@@ -9,7 +9,7 @@ function sanitizeFilename(name: string): string {
   return name.replace(/[\\/:*?"<>|#\[\]]/g, '-').replace(/\s+/g, ' ').trim();
 }
 
-/** Contexte transmis à la modale d'export, puis à writeOdt() ou writePdf(). */
+/** Contexte transmis à la modale d'export, puis à l'exporteur du format choisi (`PlayWriter`). */
 export interface ExportContext {
   raw: string;
   title: string;

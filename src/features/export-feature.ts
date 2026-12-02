@@ -7,6 +7,7 @@ import type { ExportFormat, PlayWriter } from '../exporters';
 import type { TheatreHost } from '../host';
 import { normalizeLayout, type SavedLayout } from '../layout';
 import { ExportModal } from '../modals/export-modal';
+import { writeEpub } from '../epub-exporter';
 import { writeOdt } from '../odt-exporter';
 import { writePdf } from '../pdf-exporter';
 import { roleChoices } from '../script';
@@ -15,16 +16,17 @@ import { attempt } from '../ui/notify';
 
 const nodePath = require('path') as typeof import('path');
 
-const FORMATS: ExportFormat[] = ['odt', 'pdf'];
+const FORMATS: ExportFormat[] = ['odt', 'pdf', 'epub'];
 
 function writers(host: Pick<TheatreHost, 'settings'>): Record<ExportFormat, PlayWriter> {
   return {
     odt: (ctx, path, options) => writeOdt(ctx, path, ctx.author || host.settings.authorName, options),
     pdf: writePdf,
+    epub: (ctx, path, options) => writeEpub(ctx, path, ctx.author || host.settings.authorName, options),
   };
 }
 
-/** Exports ODT et PDF, par la même fenêtre de mise en page. */
+/** Exports ODT, PDF et EPUB, par la même fenêtre de mise en page. */
 export const exportFeature: Feature = ({ plugin, app, host }) => {
   const write = writers(host);
 
@@ -59,7 +61,7 @@ function speakerUnderCursor(app: App): string | null {
 }
 
 /**
- * `format` : celui proposé, la fenêtre laisse choisir l'autre ; `role` : texte d'un rôle demandé, '' laisse choisir
+ * `format` : celui proposé, la fenêtre laisse en choisir un autre ; `role` : texte d'un rôle demandé, '' laisse choisir
  * le premier personnage. La fenêtre reprend les choix du dernier export, le dossier de la même pièce.
  */
 async function openExport(

@@ -135,7 +135,7 @@ describe('laidToHtml', () => {
 
   it('rend la réplique d’appel du texte d’un rôle : nom du personnage, puis la fin de sa réplique', () => {
     expect(laidToHtml([{ kind: 'cue', name: 'HAMLET', text: '… voilà la *question*', at: AT }], layout({ nameCase: 'small-caps' })))
-      .toBe(`<p class="cue" ${DATA}><span class="name">Hamlet</span>&nbsp;: … voilà la <em>question</em></p>`);
+      .toBe(`<p class="cue" ${DATA}><span class="name">Hamlet</span>&#160;: … voilà la <em>question</em></p>`);
   });
 
   it('échappe le HTML du texte et des attributs de place', () => {
@@ -158,10 +158,10 @@ describe('laidToHtml', () => {
     expect(html).toBe(`<p class="character" ${DATA}>HAMLET</p>\n<p class="dialogue" ${DATA}>Qui va là ? <em>(Il tremble.)</em></p>`);
   });
 
-  it('joint les vers par <br> et place les numéros de vers dans un <span class="vno">', () => {
+  it('joint les vers par <br/> et place les numéros de vers dans un <span class="vno">', () => {
     const html = laidToHtml([reply({ verse: true, lines: [line('Mourir, dormir ;', 5), line('Rien de plus.')] })], DEFAULT_LAYOUT);
 
-    expect(html).toBe(`<p class="character" ${DATA}>HAMLET</p>\n<p class="dialogue verse" ${DATA}>Mourir, dormir ;<span class="vno">5</span><br>Rien de plus.</p>`);
+    expect(html).toBe(`<p class="character" ${DATA}>HAMLET</p>\n<p class="dialogue verse" ${DATA}>Mourir, dormir ;<span class="vno">5</span><br/>Rien de plus.</p>`);
   });
 
   it('met le numéro de réplique en tête du nom', () => {
@@ -187,7 +187,7 @@ describe('laidToHtml', () => {
     const o = layout({ namePosition: 'inline', openingAside: 'own-line' });
     const html = laidToHtml([reply({ number: 3, aside: 'bas', verse: true, lines: [line('Mourir,'), line('dormir.')] })], o);
 
-    expect(html).toBe(`<p class="reply" ${DATA}><span class="no">3</span><span class="name">HAMLET</span> <em>(bas)</em>. — Mourir,<br>dormir.</p>`);
+    expect(html).toBe(`<p class="reply" ${DATA}><span class="no">3</span><span class="name">HAMLET</span> <em>(bas)</em>. — Mourir,<br/>dormir.</p>`);
   });
 
   it('écrit la didascalie « with-name » dans le nom en tête de réplique', () => {

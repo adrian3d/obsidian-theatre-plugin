@@ -8,7 +8,7 @@ export const PAGE_MM: Record<PageSize, [number, number]> = {
   Letter: [215.9, 279.4],
 };
 
-/** Réglages de mise en page communs aux exports ODT et PDF ; longueurs en millimètres, tailles en points. */
+/** Réglages de mise en page communs aux exports (l'EPUB ignore ceux de la page) ; longueurs en millimètres, tailles en points. */
 export interface LayoutOptions {
   pageSize:            PageSize;
   marginTop:           number;
