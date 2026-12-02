@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, nextTick } from 'vue';
 import type { ExportOptions } from '../script';
-import { DEFAULT_LAYOUT, LAYOUT_PRESETS, presetOf, type LayoutOptions, type LayoutPreset } from '../layout';
+import {
+  DEFAULT_LAYOUT, LAYOUT_PRESETS, presetOf, savedPresets, saveLayout, removeLayout, isBuiltinName, hasSavedName,
+  type LayoutOptions, type LayoutPreset, type SavedLayout,
+} from '../layout';
 import LayoutPreview from './LayoutPreview.vue';
 
 const nodePath = require('path') as typeof import('path');
@@ -13,6 +16,8 @@ const props = defineProps<{
   hasCast: boolean;
   initialTypography: boolean;
   initialLayout: LayoutOptions;
+  initialSaved: SavedLayout[];
+  onSaveLayouts: (saved: SavedLayout[]) => void;
   onBrowse: (dir: string, name: string) => Promise<{ dir: string; filename?: string } | null>;
   onConfirm: (absolutePath: string, options: ExportOptions) => void;
   onCancel: () => void;
@@ -22,9 +27,13 @@ const filename             = ref(props.initialFilename);
 const absDir               = ref(props.initialDir);
 const includeCharacterList = ref(props.hasCast);
 const characterListOrder   = ref<ExportOptions['characterListOrder']>(props.hasCast ? 'cast' : 'appearance');
-const includeSceneCast     = ref(presetOf(props.initialLayout)?.sceneCast ?? false);
+const saved                = ref<SavedLayout[]>([...props.initialSaved]);
+const presets              = computed(() => [...LAYOUT_PRESETS, ...savedPresets(saved.value)]);
+const initialPreset        = presetOf(props.initialLayout, presets.value);
+const includeSceneCast     = ref(initialPreset?.sceneCast ?? false);
 const frenchTypography     = ref(props.initialTypography);
 const layout               = reactive<LayoutOptions>({ ...props.initialLayout });
+const newName              = ref(initialPreset?.saved ? initialPreset.label : '');
 
 const filenameEl = ref<HTMLInputElement | null>(null);
 
@@ -34,11 +43,28 @@ const preview = computed(() => {
   return name ? nodePath.join(dir, `${name}.${props.format}`) : dir;
 });
 
-const current = computed(() => presetOf(layout));
+const current = computed(() => presetOf(layout, presets.value));
+
+const nameError = computed(() => isBuiltinName(newName.value) ? 'Ce nom est celui d\'un modèle fourni.' : '');
+const replacing = computed(() => hasSavedName(saved.value, newName.value));
+
+function storeLayout(): void {
+  const name = newName.value.trim();
+  if (!name || nameError.value) return;
+  saved.value = saveLayout(saved.value, { name, sceneCast: includeSceneCast.value, options: cleanLayout() });
+  props.onSaveLayouts(saved.value);
+}
+
+function forget(p: LayoutPreset): void {
+  saved.value = removeLayout(saved.value, p.label);
+  props.onSaveLayouts(saved.value);
+}
 
 function choose(p: LayoutPreset): void {
   Object.assign(layout, p.options);
   includeSceneCast.value = p.sceneCast;
+  // Retoucher un modèle enregistré propose de le mettre à jour plutôt que d'en créer un autre.
+  newName.value = p.saved ? p.label : '';
 }
 
 /** Un champ numérique vidé revient à la valeur du manuscrit plutôt que de casser la mise en page. */
@@ -111,20 +137,40 @@ onMounted(async () => {
 
   <p class="theatre-modal-label">Mise en page :</p>
   <div class="theatre-layout-cards">
-    <button
-      v-for="p in LAYOUT_PRESETS"
-      :key="p.id"
-      type="button"
-      :class="['theatre-layout-card', { 'is-selected': current?.id === p.id }]"
-      :aria-pressed="current?.id === p.id"
-      @click="choose(p)"
-    >
-      <span class="theatre-layout-thumb"><LayoutPreview :options="p.options" :scene-cast="p.sceneCast" :width="112" /></span>
-      <span class="theatre-layout-card-name">{{ p.label }}</span>
-      <span class="theatre-layout-card-sub">{{ p.subtitle }}</span>
-    </button>
+    <div v-for="p in presets" :key="p.id" class="theatre-layout-card-wrap">
+      <button
+        type="button"
+        :class="['theatre-layout-card', { 'is-selected': current?.id === p.id }]"
+        :aria-pressed="current?.id === p.id"
+        @click="choose(p)"
+      >
+        <span class="theatre-layout-thumb"><LayoutPreview :options="p.options" :scene-cast="p.sceneCast" :width="112" /></span>
+        <span class="theatre-layout-card-name">{{ p.label }}</span>
+        <span class="theatre-layout-card-sub">{{ p.subtitle }}</span>
+      </button>
+      <button
+        v-if="p.saved"
+        type="button"
+        class="theatre-layout-forget"
+        :aria-label="`Supprimer le modèle ${p.label}`"
+        :title="`Supprimer le modèle ${p.label}`"
+        @click="forget(p)"
+      >×</button>
+    </div>
   </div>
   <p class="theatre-layout-desc">{{ current ? current.description : 'Mise en page personnalisée.' }}</p>
+  <div v-if="!current" class="theatre-layout-save">
+    <input
+      type="text"
+      placeholder="Nom du modèle"
+      v-model="newName"
+      @keydown.enter.prevent="storeLayout"
+    />
+    <button type="button" :disabled="!newName.trim() || !!nameError" @click="storeLayout">
+      {{ replacing ? 'Remplacer le modèle' : 'Enregistrer comme modèle' }}
+    </button>
+  </div>
+  <p v-if="!current && nameError" class="theatre-layout-hint">{{ nameError }}</p>
 
   <details class="theatre-layout-custom">
     <summary>Personnaliser la mise en page</summary>

@@ -1,4 +1,4 @@
-import type { LayoutOptions } from './layout';
+import type { LayoutOptions, SavedLayout } from './layout';
 
 export type BlockType =
   | 'title'
@@ -29,6 +29,7 @@ export interface TheatreSettings {
   frenchQuotes: boolean;
   exportTypography: boolean;
   exportLayout: Partial<LayoutOptions> | null;
+  savedLayouts: SavedLayout[];
   statusBar: boolean;
   wordsPerMinute: number;
   dailyWordGoal: number;
@@ -45,6 +46,7 @@ export const DEFAULT_SETTINGS: TheatreSettings = {
   frenchQuotes: true,
   exportTypography: true,
   exportLayout: null,
+  savedLayouts: [],
   statusBar: true,
   wordsPerMinute: 130,
   dailyWordGoal: 0,

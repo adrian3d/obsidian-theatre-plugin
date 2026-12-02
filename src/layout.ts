@@ -49,6 +49,14 @@ export interface LayoutPreset {
   description: string;
   sceneCast:   boolean;
   options:     LayoutOptions;
+  saved?:      boolean;
+}
+
+/** Modèle enregistré par l'utilisateur, tel que conservé dans les réglages. */
+export interface SavedLayout {
+  name:      string;
+  sceneCast: boolean;
+  options:   Partial<LayoutOptions>;
 }
 
 const MANUSCRIPT: LayoutOptions = {
@@ -126,9 +134,42 @@ export function normalizeLayout(saved: Partial<LayoutOptions> | null | undefined
   return { ...DEFAULT_LAYOUT, ...(saved ?? {}) };
 }
 
-export function presetOf(o: LayoutOptions): LayoutPreset | undefined {
+export function presetOf(o: LayoutOptions, presets: LayoutPreset[] = LAYOUT_PRESETS): LayoutPreset | undefined {
   const keys = Object.keys(DEFAULT_LAYOUT) as (keyof LayoutOptions)[];
-  return LAYOUT_PRESETS.find(p => keys.every(k => p.options[k] === o[k]));
+  return presets.find(p => keys.every(k => p.options[k] === o[k]));
+}
+
+const PAGE_LABEL: Record<PageSize, string> = { A4: 'A4', A5: 'A5', Letter: 'Lettre US' };
+
+export function savedPresets(saved: SavedLayout[] | null | undefined): LayoutPreset[] {
+  return (saved ?? []).map(s => {
+    const options = normalizeLayout(s.options);
+    return {
+      id: `saved:${s.name}`, label: s.name, subtitle: `Mon modèle · ${PAGE_LABEL[options.pageSize]}`,
+      description: 'Modèle enregistré.', sceneCast: s.sceneCast, options, saved: true,
+    };
+  });
+}
+
+const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
+
+export function isBuiltinName(name: string): boolean {
+  return LAYOUT_PRESETS.some(p => sameName(p.label, name));
+}
+
+export function hasSavedName(saved: SavedLayout[], name: string): boolean {
+  return saved.some(s => sameName(s.name, name));
+}
+
+/** Un modèle du même nom est remplacé à sa place et garde son nom d'origine, sinon le nouveau va à la fin. */
+export function saveLayout(saved: SavedLayout[], entry: SavedLayout): SavedLayout[] {
+  const i = saved.findIndex(s => sameName(s.name, entry.name));
+  if (i < 0) return [...saved, entry];
+  return saved.map((s, j) => (j === i ? { ...entry, name: s.name } : s));
+}
+
+export function removeLayout(saved: SavedLayout[], name: string): SavedLayout[] {
+  return saved.filter(s => !sameName(s.name, name));
 }
 
 /** Largeur du texte : la page moins les marges et la colonne de notes. */
