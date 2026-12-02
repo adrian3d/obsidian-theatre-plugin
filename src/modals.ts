@@ -3,6 +3,7 @@ import { createApp, type App as VueApp } from 'vue';
 import type TheatreWriterPlugin from './main';
 import type { ExportContext } from './export-context';
 import type { ExportOptions } from './script';
+import type { LayoutOptions } from './layout';
 import type { CharacterChoice } from './characters';
 import { resolvePlay, safeFilename, sortedMdFiles } from './assembler';
 import { parseCast } from './cast';
@@ -162,6 +163,7 @@ export class ExportModal extends Modal {
     private ctx: ExportContext,
     private format: ExportFormat,
     private initialTypography: boolean,
+    private initialLayout: LayoutOptions,
     private onConfirm: (absolutePath: string, options: ExportOptions) => void,
   ) {
     super(app);
@@ -188,12 +190,14 @@ export class ExportModal extends Modal {
   };
 
   onOpen(): void {
+    this.modalEl.addClass('theatre-export-modal');
     this.vueApp = createApp(ExportDialog, {
       format:            this.format,
       initialFilename:   this.ctx.defaultFilename,
       initialDir:        this.absDir,
       hasCast:           this.ctx.cast.length > 0,
       initialTypography: this.initialTypography,
+      initialLayout:     this.initialLayout,
       onBrowse:          this.browse,
       onConfirm: (absolutePath: string, options: ExportOptions) => {
         this.onConfirm(absolutePath, options);

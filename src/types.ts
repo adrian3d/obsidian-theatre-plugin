@@ -1,3 +1,5 @@
+import type { LayoutOptions } from './layout';
+
 export type BlockType =
   | 'title'
   | 'act'
@@ -26,6 +28,7 @@ export interface TheatreSettings {
   lint: boolean;
   frenchQuotes: boolean;
   exportTypography: boolean;
+  exportLayout: Partial<LayoutOptions> | null;
   statusBar: boolean;
   wordsPerMinute: number;
   dailyWordGoal: number;
@@ -41,6 +44,7 @@ export const DEFAULT_SETTINGS: TheatreSettings = {
   lint: true,
   frenchQuotes: true,
   exportTypography: true,
+  exportLayout: null,
   statusBar: true,
   wordsPerMinute: 130,
   dailyWordGoal: 0,

@@ -2,6 +2,7 @@ import type { Block } from './types';
 import { parseDocument, countCharacterLines } from './parser';
 import { nameKey, type CastMember } from './cast';
 import { frenchTypography } from './typography';
+import type { LayoutOptions } from './layout';
 
 /** Options choisies par l'utilisateur dans la modale d'export (ODT ou PDF). */
 export interface ExportOptions {
@@ -9,6 +10,7 @@ export interface ExportOptions {
   characterListOrder:    'cast' | 'appearance' | 'lines';
   includeSceneCast:      boolean;                // personnages présents au début de chaque scène
   frenchTypography:      boolean;
+  layout:                LayoutOptions;
 }
 
 export type PlainKind =
@@ -85,7 +87,7 @@ function characterList(
   return [...spoken, ...silent];
 }
 
-export function buildScript(raw: string, cast: CastMember[], options: ExportOptions): ScriptItem[] {
+export function buildScript(raw: string, cast: CastMember[], options: Omit<ExportOptions, 'layout'>): ScriptItem[] {
   const blocks = parseDocument(raw);
   const typo   = options.frenchTypography ? frenchTypography : (s: string) => s;
 
@@ -140,11 +142,9 @@ export function buildScript(raw: string, cast: CastMember[], options: ExportOpti
         plain('character', b.character ?? '');
         dialogue = [b.dialogue ?? ''];
         break;
-      case 'stage': {
-        const text = b.text.trim();
-        plain('stage', /^\(.*\)$/.test(text) ? text : `(${text})`);
+      case 'stage':
+        plain('stage', b.text.trim());
         break;
-      }
       case 'text':
         items.push({ kind: 'text', text: typo(b.text) });
         break;

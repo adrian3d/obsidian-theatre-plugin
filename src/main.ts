@@ -23,6 +23,7 @@ import { splitPlayIntoFiles } from './splitter';
 import { prepareExport } from './export-context';
 import { writeOdt } from './odt-exporter';
 import { writePdf } from './pdf-exporter';
+import { normalizeLayout } from './layout';
 import { buildEditorExtensions } from './editor';
 import { TheatreStatusBar } from './status-bar';
 import { SceneSuggestModal, sceneTargets, stepScene } from './navigation';
@@ -387,7 +388,9 @@ export default class TheatreWriterPlugin extends Plugin {
   private async openExport(file: TFile, format: ExportFormat): Promise<void> {
     try {
       const ctx = await prepareExport(this.app, file);
-      new ExportModal(this.app, ctx, format, this.settings.exportTypography, (absolutePath, options) => {
+      new ExportModal(this.app, ctx, format, this.settings.exportTypography, normalizeLayout(this.settings.exportLayout), (absolutePath, options) => {
+        this.settings.exportLayout = options.layout;
+        void this.saveSettings();
         const write = format === 'pdf'
           ? writePdf(ctx, absolutePath, options)
           : writeOdt(this.app, ctx, absolutePath, this.settings.authorName, options);
