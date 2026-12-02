@@ -3,8 +3,10 @@ import {
   EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo,
   TFile,
 } from 'obsidian';
-import type TheatreWriterPlugin from './main';
+import type { TheatreHost } from './host';
 import { hueFor, matchCharacters, nameKey } from './cast';
+
+type SuggestHost = Pick<TheatreHost, 'characters' | 'settings'>;
 
 interface Suggestion {
   name: string;
@@ -16,7 +18,7 @@ interface Suggestion {
 const TRIGGER_RE = /^(\s*)\*\*([\p{L}\p{N}][\p{L}\p{N} \-'’.]*|)$/u;
 
 export class CharacterSuggest extends EditorSuggest<Suggestion> {
-  constructor(app: App, private plugin: TheatreWriterPlugin) {
+  constructor(app: App, private host: SuggestHost) {
     super(app);
     this.limit = 30;
   }
@@ -30,7 +32,7 @@ export class CharacterSuggest extends EditorSuggest<Suggestion> {
 
   async getSuggestions(ctx: EditorSuggestContext): Promise<Suggestion[]> {
     if (!ctx.file) return [];
-    const choices = await this.plugin.characters.choices(ctx.file, ctx.editor.getValue(), ctx.start.line);
+    const choices = await this.host.characters.choices(ctx.file, ctx.editor.getValue(), ctx.start.line);
     const query   = ctx.query.trim();
     const byName  = new Map(choices.map(c => [c.name, c]));
 
@@ -49,7 +51,7 @@ export class CharacterSuggest extends EditorSuggest<Suggestion> {
     el.addClass('theatre-suggest-item');
     if (s.isNew) el.createSpan({ cls: 'theatre-suggest-new', text: 'Nouveau personnage : ' });
     const name = el.createSpan({ cls: 'theatre-suggest-name', text: s.name });
-    if (!s.isNew && this.plugin.settings.characterColors) {
+    if (!s.isNew && this.host.settings.characterColors) {
       name.addClass('theatre-colored');
       name.style.setProperty('--theatre-hue', String(hueFor(s.name)));
     }

@@ -1,18 +1,20 @@
 import { Prec, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import type TheatreWriterPlugin from '../main';
+import type { TheatreHost } from '../host';
 import { frontmatterEnd, isTheatreDoc } from './context';
+
+type QuotesHost = Pick<TheatreHost, 'app'>;
 
 const NBSP = String.fromCharCode(0xa0);
 
 /** `"` devient « ou » selon qu'un guillemet est déjà ouvert sur la ligne. */
-export function frenchQuotes(plugin: TheatreWriterPlugin): Extension {
+export function frenchQuotes(host: QuotesHost): Extension {
   return Prec.highest(EditorView.inputHandler.of((view, from, to, text) => {
     if (text !== '"') return false;
     const { state } = view;
     const line = state.doc.lineAt(from);
     if (line.number <= frontmatterEnd(state.doc)) return false;
-    if (!isTheatreDoc(plugin.app, state)) return false;
+    if (!isTheatreDoc(host.app, state)) return false;
 
     let start = from;
     let insert: string;

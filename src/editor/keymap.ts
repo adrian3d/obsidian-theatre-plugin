@@ -1,18 +1,20 @@
 import { Prec, type Extension } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
-import type TheatreWriterPlugin from '../main';
+import type { TheatreHost } from '../host';
 import { CHARACTER_RE } from '../parser';
 import { isTheatreDoc, lineKinds } from './context';
+
+type KeymapHost = Pick<TheatreHost, 'app'>;
 
 /**
  * Entrée en fin de réplique ou de didascalie : ligne vide puis `**` (l'autocomplétion
  * propose le personnage suivant). Entrée sur un `**` laissé vide : sortie, comme pour
  * une liste. Maj+Entrée en fin de réplique : nouvelle ligne dans la même réplique (vers).
  */
-export function theatreKeymap(plugin: TheatreWriterPlugin): Extension {
+export function theatreKeymap(host: KeymapHost): Extension {
   return Prec.high(keymap.of([
-    { key: 'Enter',       run: view => onEnter(plugin, view) },
-    { key: 'Shift-Enter', run: view => onShiftEnter(plugin, view) },
+    { key: 'Enter',       run: view => onEnter(host, view) },
+    { key: 'Shift-Enter', run: view => onShiftEnter(host, view) },
   ]));
 }
 
@@ -32,12 +34,12 @@ function insertAt(view: EditorView, pos: number, text: string): boolean {
   return true;
 }
 
-function onEnter(plugin: TheatreWriterPlugin, view: EditorView): boolean {
+function onEnter(host: KeymapHost, view: EditorView): boolean {
   const line = singleCursorLine(view);
   if (!line) return false;
 
   if (line.text.trim() === '**') {
-    if (!isTheatreDoc(plugin.app, view.state)) return false;
+    if (!isTheatreDoc(host.app, view.state)) return false;
     view.dispatch({ changes: { from: line.from, to: line.to }, selection: { anchor: line.from }, userEvent: 'delete' });
     return true;
   }
@@ -45,18 +47,18 @@ function onEnter(plugin: TheatreWriterPlugin, view: EditorView): boolean {
   if (view.state.selection.main.head !== line.to) return false;
   const kind = lineKinds(view.state.doc, line.number, line.number)[0];
   if (kind !== 'character' && kind !== 'continuation' && kind !== 'stage') return false;
-  if (!isTheatreDoc(plugin.app, view.state)) return false;
+  if (!isTheatreDoc(host.app, view.state)) return false;
 
   // Nom seul (« **HAMLET :** ») : le texte, souvent en vers, commence à la ligne suivante.
   const nameOnly = kind === 'character' && CHARACTER_RE.exec(line.text.trim())![2] === '';
   return insertAt(view, line.to, nameOnly ? '\n' : '\n\n**');
 }
 
-function onShiftEnter(plugin: TheatreWriterPlugin, view: EditorView): boolean {
+function onShiftEnter(host: KeymapHost, view: EditorView): boolean {
   const line = singleCursorLine(view);
   if (!line || view.state.selection.main.head !== line.to) return false;
   const kind = lineKinds(view.state.doc, line.number, line.number)[0];
   if (kind !== 'character' && kind !== 'continuation') return false;
-  if (!isTheatreDoc(plugin.app, view.state)) return false;
+  if (!isTheatreDoc(host.app, view.state)) return false;
   return insertAt(view, line.to, '\n');
 }

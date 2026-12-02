@@ -3,9 +3,11 @@ import {
   EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo,
   TFile,
 } from 'obsidian';
-import type TheatreWriterPlugin from './main';
+import type { TheatreHost } from './host';
 import { LABEL_RE } from './parser';
 import { COMMON_ASIDES, COMMON_STAGES, rankStageSuggestions } from './stages';
+
+type CastHost = Pick<TheatreHost, 'characters'>;
 
 interface StageSuggestion {
   text: string;
@@ -20,7 +22,7 @@ const INLINE_TRIGGER_RE = /\*(\([^*()]*)$/;
 export class StageSuggest extends EditorSuggest<StageSuggestion> {
   private inline = false;
 
-  constructor(app: App, private plugin: TheatreWriterPlugin) {
+  constructor(app: App, private host: CastHost) {
     super(app);
     this.limit = 12;
   }
@@ -45,7 +47,7 @@ export class StageSuggest extends EditorSuggest<StageSuggestion> {
 
   async getSuggestions(ctx: EditorSuggestContext): Promise<StageSuggestion[]> {
     if (!ctx.file) return [];
-    const cast = await this.plugin.characters.playCast(ctx.file, ctx.editor.getValue());
+    const cast = await this.host.characters.playCast(ctx.file, ctx.editor.getValue());
     if (cast.replies === 0 && cast.cast.length === 0 && !cast.play.indexed) return [];
 
     const used   = this.inline ? cast.stages.asides : cast.stages.lines;

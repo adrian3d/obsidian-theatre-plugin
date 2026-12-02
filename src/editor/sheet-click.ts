@@ -1,12 +1,14 @@
 import { editorInfoField } from 'obsidian';
 import type { Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import type TheatreWriterPlugin from '../main';
+import type { TheatreHost } from '../host';
 import { LABEL_RE } from '../parser';
 import { openCharacterSheet } from '../character-sheets';
 
+type SheetClickHost = Pick<TheatreHost, 'app'>;
+
 /** Ctrl/⌘+clic sur le nom d'une réplique : fiche du personnage. */
-export function characterSheetClick(plugin: TheatreWriterPlugin): Extension {
+export function characterSheetClick(host: SheetClickHost): Extension {
   return EditorView.domEventHandlers({
     mousedown(event, view) {
       if (event.button !== 0 || !(event.ctrlKey || event.metaKey)) return false;
@@ -18,7 +20,7 @@ export function characterSheetClick(plugin: TheatreWriterPlugin): Extension {
       const file = view.state.field(editorInfoField, false)?.file;
       if (!file) return false;
       event.preventDefault();
-      void openCharacterSheet(plugin.app, file, m[2].trim());
+      void openCharacterSheet(host.app, file, m[2].trim());
       return true;
     },
   });

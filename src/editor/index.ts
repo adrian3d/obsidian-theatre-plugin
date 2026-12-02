@@ -1,23 +1,25 @@
 import type { Extension } from '@codemirror/state';
 import { ViewPlugin, type ViewUpdate } from '@codemirror/view';
-import type TheatreWriterPlugin from '../main';
+import type { TheatreHost } from '../host';
 import { theatreDecorations } from './decorations';
 import { theatreKeymap } from './keymap';
 import { frenchQuotes } from './quotes';
 import { characterSheetClick } from './sheet-click';
 
-function editorActivity(plugin: TheatreWriterPlugin): Extension {
+type EditorHost = Pick<TheatreHost, 'app' | 'settings' | 'characters' | 'statusBar'>;
+
+function editorActivity(host: EditorHost): Extension {
   return ViewPlugin.define(() => ({
     update(u: ViewUpdate) {
-      if (u.docChanged || u.selectionSet || u.focusChanged) plugin.statusBar?.request();
+      if (u.docChanged || u.selectionSet || u.focusChanged) host.statusBar?.request();
     },
   }));
 }
 
-export function buildEditorExtensions(plugin: TheatreWriterPlugin): Extension[] {
-  const s = plugin.settings;
-  const extensions: Extension[] = [theatreKeymap(plugin), editorActivity(plugin), characterSheetClick(plugin)];
-  if (s.editorFormatting || s.lint) extensions.push(theatreDecorations(plugin));
-  if (s.frenchQuotes)               extensions.push(frenchQuotes(plugin));
+export function buildEditorExtensions(host: EditorHost): Extension[] {
+  const s = host.settings;
+  const extensions: Extension[] = [theatreKeymap(host), editorActivity(host), characterSheetClick(host)];
+  if (s.editorFormatting || s.lint) extensions.push(theatreDecorations(host));
+  if (s.frenchQuotes)               extensions.push(frenchQuotes(host));
   return extensions;
 }

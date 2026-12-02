@@ -1,11 +1,13 @@
 import { debounce, editorInfoField } from 'obsidian';
 import { StateEffect, type Extension, type Line, type Range } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import type TheatreWriterPlugin from '../main';
+import type { TheatreHost } from '../host';
 import { LABEL_RE } from '../parser';
 import { findSuspiciousNames, hueFor, type NameIssue } from '../cast';
 import { malformedReplique, nameIssueMessage } from '../lint';
 import { isTheatreDoc, lineKinds, type EditorLineKind } from './context';
+
+type DecorationsHost = Pick<TheatreHost, 'app' | 'settings' | 'characters'>;
 
 export const refreshDecorations = StateEffect.define<null>();
 
@@ -15,7 +17,7 @@ const LINE = {
   didascalie: Decoration.line({ class: 'theatre-line-didascalie' }),
 };
 
-export function theatreDecorations(plugin: TheatreWriterPlugin): Extension {
+export function theatreDecorations(host: DecorationsHost): Extension {
   return ViewPlugin.fromClass(class {
     decorations: DecorationSet;
     private theatre: boolean;
@@ -25,14 +27,14 @@ export function theatreDecorations(plugin: TheatreWriterPlugin): Extension {
     private loadIssues = debounce(() => void this.refreshIssues(), 500, true);
 
     constructor(private view: EditorView) {
-      this.theatre     = isTheatreDoc(plugin.app, view.state);
+      this.theatre     = isTheatreDoc(host.app, view.state);
       this.decorations = this.build();
       this.loadIssues();
     }
 
     update(u: ViewUpdate): void {
       if (u.docChanged) {
-        this.theatre = isTheatreDoc(plugin.app, u.state);
+        this.theatre = isTheatreDoc(host.app, u.state);
         this.loadIssues();
       }
       const refreshed = u.transactions.some(tr => tr.effects.some(e => e.is(refreshDecorations)));
@@ -47,8 +49,8 @@ export function theatreDecorations(plugin: TheatreWriterPlugin): Extension {
     private async refreshIssues(): Promise<void> {
       const file = this.view.state.field(editorInfoField, false)?.file;
       let issues = new Map<string, NameIssue>();
-      if (file && plugin.settings.lint && this.theatre) {
-        const cast = await plugin.characters.playCast(file, this.view.state.doc.toString());
+      if (file && host.settings.lint && this.theatre) {
+        const cast = await host.characters.playCast(file, this.view.state.doc.toString());
         issues = findSuspiciousNames(cast.counts, cast.cast);
       }
       if (this.destroyed) return;
@@ -78,8 +80,8 @@ export function theatreDecorations(plugin: TheatreWriterPlugin): Extension {
     }
 
     private decorateLine(line: Line, kind: EditorLineKind, decos: Range<Decoration>[]): void {
-      const { editorFormatting: formatting, characterColors: colors } = plugin.settings;
-      const lint = plugin.settings.lint && this.theatre;
+      const { editorFormatting: formatting, characterColors: colors } = host.settings;
+      const lint = host.settings.lint && this.theatre;
 
       if (kind === 'character') {
         if (formatting) decos.push(LINE.replique.range(line.from));
