@@ -130,6 +130,45 @@ export async function openCarnet(app: App, from: TFile): Promise<void> {
   await app.workspace.getLeaf().openFile(home);
 }
 
+const BASE_COLUMNS = ['file.name', 'personnage', 'âge', 'emploi', 'groupe', 'parents', 'enfants', 'conjoint', 'fratrie', 'relations'];
+
+/** Vue Bases des fiches personnages : un tableau modifiable sur place, et des cartes. */
+export function distributionBase(sheetsFolder: string): string {
+  return [
+    'filters:',
+    '  and:',
+    `    - file.inFolder(${JSON.stringify(sheetsFolder)})`,
+    'properties:',
+    '  file.name:',
+    '    displayName: Fiche',
+    '  âge:',
+    '    displayName: Âge',
+    'views:',
+    '  - type: table',
+    '    name: Distribution',
+    '    order:',
+    ...BASE_COLUMNS.map(c => `      - ${c}`),
+    '  - type: cards',
+    '    name: Fiches',
+    '    order:',
+    '      - file.name',
+    '      - emploi',
+    '      - groupe',
+    '',
+  ].join('\n');
+}
+
+/** Ouvre la distribution dans Bases ; le fichier n'est créé qu'une fois, l'auteur peut ensuite le modifier. */
+export async function openDistribution(app: App, from: TFile): Promise<void> {
+  const play   = resolvePlayFrom(app, from);
+  const carnet = sideFolderPath(play, 'Carnet');
+  await ensureFolder(app, carnet);
+  const path     = normalizePath(`${carnet}/Distribution.base`);
+  const existing = app.vault.getAbstractFileByPath(path);
+  const base     = existing instanceof TFile ? existing : await app.vault.create(path, distributionBase(sideFolderPath(play, 'Personnages')));
+  await app.workspace.getLeaf().openFile(base);
+}
+
 export async function openRelationsPage(app: App, from: TFile): Promise<void> {
   await app.workspace.getLeaf().openFile(await syncRelationsPage(app, from));
 }

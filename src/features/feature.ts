@@ -16,3 +16,9 @@ export function activeMarkdownFile(app: App) {
   const file = app.workspace.getActiveFile();
   return file && file.extension === 'md' ? file : null;
 }
+
+/** Plugin du cœur d'Obsidian (Bases, Canvas…) actif : ils sont désactivables, les commandes qui s'en servent s'effacent sinon. */
+export function corePluginEnabled(app: App, id: string): boolean {
+  const internal = (app as unknown as { internalPlugins?: { getEnabledPluginById?: (id: string) => unknown } }).internalPlugins;
+  return !!internal?.getEnabledPluginById?.(id);
+}

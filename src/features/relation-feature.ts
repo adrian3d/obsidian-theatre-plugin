@@ -6,10 +6,36 @@ import { AddLinkModal, RelationMarkerModal } from '../modals/relation-modals';
 import { CHARACTER_RE } from '../parser';
 import { loadRelations } from '../relations-query';
 import { characterStats, sceneAt } from '../stats';
-import { activeMarkdownFile, type Feature } from './feature';
+import { RELATION_MATRIX_VIEW_TYPE, RelationMatrixView } from '../relation-matrix-view';
+import { writeRelationCanvas } from '../relation-canvas-file';
+import { activeMarkdownFile, corePluginEnabled, type Feature } from './feature';
 
 /** Relations entre personnages : liens fixes dans les fiches, rapports qui évoluent dans les scènes. */
 export const relationFeature: Feature = ({ plugin, app, host }) => {
+  plugin.registerView(RELATION_MATRIX_VIEW_TYPE, leaf => new RelationMatrixView(leaf, () => corePluginEnabled(app, 'canvas')));
+
+  plugin.addCommand({
+    id: 'relation-matrix',
+    name: 'Matrice des relations',
+    checkCallback: (checking: boolean) => {
+      const file = activeMarkdownFile(app);
+      if (!file) return false;
+      if (!checking) void app.workspace.getLeaf('tab').setViewState({ type: RELATION_MATRIX_VIEW_TYPE, active: true, state: { file: file.path } });
+      return true;
+    },
+  });
+
+  plugin.addCommand({
+    id: 'relation-canvas',
+    name: 'Carte des relations (Canvas)',
+    checkCallback: (checking: boolean) => {
+      const file = activeMarkdownFile(app);
+      if (!file || !corePluginEnabled(app, 'canvas')) return false;
+      if (!checking) void writeRelationCanvas(app, file);
+      return true;
+    },
+  });
+
   plugin.addCommand({
     id: 'mark-relation',
     name: 'Marquer une évolution de relation…',

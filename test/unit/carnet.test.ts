@@ -125,3 +125,75 @@ describe('page « Relations »', () => {
     expect(page).toContain('### HAMLET et OPHÉLIE\n\n- [[Scène 1|Acte I › Scène 1]] : HAMLET → OPHÉLIE : rejet');
   });
 });
+
+describe('distribution dans Bases', () => {
+  it('écrit Carnet/Distribution.base : les fiches du dossier Personnages, en tableau et en cartes', async () => {
+    const { distributionBase } = await import('../../src/carnet');
+    expect(distributionBase('Hamlet/Personnages')).toBe([
+      'filters:',
+      '  and:',
+      '    - file.inFolder("Hamlet/Personnages")',
+      'properties:',
+      '  file.name:',
+      '    displayName: Fiche',
+      '  âge:',
+      '    displayName: Âge',
+      'views:',
+      '  - type: table',
+      '    name: Distribution',
+      '    order:',
+      '      - file.name',
+      '      - personnage',
+      '      - âge',
+      '      - emploi',
+      '      - groupe',
+      '      - parents',
+      '      - enfants',
+      '      - conjoint',
+      '      - fratrie',
+      '      - relations',
+      '  - type: cards',
+      '    name: Fiches',
+      '    order:',
+      '      - file.name',
+      '      - emploi',
+      '      - groupe',
+      '',
+    ].join('\n'));
+  });
+
+  it('la crée une fois, puis respecte les changements de l’auteur', async () => {
+    const { openDistribution } = await import('../../src/carnet');
+    const app = split();
+
+    await openDistribution(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never);
+    app.vault.put('Hamlet/Carnet/Distribution.base', 'views: []\n');
+    await openDistribution(app as never, app.file('Hamlet/Acte I/Scène 1.md') as never);
+
+    expect(app.vault.text('Hamlet/Carnet/Distribution.base')).toBe('views: []\n');
+    expect(app.workspace.getActiveFile()?.path).toBe('Hamlet/Carnet/Distribution.base');
+  });
+});
+
+describe('carte des relations', () => {
+  it('écrit Carnet/Relations.canvas, garde les positions modifiées et ouvre la carte', async () => {
+    const { writeRelationCanvas } = await import('../../src/relation-canvas-file');
+    const app = FakeApp.with({
+      'Hamlet/index.md': '# Hamlet\n',
+      'Hamlet/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n**OPHÉLIE :** Non.\n\n> [!relation] HAMLET → OPHÉLIE : rejet',
+      'Hamlet/Personnages/HAMLET.md': '# HAMLET\n',
+    });
+
+    await writeRelationCanvas(app as never, app.file('Hamlet/index.md') as never);
+    const first = JSON.parse(app.vault.text('Hamlet/Carnet/Relations.canvas'));
+    first.nodes[0].x = 1234;
+    app.vault.put('Hamlet/Carnet/Relations.canvas', JSON.stringify(first));
+    await writeRelationCanvas(app as never, app.file('Hamlet/index.md') as never);
+    const second = JSON.parse(app.vault.text('Hamlet/Carnet/Relations.canvas'));
+
+    expect(first.nodes.map((n: { file?: string; text?: string }) => n.file ?? n.text)).toEqual(['Hamlet/Personnages/HAMLET.md', 'OPHÉLIE']);
+    expect(first.edges.map((e: { label: string }) => e.label)).toEqual(['rejet']);
+    expect(second.nodes[0].x).toBe(1234);
+    expect(app.workspace.getActiveFile()?.path).toBe('Hamlet/Carnet/Relations.canvas');
+  });
+});

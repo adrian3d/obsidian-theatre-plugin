@@ -43,6 +43,7 @@ describe('TheatreWriterPlugin', () => {
       ['new-carnet-sheet', 'Nouvelle fiche (personnage, lieu, accessoire…)…', null],
       ['open-carnet', 'Ouvrir le carnet de la pièce', null],
       ['play-relations', 'Relations de la pièce', null],
+      ['open-distribution', 'Distribution de la pièce (Bases)', null],
       ['read-play', 'Relire la pièce entière', null],
       ['presence-table', 'Tableau de présence', null],
       ['rename-character', 'Renommer un personnage…', null],
@@ -50,6 +51,8 @@ describe('TheatreWriterPlugin', () => {
       ['complete-character-sheets', 'Créer et compléter les fiches personnages', null],
       ['mark-relation', 'Marquer une évolution de relation…', null],
       ['add-link', 'Ajouter un lien entre personnages…', null],
+      ['relation-matrix', 'Matrice des relations', null],
+      ['relation-canvas', 'Carte des relations (Canvas)', null],
       ['save-version', 'Enregistrer une version de la pièce…', null],
       ['compare-version', 'Comparer avec une version…', null],
       ['show-stats', 'Afficher les statistiques', null],
@@ -60,14 +63,14 @@ describe('TheatreWriterPlugin', () => {
     ].sort(byId));
   });
 
-  it('enregistre les cinq vues', async () => {
+  it('enregistre les six vues', async () => {
     const { views } = await load();
-    expect(views.sort()).toEqual(['theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-stats-view', 'theatre-version-view']);
+    expect(views.sort()).toEqual(['theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
   });
 
   it('les commandes liées à un fichier ne sont proposées qu’avec un fichier Markdown actif', async () => {
     const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n', 'P/image.png': '' });
-    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'complete-character-sheets', 'add-link', 'play-relations', 'save-version', 'compare-version', 'export-odt', 'export-pdf'];
+    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'complete-character-sheets', 'add-link', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;
@@ -140,5 +143,16 @@ describe('Fiche du personnage…', () => {
     await vi.waitFor(() => expect(opened).toHaveBeenCalled());
 
     expect((opened.mock.contexts[0] as unknown as { names: string[] }).names).toEqual(['HAMLET', 'OPHÉLIE']);
+  });
+});
+
+describe('plugins facultatifs', () => {
+  it('« Distribution de la pièce (Bases) » n’est proposée que si Bases est actif', async () => {
+    const { app, command } = await load({ 'P/Pièce.md': '# Pièce\n' });
+    app.workspace.activeFile = app.file('P/Pièce.md') as never;
+
+    expect(command('open-distribution').checkCallback!(true)).toBe(true);
+    app.enabledCorePlugins.delete('bases');
+    expect(command('open-distribution').checkCallback!(true)).toBe(false);
   });
 });

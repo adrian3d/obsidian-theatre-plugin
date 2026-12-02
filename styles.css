@@ -995,3 +995,32 @@
   border-radius: 10px;
 }
 .theatre-sheet-step-warning { border: 1px dashed var(--color-orange); }
+
+/* ---- Matrice des relations ---- */
+
+.theatre-matrix-moment {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0.6em 0;
+  font-size: 0.9em;
+}
+.theatre-matrix-moment input[type="range"] { width: 100%; }
+.theatre-matrix-table { border-collapse: collapse; font-size: 0.85em; }
+.theatre-matrix-table th, .theatre-matrix-table td {
+  border: 1px solid var(--background-modifier-border);
+  padding: 4px 6px;
+  vertical-align: top;
+}
+.theatre-matrix-head, .theatre-matrix-table .theatre-presence-name { cursor: pointer; white-space: nowrap; }
+.theatre-matrix-cell { min-width: 7em; }
+.theatre-matrix-self { background: var(--background-secondary); }
+.theatre-matrix-empty { opacity: 0.4; }
+.theatre-matrix-rapport {
+  display: block;
+  height: auto;
+  padding: 1px 6px;
+  margin-bottom: 2px;
+  font-size: 0.95em;
+}
+.theatre-matrix-counts { color: var(--text-muted); font-size: 0.85em; white-space: nowrap; }
