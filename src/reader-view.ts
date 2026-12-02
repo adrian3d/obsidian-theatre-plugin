@@ -1,67 +1,36 @@
-import { Component, ItemView, MarkdownRenderer, TAbstractFile, TFile, WorkspaceLeaf, debounce, type ViewStateResult } from 'obsidian';
-import { createApp, type App as VueApp } from 'vue';
+import { Component, MarkdownRenderer, TFile } from 'obsidian';
+import { shallowRef } from 'vue';
 import { playTitle, resolvePlay, sceneBlock } from './assembler';
+import { PlayFileView } from './ui/play-file-view';
 import PlayReader from './components/PlayReader.vue';
 
 export const READER_VIEW_TYPE = 'theatre-reader-view';
 
-interface ReaderState { file?: string }
-
-export class PlayReaderView extends ItemView {
-  private filePath = '';
+export class PlayReaderView extends PlayFileView {
   private title    = '';
-  private playScope = '';
-  private vueApp: VueApp | null = null;
-  private vm: { refresh: () => Promise<void> } | null = null;
+  private revision = shallowRef(0);
   private rendered: Component | null = null;
-  private scheduleRefresh = debounce(() => void this.vm?.refresh(), 1000, true);
-
-  constructor(leaf: WorkspaceLeaf) {
-    super(leaf);
-  }
 
   getViewType()    { return READER_VIEW_TYPE; }
   getDisplayText() { return this.title ? `Relecture — ${this.title}` : 'Relecture'; }
   getIcon()        { return 'book-open'; }
 
-  getState(): Record<string, unknown> {
-    return { file: this.filePath };
-  }
-
-  async setState(state: ReaderState, result: ViewStateResult): Promise<void> {
-    this.filePath = state?.file ?? '';
-    await super.setState(state, result);
-    await this.mount();
-  }
-
-  async onOpen(): Promise<void> {
-    this.registerEvent(this.app.vault.on('modify', f => { if (this.concerns(f)) this.scheduleRefresh(); }));
-  }
-
-  async onClose(): Promise<void> {
-    this.scheduleRefresh.cancel();
-    this.vueApp?.unmount();
-    this.vueApp = null;
-    this.vm = null;
-    this.contentEl.empty();
-  }
-
-  private concerns(f: TAbstractFile): boolean {
-    return f.path === this.filePath || (this.playScope !== '' && f.path.startsWith(this.playScope));
-  }
-
-  private async mount(): Promise<void> {
+  protected async openPlay(): Promise<void> {
     const file = this.app.vault.getAbstractFileByPath(this.filePath);
     if (!(file instanceof TFile)) return;
 
     const play = resolvePlay(this.app, file);
     this.title = play.root ? await playTitle(this.app, play.root) : file.basename;
     this.playScope = play.root && !play.root.isRoot() ? `${play.root.path}/` : '';
+    this.show(PlayReader, () => ({
+      title:    this.title,
+      revision: this.revision.value,
+      render:   (el: HTMLElement) => this.renderPlay(el),
+    }));
+  }
 
-    this.vueApp?.unmount();
-    this.contentEl.empty();
-    this.vueApp = createApp(PlayReader, { title: this.title, render: (el: HTMLElement) => this.renderPlay(el) });
-    this.vm = this.vueApp.mount(this.contentEl) as unknown as { refresh: () => Promise<void> };
+  protected async playChanged(): Promise<void> {
+    this.revision.value++;
   }
 
   private async renderPlay(el: HTMLElement): Promise<void> {

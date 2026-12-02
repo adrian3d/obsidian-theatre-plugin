@@ -1,39 +1,24 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import type { PresenceData } from '../presence-view';
+import type { PresenceData } from '../presence-query';
 
-const props = defineProps<{
-  load: () => Promise<PresenceData>;
-  onOpenScene: (index: number) => void;
-}>();
-
-const data = ref<PresenceData | null>(null);
-let gen = 0; // annule les rendus obsolètes quand plusieurs rafraîchissements se chevauchent
-
-async function refresh(): Promise<void> {
-  const myGen = ++gen;
-  const next  = await props.load();
-  if (myGen === gen) data.value = next;
-}
+const { data } = defineProps<{ data: PresenceData | null }>();
+const emit = defineEmits<{ refresh: []; openScene: [index: number] }>();
 
 function intensity(words: number): string {
-  const max = data.value?.maxWords ?? 0;
+  const max = data?.maxWords ?? 0;
   return max > 0 && words > 0 ? String(0.15 + 0.85 * (words / max)) : '0';
 }
 
 function cellTitle(name: string, scene: string, replies: number, words: number): string {
   return replies ? `${name} — ${scene} : ${replies} réplique${replies > 1 ? 's' : ''}, ${words} mots` : `${name} — ${scene} : absent`;
 }
-
-onMounted(refresh);
-defineExpose({ refresh });
 </script>
 
 <template>
   <div class="theatre-presence">
     <div class="theatre-reader-toolbar">
       <span class="theatre-reader-title">🎭 {{ data?.title }}</span>
-      <button class="theatre-refresh-btn" @click="refresh">↻ Actualiser</button>
+      <button class="theatre-refresh-btn" @click="emit('refresh')">↻ Actualiser</button>
     </div>
 
     <p v-if="data?.message" class="theatre-no-data">{{ data.message }}</p>
@@ -53,7 +38,7 @@ defineExpose({ refresh });
               :key="i"
               class="theatre-presence-scene"
               :title="scene.title"
-              @click="onOpenScene(i)"
+              @click="emit('openScene', i)"
             >{{ scene.short }}</th>
             <th class="theatre-presence-total">Total</th>
           </tr>
@@ -72,7 +57,7 @@ defineExpose({ refresh });
               :class="{ 'theatre-presence-empty': !n }"
               :style="{ '--presence': intensity(row.words[i]) }"
               :title="cellTitle(row.name, data.scenes[i].title, n, row.words[i])"
-              @click="onOpenScene(i)"
+              @click="emit('openScene', i)"
             >{{ n || '' }}</td>
             <td class="theatre-presence-total">{{ row.total }}</td>
           </tr>

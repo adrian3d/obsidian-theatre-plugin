@@ -1,21 +1,27 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
-const props = defineProps<{
-  title: string;
-  render: (el: HTMLElement) => Promise<void>;
+const { render, revision = 0 } = defineProps<{
+  title:     string;
+  /** Écrit la pièce dans l'élément donné (rendu Markdown d'Obsidian). */
+  render:    (el: HTMLElement) => Promise<void>;
+  /** Changé par la coquille quand la pièce est modifiée. */
+  revision?: number;
 }>();
 
-const body    = ref<HTMLElement | null>(null);
-const busy    = ref(false);
+const body    = useTemplateRef<HTMLElement>('body');
+const busy    = shallowRef(false);
 let   pending = false;
 
+// Un rendu demandé pendant un autre est regroupé en un seul rendu à la suite.
 async function refresh(): Promise<void> {
   if (!body.value) return;
   if (busy.value) { pending = true; return; }
   busy.value = true;
   try {
-    await props.render(body.value);
+    await render(body.value);
+  } catch (e) {
+    console.error('[Théâtre Writer] Relecture impossible :', e);
   } finally {
     busy.value = false;
   }
@@ -23,7 +29,7 @@ async function refresh(): Promise<void> {
 }
 
 onMounted(refresh);
-defineExpose({ refresh });
+watch(() => revision, refresh);
 </script>
 
 <template>

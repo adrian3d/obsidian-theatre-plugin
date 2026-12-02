@@ -856,3 +856,11 @@
   display: block;
   margin-top: 8px;
 }
+
+/* ---- Panneau des statistiques ---- */
+
+.theatre-stat-num { text-align: right; }
+.theatre-stat-count { font-variant-numeric: tabular-nums; }
+.theatre-stat-pct { color: var(--text-muted); }
+.theatre-stat-bar-col { width: 90px; }
+.theatre-stat-bar-cell { padding-left: 8px; }

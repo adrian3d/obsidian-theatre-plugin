@@ -1,34 +1,23 @@
-import { ItemView, TFile, WorkspaceLeaf, type ViewStateResult } from 'obsidian';
-import { createApp, type App as VueApp } from 'vue';
-import { diffLines, toBlocks, type DiffBlock } from './diff';
-import { currentPlayText, formatVersionDate, versionText } from './versions';
+import { TFile, type ViewStateResult } from 'obsidian';
+import { LiveQuery } from './ui/live-query';
+import { VueView } from './ui/vue-view';
+import { loadVersionDiff, type VersionDiffData } from './version-query';
 import VersionDiff from './components/VersionDiff.vue';
 
 export const VERSION_VIEW_TYPE = 'theatre-version-view';
 
-export interface VersionDiffData {
-  message?: string;
-  label: string;
-  date: string;
-  added: number;
-  removed: number;
-  blocks: DiffBlock[];
-}
-
 interface VersionState { file?: string; version?: string }
 
-export class VersionDiffView extends ItemView {
+export class VersionDiffView extends VueView {
   private filePath    = '';
   private versionPath = '';
-  private label       = '';
-  private vueApp: VueApp | null = null;
-
-  constructor(leaf: WorkspaceLeaf) {
-    super(leaf);
-  }
+  private query = new LiveQuery<VersionDiffData>(() => loadVersionDiff(this.app, this.filePath, this.versionPath));
 
   getViewType()    { return VERSION_VIEW_TYPE; }
-  getDisplayText() { return this.label ? `Comparaison — ${this.label}` : 'Comparaison de versions'; }
+  getDisplayText() {
+    const label = this.query.data.value?.label;
+    return label ? `Comparaison — ${label}` : 'Comparaison de versions';
+  }
   getIcon()        { return 'git-compare'; }
 
   getState(): Record<string, unknown> {
@@ -39,40 +28,17 @@ export class VersionDiffView extends ItemView {
     this.filePath    = state?.file ?? '';
     this.versionPath = state?.version ?? '';
     await super.setState(state, result);
-    this.vueApp?.unmount();
-    this.contentEl.empty();
-    this.vueApp = createApp(VersionDiff, {
-      load:          () => this.loadDiff(),
+    this.show(VersionDiff, () => ({
+      data:          this.query.data.value,
+      onRefresh:     () => void this.query.refresh(),
       onOpenVersion: () => void this.openVersion(),
-    });
-    this.vueApp.mount(this.contentEl);
+    }));
+    await this.query.refresh();
   }
 
   async onClose(): Promise<void> {
-    this.vueApp?.unmount();
-    this.vueApp = null;
-    this.contentEl.empty();
-  }
-
-  private async loadDiff(): Promise<VersionDiffData> {
-    const file    = this.app.vault.getAbstractFileByPath(this.filePath);
-    const version = this.app.vault.getAbstractFileByPath(this.versionPath);
-    if (!(file instanceof TFile) || !(version instanceof TFile)) {
-      return { message: 'Pièce ou version introuvable.', label: '', date: '', added: 0, removed: 0, blocks: [] };
-    }
-    const fm = this.app.metadataCache.getFileCache(version)?.frontmatter;
-    this.label = typeof fm?.version === 'string' ? fm.version : version.basename;
-
-    const before = (await versionText(this.app, version)).split('\n');
-    const after  = (await currentPlayText(this.app, file)).text.split('\n');
-    const lines  = diffLines(before, after);
-    return {
-      label:   this.label,
-      date:    typeof fm?.date === 'string' ? formatVersionDate(fm.date) : '',
-      added:   lines.filter(l => l.type === 'add').length,
-      removed: lines.filter(l => l.type === 'del').length,
-      blocks:  toBlocks(lines),
-    };
+    this.query.stop();
+    await super.onClose();
   }
 
   private async openVersion(): Promise<void> {

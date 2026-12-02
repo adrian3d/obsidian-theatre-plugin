@@ -1,22 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import type { VersionDiffData } from '../version-view';
+import type { VersionDiffData } from '../version-query';
 
-const props = defineProps<{
-  load: () => Promise<VersionDiffData>;
-  onOpenVersion: () => void;
-}>();
-
-const data = ref<VersionDiffData | null>(null);
-
-async function refresh(): Promise<void> {
-  data.value = await props.load();
-}
+defineProps<{ data: VersionDiffData | null }>();
+const emit = defineEmits<{ refresh: []; openVersion: [] }>();
 
 const SIGN = { same: ' ', add: '+', del: '−' } as const;
-
-onMounted(refresh);
-defineExpose({ refresh });
 </script>
 
 <template>
@@ -26,8 +14,8 @@ defineExpose({ refresh });
         🕰️ « {{ data?.label }} »<template v-if="data?.date"> — {{ data.date }}</template> → maintenant
       </span>
       <span>
-        <button class="theatre-refresh-btn" @click="onOpenVersion">Ouvrir la version</button>
-        <button class="theatre-refresh-btn" @click="refresh">↻ Actualiser</button>
+        <button class="theatre-refresh-btn" @click="emit('openVersion')">Ouvrir la version</button>
+        <button class="theatre-refresh-btn" @click="emit('refresh')">↻ Actualiser</button>
       </span>
     </div>
 

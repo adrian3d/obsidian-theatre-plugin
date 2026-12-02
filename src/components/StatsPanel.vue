@@ -1,27 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
 import type { StatsData } from '../stats';
 
-const props = defineProps<{ load: () => Promise<StatsData> }>();
-
-const data = ref<StatsData | null>(null);
-
-let gen = 0; // annule les rendus obsolètes quand plusieurs rafraîchissements se chevauchent
-
-async function refresh(): Promise<void> {
-  const myGen = ++gen;
-  const next  = await props.load();
-  if (myGen === gen) data.value = next;
-}
+defineProps<{ data: StatsData | null }>();
+const emit = defineEmits<{ refresh: [] }>();
 
 const fr = (n: number) => n.toLocaleString('fr-FR');
 
 function goalWidth(today: number, goal: number): string {
   return `${Math.min(100, Math.max(0, Math.round((today / goal) * 100)))}%`;
 }
-
-onMounted(refresh);
-defineExpose({ refresh });
 </script>
 
 <template>
@@ -36,17 +23,17 @@ defineExpose({ refresh });
         <thead>
           <tr>
             <th>Personnage</th>
-            <th style="text-align:right">#</th>
-            <th style="text-align:right">%</th>
-            <th style="width:90px"></th>
+            <th class="theatre-stat-num">#</th>
+            <th class="theatre-stat-num">%</th>
+            <th class="theatre-stat-bar-col"></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="row in data.rows" :key="row.name" :title="`${fr(row.words)} mots · ≈ ${row.duration}`">
             <td class="theatre-stat-name">{{ row.name }}</td>
-            <td style="text-align:right;font-variant-numeric:tabular-nums">{{ row.count }}</td>
-            <td style="text-align:right;color:var(--text-muted)">{{ row.pct }}%</td>
-            <td style="padding-left:8px">
+            <td class="theatre-stat-num theatre-stat-count">{{ row.count }}</td>
+            <td class="theatre-stat-num theatre-stat-pct">{{ row.pct }}%</td>
+            <td class="theatre-stat-bar-cell">
               <div class="theatre-bar-bg">
                 <div class="theatre-bar-fill" :style="{ width: row.width + '%' }"></div>
               </div>
@@ -59,7 +46,7 @@ defineExpose({ refresh });
         Total : {{ fr(data.replies) }} réplique{{ data.replies > 1 ? 's' : '' }}
         · {{ fr(data.words) }} mots · ≈ {{ data.duration }}
       </p>
-      <button class="theatre-refresh-btn" @click="refresh">↻ Actualiser</button>
+      <button class="theatre-refresh-btn" @click="emit('refresh')">↻ Actualiser</button>
     </template>
 
     <template v-if="data.writing">
