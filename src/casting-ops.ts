@@ -1,6 +1,7 @@
 import { TFile, normalizePath, type App } from 'obsidian';
 import { ensureFolder, resolvePlayFrom, sideFolderPath, type PlayInfo } from './assembler';
 import { nameKey } from './cast';
+import { playCast } from './cast-file';
 import { CASTING_PAGE, castingPageMarkdown, isRoleKey } from './casting';
 import { castingPages } from './casting-query';
 
@@ -16,16 +17,39 @@ async function pageOrNew(app: App, from: TFile, pagePath: string | null): Promis
   if (first) return first;
   const carnet = sideFolderPath(play, 'Carnet');
   await ensureFolder(app, carnet);
-  return app.vault.create(normalizePath(`${carnet}/${CASTING_PAGE}.md`), castingPageMarkdown());
+  const page = await app.vault.create(normalizePath(`${carnet}/${CASTING_PAGE}.md`), castingPageMarkdown());
+  await addMissingRoles(app, page, playCast(app, play).map(m => m.name));
+  return page;
 }
 
-/** Écrit le comédien du rôle dans la page de l'hypothèse, créée au premier rôle attribué ; un nom vide retire le rôle. */
+/** Une ligne vide par rôle de la distribution qui manque à la page ; les comédiens déjà inscrits ne bougent pas. */
+async function addMissingRoles(app: App, page: TFile, roles: string[]): Promise<boolean> {
+  const fm      = app.metadataCache.getFileCache(page)?.frontmatter ?? {};
+  const missing = roles.filter(role => !roleKeys(fm, role).length);
+  if (!missing.length) return false;
+  await app.fileManager.processFrontMatter(page, data => {
+    for (const role of missing) if (!roleKeys(data, role).length) data[nameKey(role)] = null;
+  });
+  return true;
+}
+
+/** Chaque hypothèse reçoit les rôles entrés dans la distribution depuis. Renvoie les pages complétées. */
+export async function syncCastingPages(app: App, from: TFile): Promise<TFile[]> {
+  const play  = resolvePlayFrom(app, from);
+  const roles = playCast(app, play).map(m => m.name);
+  const done: TFile[] = [];
+  for (const page of castingPages(app, play)) if (await addMissingRoles(app, page, roles)) done.push(page);
+  return done;
+}
+
+/** Écrit le comédien du rôle dans la page de l'hypothèse, créée au premier rôle attribué ; un nom vide laisse le rôle sans comédien. */
 export async function assignRole(app: App, from: TFile, pagePath: string | null, role: string, actor: string): Promise<TFile> {
   const page = await pageOrNew(app, from, pagePath);
   const name = actor.trim().replace(/\s+/g, ' ');
   await app.fileManager.processFrontMatter(page, fm => {
-    for (const key of roleKeys(fm, role)) delete fm[key];
-    if (name) fm[nameKey(role)] = name;
+    const [key, ...doubles] = roleKeys(fm, role);
+    for (const double of doubles) delete fm[double];
+    fm[key ?? nameKey(role)] = name || null;
   });
   return page;
 }
@@ -47,8 +71,9 @@ export async function renameRoleInCastings(app: App, play: PlayInfo, from: strin
     await app.fileManager.processFrontMatter(page, data => {
       const actor = roleKeys(data, from).map(key => data[key]).find(v => typeof v === 'string' && v.trim());
       for (const key of roleKeys(data, from)) delete data[key];
-      const kept = roleKeys(data, to).some(key => typeof data[key] === 'string' && (data[key] as string).trim());
-      if (actor && !kept) data[nameKey(to)] = actor;
+      const [target] = roleKeys(data, to);
+      const kept = target !== undefined && typeof data[target] === 'string' && (data[target] as string).trim();
+      if (!kept) data[target ?? nameKey(to)] = actor ?? null;
     });
   }
 }

@@ -3,6 +3,7 @@ import { ensureFolder, resolvePlayFrom, safeFilename, sideFolderPath, type PlayI
 import { yamlScalar } from './new-play';
 import { loadPresence } from './presence-query';
 import { nameKey, parseCast } from './cast';
+import { addToCast } from './cast-file';
 import { openAt } from './ui/open-at';
 
 export const PRESENCE_BLOCK = '```theatre-personnage\n```';
@@ -51,9 +52,12 @@ export async function ensureCharacterSheet(app: App, play: PlayInfo, name: strin
   return existing instanceof TFile ? existing : createSheet(app, play, name);
 }
 
+/** Un personnage qui a sa fiche est de la pièce : il entre dans la distribution s'il n'y était pas. */
 async function createSheet(app: App, play: PlayInfo, name: string): Promise<TFile> {
   await ensureFolder(app, sideFolderPath(play, 'Personnages'));
-  return app.vault.create(sheetPath(play, name), sheetTemplate(name, castDescription(app, play, name)));
+  const sheet = await app.vault.create(sheetPath(play, name), sheetTemplate(name, castDescription(app, play, name)));
+  await addToCast(app, play, name);
+  return sheet;
 }
 
 /** Ouvre la fiche du personnage, rangée avec la pièce ; la crée au premier accès. */

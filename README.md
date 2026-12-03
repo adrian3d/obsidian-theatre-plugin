@@ -46,6 +46,8 @@ Qui sentirait toujours aussi bon ?
 
 La distribution accepte une liste (`- NOM, description`) ou une table (`NOM: description`). Elle se place dans `index.md` pour une pièce découpée, dans le fichier de la pièce sinon.
 
+C'est la liste des rôles de la pièce : un petit rôle (un garde qui annonce le roi) y figure sans avoir de fiche. Un nom qui parle dans une scène sans y être fait apparaître une notification **« Ajouter à la distribution »** (une fois par nom, jamais pour une faute de frappe d'un nom connu) ; créer une fiche personnage y ajoute aussi le personnage.
+
 ---
 
 ## Fonctionnalités
@@ -80,7 +82,7 @@ L'éditeur souligne (infobulle au survol) :
 
 ### 🗂️ Fiches personnages
 
-**Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche : personnage, lieu, accessoire… »**, genre « Personnage ».
+**Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche : personnage, lieu, accessoire… »**, genre « Personnage ». Créer une fiche fait entrer le personnage dans la distribution ; la fiche reste facultative.
 
 - **Propriétés** : `personnage`, `âge`, `emploi`, `groupe`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview. Le `groupe` (une famille, un camp) range les personnages par blocs dans le tableau de présence, la matrice des relations et le tableau des fiches.
 - **Dans la pièce** : le bloc ` ```theatre-personnage``` ` de la fiche affiche, à jour, ses répliques, ses mots et sa durée, les scènes où il parle (un clic ouvre la scène), sa première et sa dernière apparition, et les personnages avec qui il partage la scène (un clic ouvre leur fiche). Rien n'est écrit dans la fiche : le bloc se recalcule à l'affichage et quand une scène change.
@@ -179,7 +181,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 - Statistiques de la **pièce entière**, comme les autres vues, depuis n'importe lequel de ses fichiers
 - Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol, ou hors d'une scène (débit réglable)
 - **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris, rangés par groupe s'ils en ont un ; la ligne de chaque groupe donne sa part des mots, scène par scène ; un menu n'affiche qu'un groupe.
-- **Répartition des rôles** : un comédien par rôle, enregistré dans `Carnet/Répartition des rôles.md` (une propriété `PERSONNAGE: Comédien` par rôle). L'onglet signale, scène par scène, le comédien attendu deux fois : deux de ses rôles qui se donnent la réplique (incohérent), qui se succèdent dans la scène (changement rapide), ou dont l'un n'est nommé que dans une didascalie (à vérifier). Puis les chiffres de chaque comédien (rôles, répliques, scènes, part des mots, durée) et une grille comédien × scène. « Nouvelle hypothèse » copie la page pour comparer plusieurs répartitions.
+- **Répartition des rôles** : un comédien par rôle, enregistré dans `Carnet/Répartition des rôles.md` (une propriété `PERSONNAGE: Comédien` par rôle de la distribution ; un rôle ajouté à la distribution y reçoit sa ligne vide). L'onglet signale, scène par scène, le comédien attendu deux fois : deux de ses rôles qui se donnent la réplique (incohérent), qui se succèdent dans la scène (changement rapide), ou dont l'un n'est nommé que dans une didascalie (à vérifier). Puis les chiffres de chaque comédien (rôles, répliques, scènes, part des mots, durée) et une grille comédien × scène. « Nouvelle hypothèse » copie la page pour comparer plusieurs répartitions.
 
 ### ✍️ Objectif d'écriture
 

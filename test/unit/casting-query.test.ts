@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
 import { castingPages, isCastingPage, loadCasting } from '../../src/casting-query';
-import { assignRole, copyCasting } from '../../src/casting-ops';
+import { assignRole, copyCasting, syncCastingPages } from '../../src/casting-ops';
 import { renameCharacterInPlay } from '../../src/play-ops';
 import { DEFAULT_SETTINGS } from '../../src/types';
 
@@ -69,17 +69,30 @@ describe('loadCasting', () => {
 });
 
 describe('assignRole et copyCasting', () => {
-  it('crée la page au premier rôle, puis remplace ou retire le comédien', async () => {
+  it('crée la page au premier rôle avec tous les rôles de la distribution, puis remplace ou vide le comédien sans déplacer la ligne', async () => {
     const app = FakeApp.with(SPLIT);
     const from = app.file('H/index.md') as never;
 
     const page = await assignRole(app as never, from, null, 'hamlet', '  Camille  Roux ');
     expect(page.path).toBe('H/Carnet/Répartition des rôles.md');
-    expect(app.vault.text(page.path)).toMatch(/^---\nHAMLET: Camille Roux\n---\n# Répartition des rôles\n/);
+    expect(app.vault.text(page.path)).toMatch(/^---\nHAMLET: Camille Roux\nPOLONIUS: \nLE SPECTRE: \n---\n# Répartition des rôles\n/);
 
     await assignRole(app as never, from, page.path, 'POLONIUS', 'Marc');
     await assignRole(app as never, from, page.path, 'HAMLET', '');
-    expect(app.vault.text(page.path)).toMatch(/^---\nPOLONIUS: Marc\n---\n/);
+    expect(app.vault.text(page.path)).toMatch(/^---\nHAMLET: \nPOLONIUS: Marc\nLE SPECTRE: \n---\n/);
+  });
+
+  it('chaque hypothèse reçoit une ligne vide pour les rôles entrés dans la distribution', async () => {
+    const app = FakeApp.with({
+      ...SPLIT,
+      'H/Carnet/Répartition des rôles.md': '---\nHAMLET: Camille\n---\n# Répartition des rôles\n',
+      'H/Carnet/Répartition des rôles 2.md': '---\nHAMLET: Marc\nPOLONIUS: Zoé\nLE SPECTRE: Zoé\n---\n',
+    });
+
+    const done = await syncCastingPages(app as never, app.file('H/index.md') as never);
+
+    expect(done.map(f => f.path)).toEqual(['H/Carnet/Répartition des rôles.md']);
+    expect(app.vault.text('H/Carnet/Répartition des rôles.md')).toBe('---\nHAMLET: Camille\nPOLONIUS: \nLE SPECTRE: \n---\n# Répartition des rôles\n');
   });
 
   it('une nouvelle hypothèse copie celle affichée sous le premier nom libre', async () => {

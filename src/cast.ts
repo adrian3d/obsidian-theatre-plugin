@@ -153,6 +153,22 @@ export function findSuspiciousNames(counts: Map<string, number>, cast: CastMembe
   return issues;
 }
 
+/** La distribution avec un personnage de plus, dans la forme où l'auteur l'a écrite (liste, table ou texte). */
+export function addToCastValue(value: unknown, name: string): unknown {
+  if (parseCast(value).some(m => nameKey(m.name) === nameKey(name))) return value;
+  if (Array.isArray(value)) return [...value, name];
+  if (typeof value === 'string' && value.trim()) return `${value.trimEnd()}\n${name}`;
+  if (value && typeof value === 'object') return { ...value, [name]: null };
+  return [name];
+}
+
+/** Ceux qui parlent dans le texte sans être dans la distribution, fautes de frappe d'un nom connu écartées. */
+export function castProposals(content: string, cast: CastMember[]): string[] {
+  const counts = new Map<string, number>();
+  for (const name of speakerHistory(content.split('\n'), Infinity)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  return [...findSuspiciousNames(counts, cast)].filter(([, issue]) => issue.kind === 'not-in-cast').map(([name]) => name);
+}
+
 export function hueFor(name: string): number {
   let h = 0;
   for (const ch of nameKey(name)) h = (h * 31 + ch.codePointAt(0)!) >>> 0;

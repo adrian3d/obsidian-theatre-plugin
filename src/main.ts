@@ -5,6 +5,7 @@ import { CharacterHues } from './character-hues';
 import { CharacterIndex } from './characters';
 import { buildEditorExtensions } from './editor';
 import { carnetFeature } from './features/carnet-feature';
+import { castFeature } from './features/cast-feature';
 import { castingFeature } from './features/casting-feature';
 import { characterSheetFeature } from './features/character-sheet-feature';
 import { coherenceFeature } from './features/coherence-feature';
@@ -29,6 +30,7 @@ const FEATURES: Feature[] = [
   structureFeature,
   replyFeature,
   characterSheetFeature,
+  castFeature,
   relationFeature,
   coherenceFeature,
   navigationFeature,

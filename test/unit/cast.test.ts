@@ -11,6 +11,7 @@ import {
   speakerHistory,
   type CastMember,
 } from '../../src/cast';
+import { addToCastValue, castProposals } from '../../src/cast';
 
 const cast = (...names: string[]): CastMember[] => names.map(name => ({ name, description: '' }));
 
@@ -309,5 +310,31 @@ describe('hueFor', () => {
       expect(h).toBeGreaterThanOrEqual(0);
       expect(h).toBeLessThan(360);
     }
+  });
+});
+
+describe('addToCastValue', () => {
+  it('ajoute le personnage dans la forme de la distribution', () => {
+    expect(addToCastValue(['HAMLET, prince'], 'OPHÉLIE')).toEqual(['HAMLET, prince', 'OPHÉLIE']);
+    expect(addToCastValue({ HAMLET: 'prince' }, 'OPHÉLIE')).toEqual({ HAMLET: 'prince', OPHÉLIE: null });
+    expect(addToCastValue('HAMLET\n', 'OPHÉLIE')).toBe('HAMLET\nOPHÉLIE');
+    expect(addToCastValue(undefined, 'OPHÉLIE')).toEqual(['OPHÉLIE']);
+    expect(addToCastValue('', 'OPHÉLIE')).toEqual(['OPHÉLIE']);
+  });
+
+  it('ne double pas un personnage déjà là, à la casse près', () => {
+    const cast = ['HAMLET, prince'];
+    expect(addToCastValue(cast, 'Hamlet')).toBe(cast);
+  });
+});
+
+describe('castProposals', () => {
+  it('propose ceux qui parlent sans être dans la distribution, pas les fautes de frappe', () => {
+    const text = '**HAMLET :** a\n\n**HAMLTE :** b\n\n**ROSE :** c\n\n> **YORICK :** non';
+    expect(castProposals(text, [{ name: 'HAMLET', description: '' }])).toEqual(['ROSE']);
+  });
+
+  it('rien sans distribution déclarée', () => {
+    expect(castProposals('**ROSE :** c', [])).toEqual([]);
   });
 });

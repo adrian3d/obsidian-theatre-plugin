@@ -148,7 +148,9 @@ Vers suivant de la même réplique.
 - `## ` → acte, `### ` → scène, `# ` → titre de la pièce
 - `auteur:` (frontmatter) → auteur, sous le titre à l'export et dans les métadonnées ODT (le réglage « Auteur » n'est que la valeur proposée par « Nouvelle pièce »)
 - `personnages:` (frontmatter) → distribution : liste (`- NOM, description`) ou table
-  (`NOM: description`), lue par `parseCast()` ; dans `index.md` pour une pièce découpée
+  (`NOM: description`), lue par `parseCast()` ; dans `index.md` pour une pièce découpée.
+  C'est la liste des rôles : une fiche y fait entrer son personnage (`createSheet` → `addToCast`), mais un petit rôle
+  y figure sans fiche ; un nom qui parle hors distribution est proposé par notification (`cast-feature.ts`, `castProposals`)
 - Le frontmatter est ignoré par `parseDocument()` ; les filets `---` sont des blocs `rule`
 
 ## Architecture des fichiers source
@@ -206,13 +208,14 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/coherence-query.ts` / `src/coherence-view.ts` | `buildCoherence` (vue, bloc de la fiche), `newKinshipErrors` (vérification avant « Ajouter un lien… ») ; onglet `CoherencePanel.vue` |
 | `src/kinship.ts` / `src/breadcrumbs.ts` | *Purs.* Familles de la pièce (`families` : ancêtre et membres) ; réglages de Breadcrumbs pour la parenté (`missingKinship`, `addKinship`), bloc ` ```breadcrumbs``` ` de l'arbre |
 | `src/breadcrumbs-bridge.ts` / `src/family-tree-page.ts` | Breadcrumbs s'il est activé (`breadcrumbsPlugin`), apprentissage des champs avec l'accord de l'auteur (`ConfirmModal`) ; page `Carnet/Arbre généalogique.md`, qui fait reconstruire le graphe de Breadcrumbs quand la parenté change |
-| `src/carnet-sync.ts` | Pages générées du carnet (`Carnet.md`, `Relations.md`, `Relations.canvas`) remises à jour quand la pièce change, seulement si elles existent ; branché sur `metadataCache.on('changed')` dans `carnet-feature.ts`, au calme |
+| `src/carnet-sync.ts` | Pages générées du carnet (`Carnet.md`, `Relations.md`, `Relations.canvas`, arbre) et pages de répartition des rôles remises à jour quand la pièce change, seulement si elles existent ; branché sur `metadataCache.on('changed')` dans `carnet-feature.ts`, au calme |
 | `src/relation-canvas-file.ts` / `src/relation-matrix-view.ts` | Écriture de `Carnet/Relations.canvas` (`updateRelationCanvas`, moment choisi retenu le temps de la session) ; vue `PlayFileView` de la matrice (`RelationMatrix.vue`) |
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
 | `src/rapport-input.ts` / `src/rapport-suggest.ts` | Autocomplétion d'un repère `> [!rapport] A → B : nature`, étape par étape : analyse pure de la ligne (`rapportInputAt`, `rankCharacters`, `rankNatures`), puis `EditorSuggest` |
 | `src/presence-view.ts` | Coquille `PlayFileView` du tableau de présence montant `PresenceTable.vue` |
 | `src/casting.ts` | *Pur.* Répartition des rôles : `readCasting` (propriétés en capitales de la page = rôles), `analyseCasting` (par comédien : rôles, répliques, mots, scènes, conflits `together` / `quick-change` / `mention` d'après l'ordre des répliques et les didascalies), `issueMessage` |
-| `src/casting-query.ts` / `src/casting-ops.ts` / `src/casting-view.ts` | Hypothèses (`castingPages` : pages `Carnet/Répartition des rôles*.md`), `loadCasting` sur la présence ; `assignRole`, `copyCasting`, `renameRoleInCastings` (appelé par le renommage) ; onglet `PlayFileView` montant `RoleCasting.vue` (`CastingGrid.vue` : grille comédien × scène), hypothèse affichée gardée dans l'état de l'onglet (`page`) |
+| `src/cast-file.ts` | Distribution dans le coffre : `playCast`, `addToCast` (forme de la liste conservée, `addToCastValue`), `speakersOutsideCast` (noms à proposer d'un fichier de la pièce) |
+| `src/casting-query.ts` / `src/casting-ops.ts` / `src/casting-view.ts` | Hypothèses (`castingPages` : pages `Carnet/Répartition des rôles*.md`), `loadCasting` sur la présence ; `assignRole` (ligne gardée à sa place, vide si aucun comédien), `copyCasting`, `renameRoleInCastings` (appelé par le renommage), `syncCastingPages` (une ligne vide par rôle de la distribution, appelé par `refreshCarnetPages`) ; onglet `PlayFileView` montant `RoleCasting.vue` (`CastingGrid.vue` : grille comédien × scène), hypothèse affichée gardée dans l'état de l'onglet (`page`) |
 | `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
 | `src/version-view.ts` | Coquille `VueView` de comparaison montant `VersionDiff.vue` |
 | `src/exporters.ts` | `ExportFormat`, `PlayWriter` (contrat commun des exports) |
