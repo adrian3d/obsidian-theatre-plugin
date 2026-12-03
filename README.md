@@ -244,6 +244,8 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 
 ## Commandes (palette `Ctrl+P`)
 
+Les commandes de la pièce sont proposées depuis tout ce qui en fait partie : une scène, l'index, une fiche, une page du carnet, le tableau des fiches, la carte des relations, ou l'onglet d'une de ses vues. Seules celles qui écrivent au curseur demandent une scène ouverte dans l'éditeur ; « Nouvelle scène… », hors d'une scène, ajoute la scène à la fin de la pièce.
+
 | Commande | Description |
 |----------|-------------|
 | Nouvelle pièce… | Initialiser une nouvelle pièce (titre, auteur, distribution, actes) |

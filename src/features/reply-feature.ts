@@ -9,7 +9,7 @@ import { CHARACTER_RE } from '../parser';
 import { renameCharacterInPlay } from '../play-ops';
 import { formatReadingView } from '../reading-view';
 import { StageSuggest } from '../stage-suggest';
-import type { Feature, FeatureContext } from './feature';
+import { activePlayFile, type Feature, type FeatureContext } from './feature';
 import { attempt } from '../ui/notify';
 import { plural } from '../plural';
 
@@ -52,9 +52,10 @@ export const replyFeature: Feature = ctx => {
     name: 'Renommer un personnage…',
     checkCallback: (checking: boolean) => {
       const view = app.workspace.getActiveViewOfType(MarkdownView);
-      const file = view?.file;
-      if (!view || !file) return false;
-      if (!checking) attempt('Préparation du renommage', () => openRenameCharacter(ctx, file, view.editor.getValue(), null));
+      const file = view?.file ?? activePlayFile(app);
+      if (!file) return false;
+      const content = view?.file === file ? view.editor.getValue() : undefined;
+      if (!checking) attempt('Préparation du renommage', () => openRenameCharacter(ctx, file, content, null));
       return true;
     },
   });
@@ -64,9 +65,9 @@ export const replyFeature: Feature = ctx => {
     name: 'Fiche du personnage…',
     checkCallback: (checking: boolean) => {
       const view = app.workspace.getActiveViewOfType(MarkdownView);
-      const file = view?.file;
-      if (!view || !file) return false;
-      if (!checking) attempt('Ouverture de la fiche', () => openSheetFromView(ctx, view, file));
+      const file = view?.file ?? activePlayFile(app);
+      if (!file) return false;
+      if (!checking) attempt('Ouverture de la fiche', () => openSheetFromView(ctx, view?.file === file ? view : null, file));
       return true;
     },
   });
@@ -93,7 +94,7 @@ async function openInsertCharacter({ app, host }: FeatureContext, editor: Editor
 }
 
 /** Personnages de la pièce, du plus bavard au plus discret, rôles muets de la distribution à la fin. */
-async function charactersByReplies({ host }: FeatureContext, file: TFile, content: string) {
+async function charactersByReplies({ host }: FeatureContext, file: TFile, content: string | undefined) {
   const cast       = await host.characters.playCast(file, content);
   const characters = [...cast.counts].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
   for (const m of cast.cast) {
@@ -102,7 +103,8 @@ async function charactersByReplies({ host }: FeatureContext, file: TFile, conten
   return { cast, characters };
 }
 
-async function openRenameCharacter(ctx: FeatureContext, file: TFile, content: string, from: string | null): Promise<void> {
+/** `content` : le texte de l'éditeur s'il montre `file`, sinon le disque fait foi. */
+async function openRenameCharacter(ctx: FeatureContext, file: TFile, content: string | undefined, from: string | null): Promise<void> {
   const { app, host } = ctx;
   const { cast, characters } = await charactersByReplies(ctx, file, content);
   if (characters.length === 0) {
@@ -121,12 +123,12 @@ async function openRenameCharacter(ctx: FeatureContext, file: TFile, content: st
   }).open();
 }
 
-/** Personnage de la réplique sous le curseur, sinon choix dans la pièce. */
-async function openSheetFromView({ app, host }: FeatureContext, view: MarkdownView, file: TFile): Promise<void> {
-  if (view.getMode() === 'source') {
+/** Personnage de la réplique sous le curseur, sinon choix dans la pièce ; hors de l'éditeur, toujours au choix. */
+async function openSheetFromView({ app, host }: FeatureContext, view: MarkdownView | null, file: TFile): Promise<void> {
+  if (view?.getMode() === 'source') {
     const m = view.editor.getLine(view.editor.getCursor().line).trim().match(CHARACTER_RE);
     if (m) return openCharacterSheet(app, file, m[1].trim());
   }
-  const names = (await host.characters.castFrom(file, view.editor.getValue())).names;
+  const names = (await host.characters.castFrom(file, view?.editor.getValue())).names;
   new CharacterPickerModal(app, names, name => void openCharacterSheet(app, file, name)).open();
 }

@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
 import { Menu, Plugin, TFolder } from '../obsidian';
 import TheatreWriterPlugin from '../../src/main';
+import { PresenceView } from '../../src/presence-view';
+import { DEFAULT_SETTINGS } from '../../src/types';
 
 interface Command {
   id: string;
@@ -89,6 +91,36 @@ describe('TheatreWriterPlugin', () => {
     expect([...fileCommands, 'split-into-files'].map(id => command(id).checkCallback!(true))).toEqual([...fileCommands, 'split-into-files'].map(() => false));
     app.workspace.activeFile = app.file('P/Pièce.md') as never;
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => true));
+  });
+
+  it('hors des scènes : depuis une fiche, une page du carnet, un tableau Bases ou l’onglet d’une vue de la pièce', async () => {
+    const { app, command } = await load({
+      'H/index.md': '# Hamlet\n',
+      'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.',
+      'H/Personnages/HAMLET.md': '# HAMLET\n',
+      'H/Carnet/Fiches personnages.base': 'filters:\n',
+      'Seul.md': '# Seul\n\n### Scène 1\n\n**A :** a',
+      'Seul - Carnet/Répartition des rôles.md': '# Répartition des rôles\n',
+    });
+    const ids = ['go-to-scene', 'presence-table', 'role-casting', 'save-version', 'export-pdf', 'rename-character', 'character-sheet', 'renumber', 'new-scene'];
+    const available = () => ids.filter(id => command(id).checkCallback!(true));
+
+    app.workspace.activeFile = app.file('H/Personnages/HAMLET.md') as never;
+    expect(available()).toEqual(ids);
+    app.workspace.activeFile = app.file('H/Carnet/Fiches personnages.base') as never;
+    expect(available()).toEqual(ids);
+
+    // Une pièce en un seul fichier se renumérote dans l'éditeur, et n'a pas de dossier de scènes.
+    app.workspace.activeFile = app.file('Seul - Carnet/Répartition des rôles.md') as never;
+    expect(available()).toEqual(ids.filter(id => id !== 'renumber' && id !== 'new-scene'));
+    expect(command('split-into-files').checkCallback!(true)).toBe(true);
+
+    app.workspace.activeFile = null;
+    const view = new PresenceView({ app } as never, { settings: DEFAULT_SETTINGS } as never);
+    await view.setState({ file: 'H/Personnages/HAMLET.md' }, {} as never);
+    app.workspace.activeView = view;
+    expect(available()).toEqual(ids);
+    expect(command('split-into-files').checkCallback!(true)).toBe(false);
   });
 
   it('« Nouvelle scène » demande un fichier actif hors de la racine du coffre', async () => {

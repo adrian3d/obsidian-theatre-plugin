@@ -1,5 +1,5 @@
 import { MarkdownView, type App, type TFile } from 'obsidian';
-import { resolvePlay } from '../assembler';
+import { resolvePlayFrom } from '../assembler';
 import { nameKey } from '../cast';
 import { speakerAt } from '../character-card';
 import { prepareExport, type ExportContext } from '../export-context';
@@ -68,7 +68,7 @@ async function openExport(
   app: App, host: TheatreHost, file: TFile, format: ExportFormat, write: Record<ExportFormat, PlayWriter>, role: string | null = null,
 ): Promise<void> {
   const ctx = await prepareExport(app, file);
-  const key = resolvePlay(app, file).castFile?.path ?? file.path;
+  const key = resolvePlayFrom(app, file).castFile?.path ?? file.path;
   new ExportModal(app, {
     ctx,
     format,

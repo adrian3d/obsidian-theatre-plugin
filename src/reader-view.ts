@@ -1,6 +1,6 @@
 import { Component, MarkdownRenderer, TFile } from 'obsidian';
 import { shallowRef } from 'vue';
-import { playScope, playTitle, resolvePlay, sceneBlock } from './assembler';
+import { playEntryFile, playScope, playTitle, sceneBlock, resolvePlayFrom } from './assembler';
 import { PlayFileView } from './ui/play-file-view';
 import PlayReader from './components/PlayReader.vue';
 import { openAt } from './ui/open-at';
@@ -20,8 +20,8 @@ export class PlayReaderView extends PlayFileView {
     const file = this.app.vault.getAbstractFileByPath(this.filePath);
     if (!(file instanceof TFile)) return;
 
-    const play = resolvePlay(this.app, file);
-    this.title = play.root ? await playTitle(this.app, play.root) : file.basename;
+    const play = resolvePlayFrom(this.app, file);
+    this.title = play.root ? await playTitle(this.app, play.root) : playEntryFile(this.app, file).basename;
     this.playScope = playScope(play);
     this.show(PlayReader, () => ({
       title:    this.title,
@@ -44,7 +44,7 @@ export class PlayReaderView extends PlayFileView {
 
     this.rendered?.unload();
     const component = this.rendered = this.addChild(new Component());
-    const play = resolvePlay(this.app, file);
+    const play = resolvePlayFrom(this.app, file);
     let currentAct: string | null = null;
 
     for (const scene of play.files) {

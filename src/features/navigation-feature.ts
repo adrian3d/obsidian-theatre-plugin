@@ -1,5 +1,7 @@
 import { MarkdownView } from 'obsidian';
+import { playEntryFile } from '../assembler';
 import { SceneSuggestModal, sceneTargets, stepScene } from '../navigation';
+import { attempt } from '../ui/notify';
 import { activePlayFile, type Feature } from './feature';
 
 /** Scène suivante, précédente, « Aller à la scène… ». */
@@ -27,9 +29,12 @@ export const navigationFeature: Feature = ({ plugin, app }) => {
       const file = activePlayFile(app);
       if (!file) return false;
       if (checking) return true;
+      const entry   = playEntryFile(app, file);
       const view    = app.workspace.getActiveViewOfType(MarkdownView);
-      const content = view?.file?.path === file.path ? view.editor.getValue() : null;
-      new SceneSuggestModal(app, sceneTargets(app, file, content)).open();
+      attempt('Liste des scènes', async () => {
+        const content = view?.file?.path === entry.path ? view.editor.getValue() : await app.vault.cachedRead(entry);
+        new SceneSuggestModal(app, sceneTargets(app, entry, content)).open();
+      });
       return true;
     },
   });

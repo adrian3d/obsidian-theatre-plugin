@@ -63,8 +63,10 @@ une prop (`browse` de l'export, `render` de la relecture, qui écrit le rendu Ma
 - Les modules ne dépendent pas de la classe du plugin mais de `TheatreHost` (`host.ts`), et seulement de la part qu'ils
   utilisent (`Pick<TheatreHost, 'app' | 'settings'>`…). Le plugin implémente `TheatreHost`.
 - Les identifiants de commande sont publics (raccourcis des utilisateurs) : `test/unit/plugin.test.ts` les fige.
-- Une commande de la pièce n'est proposée que dans un fichier de pièce : `activePlayFile()` (`features/feature.ts`), mêmes critères
-  que les documents de théâtre (`personnages:`, index de pièce, fiche ou carnet d'une pièce, deux répliques).
+- Une commande de la pièce n'est proposée que dans un fichier de pièce : `activePlayFile()` (`features/feature.ts`) : fichier d'un dossier
+  annexe (fiche, carnet, `.base`, `.canvas` : remplacé par le fichier de la pièce s'il n'est pas du Markdown), note aux critères des documents
+  de théâtre (`personnages:`, index de pièce, deux répliques), ou fichier de l'onglet actif d'une `PlayFileView` (`playFile()`).
+  Seules les commandes qui écrivent au curseur restent liées à l'éditeur.
 
 ### Tests
 
@@ -275,11 +277,16 @@ import type { Block } from './types';
 import { parseDocument } from './parser';
 ```
 
-### `resolvePlay(app, file)`
+### `resolvePlay(app, file)`, `resolvePlayFrom`, `playEntryFile`
 Situe un fichier dans sa pièce (`root`, `castFile`, `files` dans l'ordre). Priorité :
 1. fichier avec son propre titre `#` (hors `index.md`) → pièce en un seul fichier, même si son dossier contient d'autres pièces ;
 2. `index.md` « de pièce » (titre `#` ou `personnages:`) dans le dossier parent, puis grand-parent (`indexed: true`) ;
 3. sinon heuristique `looksLikePlayFolder()` (≥ 2 `.md` non-index, ou sous-dossiers), plafonnée à 300 fichiers.
+
+Une fiche ou une page du carnet a son propre titre `#` : `resolvePlay` la prendrait pour une pièce sans scène. Tout ce qui peut
+partir d'un fichier quelconque de la pièce (vues, requêtes, export, versions, commandes) passe par `resolvePlayFrom` (dossiers annexes
+d'abord), et lit le fichier de la pièce par `playEntryFile` pour une pièce en un seul fichier. `resolvePlay` seul reste pour l'éditeur
+(`isTheatreDoc`) et ce qui ne vise que les fichiers de scène (`speakersOutsideCast`).
 
 ### Documents de théâtre
 Entrée, guillemets et vérifications ne s'appliquent qu'aux documents de théâtre (`isTheatreDoc`) :
@@ -324,7 +331,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | ID | Raccourci | Description |
 |---|---|---|
 | `new-play` | — | Initialiser une nouvelle pièce (distribution écrite dans le frontmatter) |
-| `new-scene` | — | Nouvelle scène, à la fin ou après la scène ouverte (disponible si fichier dans un sous-dossier) |
+| `new-scene` | — | Nouvelle scène, à la fin ou après la scène ouverte (fichier dans un sous-dossier) ; depuis l'index, une fiche, le carnet ou une vue d'une pièce découpée, dans le dossier de sa dernière scène (`newSceneFolder`) |
 | `insert-character-line` | Mod+Shift+R | Insérer une réplique |
 | `insert-stage-direction` | Mod+Shift+D | Insérer une didascalie |
 | `insert-scene` | — | Insérer une scène numérotée au curseur |

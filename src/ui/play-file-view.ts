@@ -1,4 +1,4 @@
-import { debounce, type ViewStateResult } from 'obsidian';
+import { TFile, debounce, type ViewStateResult } from 'obsidian';
 import { VueView } from './vue-view';
 
 /** Délai après la dernière modification d'un fichier de la pièce avant de rafraîchir la vue. */
@@ -16,6 +16,12 @@ export abstract class PlayFileView extends VueView {
 
   protected abstract openPlay(): Promise<void>;
   protected abstract playChanged(): Promise<void>;
+
+  /** Le fichier d'où la vue a été ouverte : les commandes de la pièce restent proposées quand l'onglet a le focus. */
+  playFile(): TFile | null {
+    const file = this.app.vault.getAbstractFileByPath(this.filePath);
+    return file instanceof TFile ? file : null;
+  }
 
   getState(): Record<string, unknown> {
     return { file: this.filePath };

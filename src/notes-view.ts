@@ -3,7 +3,7 @@ import { openAt } from './ui/open-at';
 import { loadPlayNotes, type NotesData } from './notes-query';
 import { LiveQuery } from './ui/live-query';
 import { PlayFileView } from './ui/play-file-view';
-import { playScope, resolvePlay } from './assembler';
+import { playScope, resolvePlayFrom } from './assembler';
 import NotesPanel from './components/NotesPanel.vue';
 
 export const NOTES_VIEW_TYPE = 'theatre-notes-view';
@@ -39,7 +39,7 @@ export class NotesView extends PlayFileView {
   private async loadNotes(): Promise<NotesData> {
     const file = this.app.vault.getAbstractFileByPath(this.filePath);
     if (!(file instanceof TFile)) return MISSING;
-    this.playScope = playScope(resolvePlay(this.app, file));
+    this.playScope = playScope(resolvePlayFrom(this.app, file));
     const data = await loadPlayNotes(this.app, file);
     this.title = data.title;
     return data;

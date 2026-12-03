@@ -1,5 +1,5 @@
 import { App, FuzzySuggestModal, TFile, TFolder, normalizePath } from 'obsidian';
-import { assemblePlay, editorContent, ensureFolder, resolvePlay, safeFilename, sideFolderPath } from './assembler';
+import { assemblePlay, editorContent, ensureFolder, playEntryFile, safeFilename, sideFolderPath, resolvePlayFrom } from './assembler';
 import { saveOpenViews } from './play-ops';
 import { splitFrontmatter } from './parser';
 
@@ -10,8 +10,9 @@ export interface PlayVersion {
 }
 
 /** Texte de toute la pièce tel qu'il est maintenant (assemblé si elle est découpée), sans frontmatter. */
-export async function currentPlayText(app: App, file: TFile): Promise<string> {
-  const play = resolvePlay(app, file);
+export async function currentPlayText(app: App, from: TFile): Promise<string> {
+  const file = playEntryFile(app, from);
+  const play = resolvePlayFrom(app, file);
   if (play.root) {
     await saveOpenViews(app, play.files);
     return assemblePlay(app, play.root);
@@ -26,7 +27,7 @@ const stamp = (d: Date) => {
 };
 
 export async function saveVersion(app: App, file: TFile, label: string): Promise<TFile> {
-  const folder = sideFolderPath(resolvePlay(app, file), 'Versions');
+  const folder = sideFolderPath(resolvePlayFrom(app, file), 'Versions');
   await ensureFolder(app, folder);
   const now  = new Date();
   const base = normalizePath(`${folder}/${safeFilename(`${stamp(now)} - ${label}`)}`);
@@ -38,7 +39,7 @@ export async function saveVersion(app: App, file: TFile, label: string): Promise
 }
 
 export function listVersions(app: App, file: TFile): PlayVersion[] {
-  const folder = app.vault.getAbstractFileByPath(sideFolderPath(resolvePlay(app, file), 'Versions'));
+  const folder = app.vault.getAbstractFileByPath(sideFolderPath(resolvePlayFrom(app, file), 'Versions'));
   if (!(folder instanceof TFolder)) return [];
   return folder.children
     .filter((c): c is TFile => c instanceof TFile && c.extension === 'md')

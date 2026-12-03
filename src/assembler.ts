@@ -187,6 +187,16 @@ export function resolvePlayFrom(app: App, file: TFile): PlayInfo {
   return sidePlay(app, file) ?? resolvePlay(app, file);
 }
 
+/**
+ * Le fichier à lire pour la pièce de `file` : lui-même, sauf depuis un dossier annexe (fiche, carnet, version),
+ * d'où l'on revient au fichier de la pièce. Une fiche a son propre titre `#` : lue telle quelle, elle passerait
+ * pour une pièce en un seul fichier, sans scène.
+ */
+export function playEntryFile(app: App, file: TFile): TFile {
+  const side = sidePlay(app, file);
+  return side ? side.files[0] ?? side.castFile ?? file : file;
+}
+
 /** La pièce d'un fichier rangé dans un de ses dossiers annexes ; null pour un fichier rangé ailleurs. */
 export function sidePlay(app: App, file: TFile): PlayInfo | null {
   for (let folder = file.parent; folder && !folder.isRoot(); folder = folder.parent) {

@@ -1,5 +1,5 @@
 import { TFile, type App } from 'obsidian';
-import { editorContent, playScope, playTitle, resolvePlay } from './assembler';
+import { editorContent, playEntryFile, playScope, playTitle, resolvePlayFrom } from './assembler';
 import { hueFor, nameKey, parseCast } from './cast';
 import { playGroupHues } from './character-hues';
 import { sceneNumberOf } from './numbering';
@@ -31,7 +31,7 @@ export interface PresenceResult {
 }
 
 async function readScenes(app: App, file: TFile): Promise<PlayScene[]> {
-  const play = resolvePlay(app, file);
+  const play = resolvePlayFrom(app, file);
   const read = async (f: TFile) => editorContent(app, f) ?? await app.vault.cachedRead(f);
 
   if (!play.root) return splitScenes(await read(file)).map(s => ({ ...s, file, line: s.line }));
@@ -59,9 +59,10 @@ function actSpans(scenes: PlayScene[]): PresenceData['acts'] {
   return acts.some(a => a.title) ? acts : [];
 }
 
-export async function loadPresence(app: App, file: TFile, colors: boolean): Promise<PresenceResult> {
+export async function loadPresence(app: App, from: TFile, colors: boolean): Promise<PresenceResult> {
+  const file   = playEntryFile(app, from);
   const empty  = { scenes: [], acts: [], rows: [], maxWords: 0 };
-  const play   = resolvePlay(app, file);
+  const play   = resolvePlayFrom(app, file);
   const title  = play.root ? await playTitle(app, play.root) : file.basename;
   const scope  = playScope(play);
   const scenes = await readScenes(app, file);

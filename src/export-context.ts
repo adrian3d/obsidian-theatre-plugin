@@ -1,6 +1,6 @@
 import { App, TFile } from 'obsidian';
 import { parseDocument } from './parser';
-import { assemblePlay, editorContent, playTitle, resolvePlay } from './assembler';
+import { assemblePlay, editorContent, playEntryFile, playTitle, resolvePlayFrom } from './assembler';
 import { parseCast, type CastMember } from './cast';
 import { saveOpenViews } from './play-ops';
 
@@ -25,8 +25,9 @@ export interface ExportContext {
  * et calcule le nom de fichier par défaut. Le texte est celui des éditeurs ouverts, comme pour
  * une version : les dernières secondes de frappe ne sont pas encore sur le disque.
  */
-export async function prepareExport(app: App, file: TFile): Promise<ExportContext> {
-  const play = resolvePlay(app, file);
+export async function prepareExport(app: App, from: TFile): Promise<ExportContext> {
+  const file = playEntryFile(app, from);
+  const play = resolvePlayFrom(app, file);
   const properties = play.castFile ? app.metadataCache.getFileCache(play.castFile)?.frontmatter : undefined;
   const cast   = parseCast(properties?.personnages);
   const author = typeof properties?.auteur === 'string' ? properties.auteur.trim() : '';

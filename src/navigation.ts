@@ -1,5 +1,5 @@
 import { App, FuzzySuggestModal, MarkdownView, Notice, TFile } from 'obsidian';
-import { resolvePlay } from './assembler';
+import { resolvePlayFrom } from './assembler';
 import { ACT_RE, SCENE_RE, frontmatterLineCount } from './parser';
 
 export interface SceneTarget {
@@ -11,7 +11,7 @@ export interface SceneTarget {
 }
 
 export function sceneTargets(app: App, file: TFile, content: string | null): SceneTarget[] {
-  const play = resolvePlay(app, file);
+  const play = resolvePlayFrom(app, file);
   if (play.root) {
     return play.files.map(f => ({
       label:   f.parent && f.parent !== play.root ? `${f.parent.name} › ${f.basename}` : f.basename,

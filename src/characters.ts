@@ -1,5 +1,5 @@
 import type { App, TFile } from 'obsidian';
-import { resolvePlay, resolvePlayFrom, type PlayInfo } from './assembler';
+import { resolvePlayFrom, type PlayInfo } from './assembler';
 import { nameKey, parseCast, rankSpeakers, speakerHistory, type CastMember } from './cast';
 import { characterStats, totals } from './stats';
 import { collectStageDirections, mergeUsage, type StageUsage } from './stages';
@@ -61,7 +61,7 @@ export class CharacterIndex {
   }
 
   async playCast(file: TFile, liveContent?: string): Promise<PlayCast> {
-    const play  = resolvePlay(this.app, file);
+    const play  = resolvePlayFrom(this.app, file);
     const scans = await Promise.all(play.files.map(f =>
       f.path === file.path && liveContent !== undefined ? scanContent(liveContent, 0) : this.scan(f),
     ));
