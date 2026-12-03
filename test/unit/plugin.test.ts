@@ -50,6 +50,7 @@ describe('TheatreWriterPlugin', () => {
       ['open-distribution', 'Tableau des fiches (Bases)', null],
       ['read-play', 'Relecture de la pièce', null],
       ['presence-table', 'Tableau de présence', null],
+      ['role-casting', 'Répartition des rôles', null],
       ['rename-character', 'Renommer un personnage…', null],
       ['character-sheet', 'Fiche du personnage…', null],
       ['complete-character-sheets', 'Créer et compléter les fiches personnages', null],
@@ -72,14 +73,14 @@ describe('TheatreWriterPlugin', () => {
     ].sort(byId));
   });
 
-  it('enregistre les huit vues', async () => {
+  it('enregistre les neuf vues', async () => {
     const { views } = await load();
-    expect(views.sort()).toEqual(['theatre-character-panel', 'theatre-coherence-view', 'theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
+    expect(views.sort()).toEqual(['theatre-casting-view', 'theatre-character-panel', 'theatre-coherence-view', 'theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
   });
 
   it('les commandes de la pièce ne sont proposées que dans un fichier Markdown d’une pièce', async () => {
     const { app, command } = await load({ 'P/Pièce.md': PIECE, 'P/image.png': '', 'Courses.md': '# Courses\n\n## Marché\n' });
-    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-epub', 'export-role'];
+    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'role-casting', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-epub', 'export-role'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;

@@ -178,6 +178,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 - Statistiques de la **pièce entière**, comme les autres vues, depuis n'importe lequel de ses fichiers
 - Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol, ou hors d'une scène (débit réglable)
 - **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris, rangés par groupe s'ils en ont un ; la ligne de chaque groupe donne sa part des mots, scène par scène ; un menu n'affiche qu'un groupe.
+- **Répartition des rôles** : un comédien par rôle, enregistré dans `Carnet/Répartition des rôles.md` (une propriété `PERSONNAGE: Comédien` par rôle). L'onglet signale, scène par scène, le comédien attendu deux fois : deux de ses rôles qui se donnent la réplique (incohérent), qui se succèdent dans la scène (changement rapide), ou dont l'un n'est nommé que dans une didascalie (à vérifier). Puis les chiffres de chaque comédien (rôles, répliques, scènes, part des mots, durée) et une grille comédien × scène. « Nouvelle hypothèse » copie la page pour comparer plusieurs répartitions.
 
 ### ✍️ Objectif d'écriture
 
@@ -264,6 +265,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Cohérence de la pièce | Parenté, liens, rapports et présence : ce qui cloche |
 | Arbre généalogique (Breadcrumbs) | Familles en arbre, si Breadcrumbs est installé |
 | Tableau de présence | Scènes × personnages |
+| Répartition des rôles | Un comédien par rôle : conflits de présence, chiffres par comédien |
 | Enregistrer une version de la pièce… | Figer la pièce sous un nom |
 | Comparer avec une version… | Différences depuis une version |
 | Insérer une note (non exportée) | Commentaire `%% … %%` sur la sélection ou au curseur |

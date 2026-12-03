@@ -28,7 +28,7 @@
   <main>
     <h1>Notes et statistiques</h1>
     <p class="lede">Les notes de l’auteur, le temps de parole, la présence en scène et l’objectif d’écriture du jour.</p>
-    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#notes">Les notes de l’auteur</a></li><li><a href="#statistiques">Le panneau des statistiques</a></li><li><a href="#objectif">L’objectif d’écriture</a></li><li><a href="#barre-etat">La barre d’état</a></li><li><a href="#presence">Le tableau de présence</a></li></ul></div>
+    <div class="toc"><strong>Dans ce chapitre</strong><ul><li><a href="#notes">Les notes de l’auteur</a></li><li><a href="#statistiques">Le panneau des statistiques</a></li><li><a href="#objectif">L’objectif d’écriture</a></li><li><a href="#barre-etat">La barre d’état</a></li><li><a href="#presence">Le tableau de présence</a></li><li><a href="#repartition">La répartition des rôles</a></li></ul></div>
 <h2 id="notes">Les notes de l’auteur<a class="anchor" href="#notes" aria-label="Lien vers cette section">#</a></h2>
 
 <p>Les notes restent dans le texte, à leur place, mais ne sortent jamais à l’export et ne comptent ni dans les statistiques, ni dans la durée, ni dans le tableau de présence.</p>
@@ -95,6 +95,30 @@ et reprendre au matin.
   <span class="label">À quoi ça sert</span>
   <p>Repérer un personnage absent trop longtemps, une scène où tout le monde parle à la fois, ou préparer le planning des répétitions : qui doit venir pour quelle scène.</p>
 </div>
+
+<h2 id="repartition">La répartition des rôles<a class="anchor" href="#repartition" aria-label="Lien vers cette section">#</a></h2>
+
+<p><b>Répartition des rôles</b> ouvre un onglet où l’on essaie une distribution entre comédiens : un comédien par rôle, saisi en face de chaque personnage (les noms déjà employés sont proposés). Les choix sont enregistrés dans la page <code>Carnet/Répartition des rôles.md</code>, créée au premier rôle attribué : une propriété par rôle, le nom du personnage en capitales, et le comédien qui le joue. La page se modifie aussi à la main.</p>
+
+<p>Dès qu’un comédien joue plusieurs rôles, l’onglet vérifie, scène par scène, qu’il n’est jamais attendu deux fois :</p>
+<ul>
+  <li><b>Incohérent</b> : deux de ses rôles se donnent la réplique, ou parlent l’un juste après l’autre ;</li>
+  <li><b>Changement rapide</b> : l’un quitte la scène avant que l’autre parle, d’autres répliques entre les deux ;</li>
+  <li><b>À vérifier</b> : l’un ne parle pas mais est nommé dans une didascalie de la scène, comme un rôle muet.</li>
+</ul>
+<p>Viennent ensuite les chiffres de chaque comédien (rôles, répliques, scènes, part des mots, mots et durée au survol) et la grille de présence comédien × scène : une case cerclée ou colorée signale un conflit, « muet » une présence sans réplique. Un clic sur une case ou sur le nom d’une scène l’ouvre.</p>
+
+<figure>
+  <img src="img/51-repartition.webp" width="1396" height="1021" alt="Quatre comédiens pour six rôles" loading="lazy">
+  <figcaption><b>Quatre comédiens pour six rôles.</b> Inès Fabre joue CLAIRE et ROSE, qui ne se croisent jamais. Julien Perrin joue ANSELME et UN MARIN : le marin, muet, est nommé dans la didascalie de l’aube, où ANSELME parle. À vérifier.</figcaption>
+</figure>
+
+<p>Pour comparer plusieurs hypothèses, <b>Nouvelle hypothèse</b> copie la page affichée en « Répartition des rôles 2 », « 3 »… ; le menu de la barre d’outils passe de l’une à l’autre, <b>Ouvrir la page</b> l’affiche. Renommer un personnage renomme aussi son rôle dans chaque hypothèse.</p>
+
+<figure>
+  <img src="img/51b-repartition-conflits.webp" width="1376" height="177" alt="Une troupe de trois : Lucas Moreau jouerait PAUL et ANSELME, mais ils se parlent à l’école" loading="lazy">
+  <figcaption><b>Une troupe de trois</b> : Lucas Moreau jouerait PAUL et ANSELME, mais ils se parlent à l’école.</figcaption>
+</figure>
     <div class="pager"><a class="prev" href="relations.html"><small>← Précédent</small>Relations entre personnages</a><a class="next" href="versions.html"><small>Suivant →</small>Versions de la pièce</a></div>
   </main>
   <script src="site.js"></script>

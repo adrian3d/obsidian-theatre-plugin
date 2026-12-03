@@ -5,6 +5,7 @@ import { CharacterHues } from './character-hues';
 import { CharacterIndex } from './characters';
 import { buildEditorExtensions } from './editor';
 import { carnetFeature } from './features/carnet-feature';
+import { castingFeature } from './features/casting-feature';
 import { characterSheetFeature } from './features/character-sheet-feature';
 import { coherenceFeature } from './features/coherence-feature';
 import { exportFeature } from './features/export-feature';
@@ -34,6 +35,7 @@ const FEATURES: Feature[] = [
   notesFeature,
   carnetFeature,
   viewFeature,
+  castingFeature,
   versionFeature,
   exportFeature,
   helpFeature,

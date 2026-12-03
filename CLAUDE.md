@@ -109,6 +109,7 @@ Les mêmes mots partout : commandes, fenêtres, vues, notifications, README et g
 - **lien** : relation fixe, propriété de la fiche (`parents`, `enfants`, `conjoint`, `fratrie` ; `relations` s'affiche « Autres liens ») ;
 - **rapport** : relation qui évolue ; **repère** : l'encadré `> [!rapport]` qui le note dans la scène (« Noter un rapport… ») ;
 - **distribution** : la propriété `personnages:` de la pièce, rien d'autre ; le tableau Bases des fiches est le « tableau des fiches » ;
+  qui joue quel rôle est la **répartition des rôles**, entre **comédiens** ; chaque page de répartition est une **hypothèse** ;
 - **nom d'une commande** : celle qui ouvre une vue ou une page porte le nom de ce qu'elle ouvre, celui de son onglet
   (« Statistiques », « Relecture de la pièce ») ; le verbe est réservé à ce qui modifie (« Insérer une note », « Noter un rapport… ») ;
   « … » quand la commande demande encore quelque chose avant d'agir (fenêtre, liste de choix) ;
@@ -210,6 +211,8 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
 | `src/rapport-input.ts` / `src/rapport-suggest.ts` | Autocomplétion d'un repère `> [!rapport] A → B : nature`, étape par étape : analyse pure de la ligne (`rapportInputAt`, `rankCharacters`, `rankNatures`), puis `EditorSuggest` |
 | `src/presence-view.ts` | Coquille `PlayFileView` du tableau de présence montant `PresenceTable.vue` |
+| `src/casting.ts` | *Pur.* Répartition des rôles : `readCasting` (propriétés en capitales de la page = rôles), `analyseCasting` (par comédien : rôles, répliques, mots, scènes, conflits `together` / `quick-change` / `mention` d'après l'ordre des répliques et les didascalies), `issueMessage` |
+| `src/casting-query.ts` / `src/casting-ops.ts` / `src/casting-view.ts` | Hypothèses (`castingPages` : pages `Carnet/Répartition des rôles*.md`), `loadCasting` sur la présence ; `assignRole`, `copyCasting`, `renameRoleInCastings` (appelé par le renommage) ; onglet `PlayFileView` montant `RoleCasting.vue` (`CastingGrid.vue` : grille comédien × scène), hypothèse affichée gardée dans l'état de l'onglet (`page`) |
 | `src/versions.ts` | Versions de la pièce : enregistrement, liste, texte courant (`currentPlayText`) |
 | `src/version-view.ts` | Coquille `VueView` de comparaison montant `VersionDiff.vue` |
 | `src/exporters.ts` | `ExportFormat`, `PlayWriter` (contrat commun des exports) |
@@ -224,7 +227,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/epub/` | EPUB : `book.ts` (sections par acte et scène, `chapters` : un fichier par acte, et par scène si `sceneNewPage`, `toc`), `package.ts` (conteneur, OPF, `nav.xhtml`, `toc.ncx` pour les liseuses EPUB 2), `css.ts` (`epubCss` : tailles en em, retraits en proportion de la largeur) |
 | `src/zip-writer.ts` | Générateur ZIP sans dépendance externe |
 | `src/modals/` | Coquilles `VueModal`, une par fichier : insertion de réplique, export, nouvelle pièce, nouvelle scène, renommage, version, raccourcis ; `VaultFolderModal` (choix d'un dossier) |
-| `src/components/*.vue` | UI Vue : `ModalButtons` (boutons de toutes les fenêtres), `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `RelationMatrix` (`GroupMatrix` : vue par groupe), `VersionDiff` |
+| `src/components/*.vue` | UI Vue : `ModalButtons` (boutons de toutes les fenêtres), `RoleCasting` (`CastingGrid`), `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `RelationMatrix` (`GroupMatrix` : vue par groupe), `VersionDiff` |
 | `src/stats-view.ts` | Coquille `VueView` montant `StatsPanel.vue`, données par `LiveQuery` |
 | `src/reader-view.ts` | Coquille `PlayFileView` « Relecture de la pièce » montant `PlayReader.vue` (rendu Markdown d'Obsidian) |
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
@@ -249,14 +252,14 @@ Titre de la pièce/
     Scène 1 - Nom.md
   Personnages/          ← fiches (character-sheets.ts)
   Versions/             ← versions enregistrées (versions.ts)
-  Carnet/               ← fiches de travail (carnet.ts) : Carnet.md, Lieux/, Accessoires/…
+  Carnet/               ← fiches de travail (carnet.ts) : Carnet.md, Lieux/, Accessoires/…, Répartition des rôles.md
 ```
 
 Une pièce sans actes donne ses scènes directement à la racine du dossier. Dans une pièce avec actes, les fichiers à la racine sont les scènes d'avant le premier acte (le prologue) : `playSceneFiles()` et `assemblePlay()` les placent en tête. Un acte sans scènes garde son texte dans `Acte/index.md` (`## Titre` puis le texte), que l'assemblage reprend à sa place parmi les actes. Pour une pièce en un seul
 fichier `Pièce.md`, les dossiers annexes sont `Pièce - Personnages/`, `Pièce - Versions/` et `Pièce - Carnet/` à côté
 (`sideFolderPath`). Depuis un fichier d'un dossier annexe, `resolvePlayFrom()` retrouve la pièce (`sidePlay()` : null hors d'un dossier annexe).
 
-Relations : les **liens** fixes sont des propriétés de la fiche (`parents`, `enfants`, `conjoint`, `fratrie`, `relations`) ; les **rapports** qui évoluent sont des encadrés `> [!rapport] A → B : nature` dans la scène où ils changent (encadrés, donc exclus de l'export), datés par leur place. Renommer un personnage renomme sa fiche (`renameCharacterSheet`, fusion si la cible existe) et toujours les repères. Les commandes qui s'appuient sur un plugin du cœur (Bases, Canvas) passent par `corePluginEnabled()`, sur un plugin communautaire par une passerelle qui vérifie ce qu'il expose (`breadcrumbs-bridge.ts`) ; toucher aux réglages d'un autre plugin demande l'accord de l'auteur. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
+Relations : les **liens** fixes sont des propriétés de la fiche (`parents`, `enfants`, `conjoint`, `fratrie`, `relations`) ; les **rapports** qui évoluent sont des encadrés `> [!rapport] A → B : nature` dans la scène où ils changent (encadrés, donc exclus de l'export), datés par leur place. Renommer un personnage renomme sa fiche (`renameCharacterSheet`, fusion si la cible existe), toujours les repères, et son rôle dans chaque répartition des rôles (`renameRoleInCastings`). Les commandes qui s'appuient sur un plugin du cœur (Bases, Canvas) passent par `corePluginEnabled()`, sur un plugin communautaire par une passerelle qui vérifie ce qu'il expose (`breadcrumbs-bridge.ts`) ; toucher aux réglages d'un autre plugin demande l'accord de l'auteur. `sortedSubfolders()` écarte ces dossiers : ils ne sont jamais lus comme des actes.
 
 **Règle d'or** : l'assemblage (export ODT, stats, relecture, personnages…) se fait **toujours par scan physique** des dossiers, jamais en suivant les liens de `index.md`. Ajouter une scène = créer le fichier dans le bon dossier, c'est tout ; les liens de l'index ne servent qu'à la navigation et sont régénérés depuis le scan.
 
@@ -336,6 +339,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `play-coherence` | — | Onglet « Cohérence de la pièce » (`coherence-view.ts`) |
 | `family-tree` | — | `Carnet/Arbre généalogique.md`, arbres dessinés par Breadcrumbs (si ce plugin communautaire est actif) |
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
+| `role-casting` | — | Répartition des rôles entre comédiens : conflits de présence, chiffres par comédien (`casting-view.ts`) |
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
 | `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |
 | `new-carnet-sheet` / `open-carnet` | — | Nouvelle fiche, personnage compris (`SHEET_CHOICES`) / page d'accueil du carnet (`carnet.ts`) |

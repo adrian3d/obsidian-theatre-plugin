@@ -3,6 +3,7 @@ import { resolvePlay, sortedMdFiles, sortedSubfolders, resolvePlayFrom } from '.
 import { nameKey, parseCast } from './cast';
 import { rebuildIndex, type IndexSection } from './index-content';
 import { sceneNumberOf, setFirstSceneNumber, withSceneNumber } from './numbering';
+import { renameRoleInCastings } from './casting-ops';
 import { renameCharacterSheet, type SheetRename } from './character-sheets';
 import { renameInCastValue, renameInContent } from './rename';
 import type { TheatreSettings } from './types';
@@ -175,6 +176,7 @@ export async function renameCharacterInPlay(
     const renamed = settings.characters.map(c => (nameKey(c) === nameKey(from) ? to : c));
     settings.characters = [...new Set(renamed)];
   }
+  await renameRoleInCastings(app, play, from, to);
   summary.sheet = await renameCharacterSheet(app, play, from, to);
   return summary;
 }
