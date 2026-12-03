@@ -53,7 +53,7 @@ describe('TheatreWriterPlugin', () => {
       ['role-casting', 'Répartition des rôles', null],
       ['rename-character', 'Renommer un personnage…', null],
       ['character-sheet', 'Fiche du personnage…', null],
-      ['complete-character-sheets', 'Créer et compléter les fiches personnages', null],
+      ['complete-character-sheets', 'Créer et compléter les fiches personnages…', null],
       ['character-panel', 'Panneau du personnage', null],
       ['mark-relation', 'Noter un rapport…', null],
       ['add-link', 'Ajouter un lien entre personnages…', null],

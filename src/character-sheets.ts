@@ -88,22 +88,40 @@ export class CharacterPickerModal extends FuzzySuggestModal<string> {
   }
 }
 
-/**
- * Une fiche pour chaque personnage de la pièce (distribution et répliques) qui n'en a pas ;
- * les fiches écrites avant le bloc « Dans la pièce » le reçoivent.
- */
-export async function completeCharacterSheets(app: App, from: TFile): Promise<{ created: number; completed: number }> {
+export interface SheetPlan {
+  /** Personnages de la pièce (distribution et répliques) sans fiche, dans l'ordre de la présence. */
+  missing:  { name: string; replies: number }[];
+  /** Fiches écrites avant le bloc « Dans la pièce ». */
+  outdated: TFile[];
+}
+
+export async function sheetPlan(app: App, from: TFile): Promise<SheetPlan> {
   const play   = resolvePlayFrom(app, from);
   const anchor = play.castFile ?? play.files[0];
-  const names  = (await loadPresence(app, anchor, false)).data.rows.map(r => r.name);
-  let created = 0, completed = 0;
-  for (const name of names) {
-    const sheet = app.vault.getAbstractFileByPath(sheetPath(play, name));
+  const rows   = (await loadPresence(app, anchor, false)).data.rows;
+  const plan: SheetPlan = { missing: [], outdated: [] };
+  for (const row of rows) {
+    const sheet = app.vault.getAbstractFileByPath(sheetPath(play, row.name));
     if (!(sheet instanceof TFile)) {
-      await createSheet(app, play, name);
-      created++;
+      plan.missing.push({ name: row.name, replies: row.total });
       continue;
     }
+    const content = await app.vault.read(sheet);
+    if (withPresenceBlock(content) !== content) plan.outdated.push(sheet);
+  }
+  return plan;
+}
+
+/** Crée les fiches des personnages choisis ; les anciennes fiches reçoivent le bloc « Dans la pièce ». */
+export async function completeCharacterSheets(app: App, from: TFile, names: string[], outdated: TFile[]): Promise<{ created: number; completed: number }> {
+  const play = resolvePlayFrom(app, from);
+  let created = 0, completed = 0;
+  for (const name of names) {
+    if (app.vault.getAbstractFileByPath(sheetPath(play, name)) instanceof TFile) continue;
+    await createSheet(app, play, name);
+    created++;
+  }
+  for (const sheet of outdated) {
     const content = await app.vault.read(sheet);
     const next    = withPresenceBlock(content);
     if (next === content) continue;

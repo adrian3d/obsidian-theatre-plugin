@@ -86,7 +86,7 @@ L'éditeur souligne (infobulle au survol) :
 
 - **Propriétés** : `personnage`, `âge`, `emploi`, `groupe`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview. Le `groupe` (une famille, un camp) range les personnages par blocs dans le tableau de présence, la matrice des relations et le tableau des fiches.
 - **Dans la pièce** : le bloc ` ```theatre-personnage``` ` de la fiche affiche, à jour, ses répliques, ses mots et sa durée, les scènes où il parle (un clic ouvre la scène), sa première et sa dernière apparition, et les personnages avec qui il partage la scène (un clic ouvre leur fiche). Rien n'est écrit dans la fiche : le bloc se recalcule à l'affichage et quand une scène change.
-- Commande **« Créer et compléter les fiches personnages »** : une fiche pour chaque personnage de la distribution ou des répliques qui n'en a pas, et le bloc « Dans la pièce » ajouté aux fiches écrites avant lui.
+- Commande **« Créer et compléter les fiches personnages… »** : la liste des personnages de la distribution ou des répliques qui n'ont pas de fiche, tous cochés ; décochez les petits rôles qui s'en passent. Les fiches écrites avant le bloc « Dans la pièce » le reçoivent.
 - Commande **« Panneau du personnage »** : un panneau latéral qui suit le curseur et montre le personnage de la réplique en cours (description, âge, emploi, groupe, liens), ses rapports en vigueur dans la scène, dans les deux sens, et ses trois répliques précédentes ; chaque élément est cliquable.
 
 ```
@@ -257,7 +257,7 @@ Une fois l'export terminé, la notification propose un bouton **« Ouvrir »** q
 | Relecture de la pièce | Vue continue de toutes les scènes |
 | Renommer un personnage… | Dans toute la pièce |
 | Fiche du personnage… | Celui de la réplique sous le curseur, sinon au choix |
-| Créer et compléter les fiches personnages | Fiches manquantes créées, bloc « Dans la pièce » ajouté aux anciennes |
+| Créer et compléter les fiches personnages… | Fiches manquantes au choix, bloc « Dans la pièce » ajouté aux anciennes |
 | Panneau du personnage | Le personnage qui parle sous le curseur, ses rapports dans la scène, ses dernières répliques |
 | Ajouter un lien entre personnages… | Parenté, mariage, fratrie : écrit dans les deux fiches |
 | Noter un rapport… | Repère `[!rapport]` au curseur |

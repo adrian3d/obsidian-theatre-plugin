@@ -1,7 +1,8 @@
 import { Notice, TFile, type App } from 'obsidian';
 import { CHARACTER_BLOCK, CharacterBlock } from '../character-block';
 import { CHARACTER_PANEL_VIEW_TYPE, CharacterPanelView } from '../character-panel-view';
-import { completeCharacterSheets } from '../character-sheets';
+import { completeCharacterSheets, sheetPlan } from '../character-sheets';
+import { CreateSheetsModal } from '../modals/create-sheets-modal';
 import { activePlayFile, type Feature } from './feature';
 import { attempt } from '../ui/notify';
 import { plural } from '../plural';
@@ -25,21 +26,28 @@ export const characterSheetFeature: Feature = ({ plugin, app, host }) => {
 
   plugin.addCommand({
     id: 'complete-character-sheets',
-    name: 'Créer et compléter les fiches personnages',
+    name: 'Créer et compléter les fiches personnages…',
     checkCallback: (checking: boolean) => {
       const file = activePlayFile(app);
       if (!file) return false;
-      if (checking) return true;
-      attempt('Création des fiches', async () => {
-        const { created, completed } = await completeCharacterSheets(app, file);
-        new Notice(created + completed === 0
-          ? 'Toutes les fiches personnages sont à jour.'
-          : `Fiches personnages : ${plural(created, 'créée', 'créées')}, ${plural(completed, 'complétée', 'complétées')}.`);
-      });
+      if (!checking) attempt('Création des fiches', () => chooseSheets(app, file));
       return true;
     },
   });
 };
+
+/** Les fiches à créer se choisissent (un petit rôle s'en passe) ; sans fiche à créer, les anciennes sont complétées aussitôt. */
+async function chooseSheets(app: App, file: TFile): Promise<void> {
+  const plan = await sheetPlan(app, file);
+  const run  = async (names: string[]) => {
+    const { created, completed } = await completeCharacterSheets(app, file, names, plan.outdated);
+    new Notice(created + completed === 0
+      ? 'Toutes les fiches personnages sont à jour.'
+      : `Fiches personnages : ${plural(created, 'créée', 'créées')}, ${plural(completed, 'complétée', 'complétées')}.`);
+  };
+  if (plan.missing.length) new CreateSheetsModal(app, plan, run).open();
+  else await run([]);
+}
 
 async function revealCharacterPanel(app: App): Promise<void> {
   const open = app.workspace.getLeavesOfType(CHARACTER_PANEL_VIEW_TYPE)[0];

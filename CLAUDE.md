@@ -334,7 +334,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `read-play` | — | Relecture de la pièce (`reader-view.ts`) |
 | `rename-character` | — | Renommer un personnage dans toute la pièce (aussi au clic droit sur une réplique) |
 | `character-sheet` | — | Fiche du personnage (aussi Ctrl/⌘+clic sur un nom et clic droit) |
-| `complete-character-sheets` | — | Créer les fiches manquantes, ajouter le bloc « Dans la pièce » aux anciennes |
+| `complete-character-sheets` | — | Fiches manquantes au choix (`sheetPlan`, fenêtre `CreateSheets.vue` à cases, petits rôles décochables), bloc « Dans la pièce » ajouté aux anciennes |
 | `character-panel` | — | Panneau latéral du personnage sous le curseur (`character-panel-view.ts`) |
 | `add-link` / `mark-relation` | — | Lien fixe dans les deux fiches / « Noter un rapport… » : repère `[!rapport]` au curseur (`relation-feature.ts`) |
 | `play-relations` / `relation-matrix` / `relation-canvas` | — | Page « Relations » du carnet / matrice avec curseur / carte Canvas (si Canvas est actif) |

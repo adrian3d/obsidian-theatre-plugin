@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
 import { openMarkdownView } from '../obsidian/fake-editor';
-import { CharacterPickerModal, completeCharacterSheets, openCharacterSheet, withPresenceBlock } from '../../src/character-sheets';
+import { CharacterPickerModal, completeCharacterSheets, openCharacterSheet, sheetPlan, withPresenceBlock } from '../../src/character-sheets';
 
 const play = () => FakeApp.with({
   'Hamlet/index.md': '---\npersonnages:\n  - HAMLET, prince de Danemark\n---\n# Hamlet\n',
@@ -100,26 +100,43 @@ describe('withPresenceBlock', () => {
   });
 });
 
-describe('completeCharacterSheets', () => {
-  it('crée les fiches manquantes de la distribution et des répliques, et complète les anciennes', async () => {
-    const app = FakeApp.with({
-      'H/index.md': '---\npersonnages:\n  - HAMLET, prince\n  - SPECTRE\n---\n# Hamlet\n',
-      'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n**OPHÉLIE :** Non.',
-      'H/Personnages/HAMLET.md': '# HAMLET\n\nMes notes.',
-      'H/Personnages/SPECTRE.md': '# SPECTRE\n\n```theatre-personnage\n```\n',
-    });
+describe('sheetPlan et completeCharacterSheets', () => {
+  const PLAY = {
+    'H/index.md': '---\npersonnages:\n  - HAMLET, prince\n  - SPECTRE\n  - LE GARDE\n---\n# Hamlet\n',
+    'H/Acte I/Scène 1.md': '### Scène 1\n\n**HAMLET :** Être.\n\n**OPHÉLIE :** Non.\n\n**OPHÉLIE :** Jamais.\n\n**LE GARDE :** Le roi !',
+    'H/Personnages/HAMLET.md': '# HAMLET\n\nMes notes.',
+    'H/Personnages/SPECTRE.md': '# SPECTRE\n\n```theatre-personnage\n```\n',
+  };
 
-    const result = await completeCharacterSheets(app as never, app.file('H/Acte I/Scène 1.md') as never);
+  it('liste les fiches manquantes (distribution et répliques) et les anciennes à compléter, sans rien écrire', async () => {
+    const app  = FakeApp.with(PLAY);
+    const plan = await sheetPlan(app as never, app.file('H/Acte I/Scène 1.md') as never);
+
+    expect(plan.missing).toEqual([{ name: 'LE GARDE', replies: 1 }, { name: 'OPHÉLIE', replies: 2 }]);
+    expect(plan.outdated.map(f => f.path)).toEqual(['H/Personnages/HAMLET.md']);
+    expect(app.vault.getAbstractFileByPath('H/Personnages/OPHÉLIE.md')).toBeNull();
+  });
+
+  it('ne crée que les fiches choisies, complète les anciennes ; le petit rôle laissé de côté reste sans fiche', async () => {
+    const app  = FakeApp.with(PLAY);
+    const from = app.file('H/Acte I/Scène 1.md') as never;
+    const plan = await sheetPlan(app as never, from);
+
+    const result = await completeCharacterSheets(app as never, from, ['OPHÉLIE'], plan.outdated);
 
     expect(result).toEqual({ created: 1, completed: 1 });
     expect(app.vault.text('H/Personnages/OPHÉLIE.md')).toMatch(/^---\npersonnage: OPHÉLIE\n/);
+    expect(app.vault.getAbstractFileByPath('H/Personnages/LE GARDE.md')).toBeNull();
     expect(app.vault.text('H/Personnages/HAMLET.md')).toBe('# HAMLET\n\nMes notes.\n\n## Dans la pièce\n\n```theatre-personnage\n```\n');
     expect(app.vault.text('H/Personnages/SPECTRE.md')).toBe('# SPECTRE\n\n```theatre-personnage\n```\n');
+    expect(app.vault.text('H/index.md')).toContain('  - OPHÉLIE\n');
   });
 
   it('ne fait rien la seconde fois', async () => {
-    const app = FakeApp.with({ 'H/index.md': '# H\n', 'H/Scène 1.md': '**A :** a' });
-    await completeCharacterSheets(app as never, app.file('H/Scène 1.md') as never);
-    expect(await completeCharacterSheets(app as never, app.file('H/Scène 1.md') as never)).toEqual({ created: 0, completed: 0 });
+    const app  = FakeApp.with({ 'H/index.md': '# H\n', 'H/Scène 1.md': '**A :** a' });
+    const from = app.file('H/Scène 1.md') as never;
+    await completeCharacterSheets(app as never, from, ['A'], []);
+    expect(await sheetPlan(app as never, from)).toEqual({ missing: [], outdated: [] });
+    expect(await completeCharacterSheets(app as never, from, ['A'], [])).toEqual({ created: 0, completed: 0 });
   });
 });
