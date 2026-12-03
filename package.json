@@ -1,6 +1,6 @@
 {
   "name": "obsidian-theatre-writer",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Obsidian plugin – écriture de pièces de théâtre",
   "main": "main.js",
   "scripts": {
