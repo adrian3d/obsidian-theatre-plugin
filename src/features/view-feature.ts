@@ -2,6 +2,7 @@ import { debounce, type App } from 'obsidian';
 import { PlayReaderView, READER_VIEW_TYPE } from '../reader-view';
 import { PresenceView, PRESENCE_VIEW_TYPE } from '../presence-view';
 import { STATS_VIEW_TYPE, TheatreStatsView } from '../stats-view';
+import { isCastingPage } from '../casting-query';
 import { activePlayFile, type Feature } from './feature';
 import { openPlayView } from '../ui/open-at';
 import { attempt } from '../ui/notify';
@@ -44,6 +45,7 @@ export const viewFeature: Feature = ({ plugin, app, host }) => {
     host.statusBar?.request();
   }));
   plugin.registerEvent(app.workspace.on('editor-change', () => refreshStatsSoon()));
+  plugin.registerEvent(app.metadataCache.on('changed', file => { if (isCastingPage(app, file)) refreshStatsSoon(); }));
   plugin.register(() => app.workspace.detachLeavesOfType(STATS_VIEW_TYPE));
 };
 

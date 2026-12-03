@@ -174,6 +174,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 
 - Panneau latéral : répliques par personnage (mots et durée au survol), total de mots et durée estimée ; mis à jour pendant la frappe
 - Temps de parole par groupe : la part des mots de chaque camp, dès qu'une fiche a un `groupe`
+- Temps de parole par comédien, selon la répartition des rôles choisie dans un menu (ou la page de répartition ouverte)
 - Icône « Statistiques » dans la barre ruban pour l'ouvrir
 - Statistiques de la **pièce entière**, comme les autres vues, depuis n'importe lequel de ses fichiers
 - Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol, ou hors d'une scène (débit réglable)

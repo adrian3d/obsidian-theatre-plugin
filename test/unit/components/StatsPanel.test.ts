@@ -60,6 +60,31 @@ describe('StatsPanel', () => {
     expect(wrapper.find('.theatre-no-data').text()).toBe('Ouvrez un fichier de pièce.');
   });
 
+  it('temps de parole par comédien : ses rôles sous son nom, sans comédien à la fin, menu des hypothèses', async () => {
+    const casting: StatsData['casting'] = {
+      pages:  [{ path: 'C/Répartition des rôles.md', name: 'Répartition des rôles' }, { path: 'C/Répartition des rôles 2.md', name: 'Répartition des rôles 2' }],
+      page:   'C/Répartition des rôles.md',
+      actors: [
+        { actor: 'Marc', roles: ['HAMLET', 'LE SPECTRE'], replies: 31, words: 1300, pct: 80, width: 100, duration: '10 min' },
+        { actor: null, roles: ['OPHÉLIE'], replies: 20, words: 334, pct: 20, width: 26, duration: '3 min' },
+      ],
+    };
+    const wrapper = mount(StatsPanel, { props: { data: { ...HAMLET_STATS, casting } } });
+
+    const rows = wrapper.findAll('.theatre-stats-actors tr');
+    expect(rows.map(r => squash(r.find('.theatre-stat-name').text()))).toEqual(['Marc HAMLET, LE SPECTRE', 'Sans comédien OPHÉLIE']);
+    expect(rows.map(r => r.find('.theatre-stat-pct').text())).toEqual(['80%', '20%']);
+    expect(rows[1].find('.theatre-stat-name').classes()).toContain('theatre-stat-loose');
+    expect(rows[0].attributes('title')).toBe(`HAMLET, LE SPECTRE · ${fr(1300)} mots · ≈ 10 min`);
+
+    await wrapper.find('.theatre-stats-casting-page').setValue('C/Répartition des rôles 2.md');
+    expect(wrapper.emitted('selectCasting')).toEqual([['C/Répartition des rôles 2.md']]);
+
+    const single = mount(StatsPanel, { props: { data: { ...HAMLET_STATS, casting: { ...casting, pages: casting.pages.slice(0, 1) } } } });
+    expect(single.find('.theatre-stats-casting-page').exists()).toBe(false);
+    expect(mount(StatsPanel, { props: { data: HAMLET_STATS } }).find('.theatre-stats-actors').exists()).toBe(false);
+  });
+
   it('affiche une ligne par personnage : nom, répliques, pourcentage et barre', async () => {
     const wrapper = await mountPanel(async () => HAMLET_STATS);
 

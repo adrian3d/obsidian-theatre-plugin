@@ -286,6 +286,8 @@
 
 .theatre-stats-groups .is-colored .theatre-bar-fill { background: hsl(var(--theatre-hue) 55% 50%); }
 .theatre-stat-loose { font-weight: normal; font-style: italic; color: var(--text-muted); }
+.theatre-stat-roles { display: block; font-size: 0.8em; font-weight: normal; color: var(--text-muted); }
+.theatre-stats-casting-page { width: 100%; margin-bottom: 6px; }
 
 .theatre-total {
   font-size: 0.8em;

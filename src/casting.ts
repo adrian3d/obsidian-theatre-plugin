@@ -3,6 +3,7 @@ import { stageMentions } from './coherence';
 import { stripNotes } from './notes';
 import { parseDocument } from './parser';
 import type { PresenceRow, SceneText } from './presence';
+import type { CharacterStats } from './stats';
 
 export const CASTING_PAGE = 'Répartition des rôles';
 
@@ -138,6 +139,25 @@ export function analyseCasting(scenes: SceneText[], rows: PresenceRow[], casting
     unknown:    [...casting.keys()].filter(key => !known.has(key)),
     issues:     issues.sort((a, b) => a.scene - b.scene || SEVERITY[b.kind] - SEVERITY[a.kind]),
   };
+}
+
+export interface ActorTotal {
+  actor:   string | null;
+  roles:   string[];
+  replies: number;
+  words:   number;
+}
+
+/** Répliques et mots de chaque comédien, du plus chargé au plus léger ; les rôles sans comédien à la fin. */
+export function actorTotals(stats: Iterable<[string, CharacterStats]>, casting: Casting): ActorTotal[] {
+  const byActor = new Map<string | null, ActorTotal>();
+  for (const [name, s] of stats) {
+    const actor = casting.get(nameKey(name)) ?? null;
+    const total = byActor.get(actor) ?? { actor, roles: [], replies: 0, words: 0 };
+    byActor.set(actor, { ...total, roles: [...total.roles, name], replies: total.replies + s.replies, words: total.words + s.words });
+  }
+  return [...byActor.values()].sort((a, b) =>
+    Number(a.actor === null) - Number(b.actor === null) || b.words - a.words || (a.actor ?? '').localeCompare(b.actor ?? '', 'fr'));
 }
 
 export function issueMessage(issue: CastingIssue): string {

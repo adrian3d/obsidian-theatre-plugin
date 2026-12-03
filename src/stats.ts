@@ -31,6 +31,23 @@ export interface GroupStatsRow {
   duration: string;
 }
 
+/** Temps de parole d'un comédien selon une répartition des rôles ; `actor` null : les rôles sans comédien. */
+export interface ActorStatsRow {
+  actor:    string | null;
+  roles:    string[];
+  replies:  number;
+  words:    number;
+  pct:      number;
+  width:    number;
+  duration: string;
+}
+
+export interface CastingStats {
+  pages:  { path: string; name: string }[];
+  page:   string;
+  actors: ActorStatsRow[];
+}
+
 export interface WritingData {
   today: number;
   goal: number;
@@ -44,6 +61,8 @@ export interface StatsData {
   rows: StatsRow[];
   /** Vide quand aucune fiche de la pièce n'a de groupe. */
   groups?: GroupStatsRow[];
+  /** Absent tant que la pièce n'a pas de répartition des rôles. */
+  casting?: CastingStats;
   replies: number;
   words: number;
   duration: string;

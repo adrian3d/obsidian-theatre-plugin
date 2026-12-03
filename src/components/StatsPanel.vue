@@ -3,7 +3,7 @@ import type { StatsData } from '../stats';
 import { count, plural } from '../plural';
 
 defineProps<{ data: StatsData | null }>();
-const emit = defineEmits<{ refresh: [] }>();
+const emit = defineEmits<{ refresh: []; selectCasting: [path: string] }>();
 
 function goalWidth(today: number, goal: number): string {
   return `${Math.min(100, Math.max(0, Math.round((today / goal) * 100)))}%`;
@@ -61,6 +61,38 @@ function goalWidth(today: number, goal: number): string {
             >
               <td class="theatre-stat-name" :class="{ 'theatre-colored': row.hue !== null, 'theatre-stat-loose': row.group === null }">
                 {{ row.group ?? 'Sans groupe' }}
+              </td>
+              <td class="theatre-stat-num theatre-stat-pct">{{ row.pct }}%</td>
+              <td class="theatre-stat-bar-cell">
+                <div class="theatre-bar-bg">
+                  <div class="theatre-bar-fill" :style="{ width: row.width + '%' }"></div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+
+      <template v-if="data.casting">
+        <h4 class="theatre-writing-title">Temps de parole par comédien</h4>
+        <select
+          v-if="data.casting.pages.length > 1"
+          class="dropdown theatre-stats-casting-page"
+          :value="data.casting.page"
+          @change="emit('selectCasting', ($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="page in data.casting.pages" :key="page.path" :value="page.path">{{ page.name }}</option>
+        </select>
+        <table class="theatre-stats-table theatre-stats-actors">
+          <tbody>
+            <tr
+              v-for="row in data.casting.actors"
+              :key="row.actor ?? ''"
+              :title="`${row.roles.join(', ')} · ${plural(row.words, 'mot')} · ≈ ${row.duration}`"
+            >
+              <td class="theatre-stat-name" :class="{ 'theatre-stat-loose': row.actor === null }">
+                {{ row.actor ?? 'Sans comédien' }}
+                <span class="theatre-stat-roles">{{ row.roles.join(', ') }}</span>
               </td>
               <td class="theatre-stat-num theatre-stat-pct">{{ row.pct }}%</td>
               <td class="theatre-stat-bar-cell">

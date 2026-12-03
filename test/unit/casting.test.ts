@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyseCasting, castingPageMarkdown, issueMessage, isRoleKey, readCasting, sceneTurns } from '../../src/casting';
+import { actorTotals, analyseCasting, castingPageMarkdown, issueMessage, isRoleKey, readCasting, sceneTurns } from '../../src/casting';
 import { buildPresence, type SceneText } from '../../src/presence';
 
 const scene = (title: string, ...lines: string[]): SceneText => ({ act: null, title, content: lines.join('\n') });
@@ -81,6 +81,19 @@ describe('analyseCasting', () => {
     ];
     const { issues } = analyse(scenes, ['A', 'B', 'C', 'D'], { A: 'Léa', B: 'Léa', C: 'Léa', D: 'Marc' });
     expect(issues.map(i => [i.scene, i.kind])).toEqual([[0, 'quick-change'], [0, 'mention'], [0, 'mention'], [1, 'together']]);
+  });
+});
+
+describe('actorTotals', () => {
+  it('additionne les rôles de chaque comédien, du plus chargé au plus léger, sans comédien à la fin', () => {
+    const stats: [string, { replies: number; words: number }][] = [
+      ['A', { replies: 2, words: 10 }], ['B', { replies: 1, words: 30 }], ['C', { replies: 4, words: 20 }], ['D', { replies: 1, words: 50 }],
+    ];
+    expect(actorTotals(stats, readCasting({ A: 'Léa', C: 'Léa', B: 'Marc' }))).toEqual([
+      { actor: 'Léa', roles: ['A', 'C'], replies: 6, words: 30 },
+      { actor: 'Marc', roles: ['B'], replies: 1, words: 30 },
+      { actor: null, roles: ['D'], replies: 1, words: 50 },
+    ]);
   });
 });
 

@@ -1,10 +1,12 @@
 import type { App, TFile } from 'obsidian';
 import { editorContent, playTitle, resolvePlayFrom, type PlayInfo } from './assembler';
 import { nameKey } from './cast';
+import { actorTotals, readCasting } from './casting';
+import { castingPages, isCastingPage } from './casting-query';
 import { playGroupHues } from './character-hues';
 import { groupBlocks, groupKey, hasGroups } from './groups';
 import { playSheets, sheetGroups } from './play-sheets';
-import { characterStats, formatDuration, totals, type CharacterStats, type GroupStatsRow, type StatsData, type WritingData } from './stats';
+import { characterStats, formatDuration, totals, type CastingStats, type CharacterStats, type GroupStatsRow, type StatsData, type WritingData } from './stats';
 import type { TheatreSettings } from './types';
 import { lastDays } from './writing-log';
 
@@ -50,7 +52,28 @@ function groupStats(app: App, play: PlayInfo, stats: [string, CharacterStats][],
     }));
 }
 
-export async function loadStats(app: App, file: TFile | null, settings: StatsSettings, today: number): Promise<StatsData> {
+/** Temps de parole par comédien selon l'hypothèse choisie, sinon la première ; rien sans page de répartition. */
+function castingStats(app: App, play: PlayInfo, stats: [string, CharacterStats][], settings: StatsSettings, pagePath: string | null): CastingStats | undefined {
+  const pages = castingPages(app, play);
+  const page  = pages.find(p => p.path === pagePath) ?? pages[0];
+  if (!page) return undefined;
+  const actors = actorTotals(stats, readCasting(app.metadataCache.getFileCache(page)?.frontmatter));
+  const total  = actors.reduce((n, a) => n + a.words, 0) || 1;
+  const max    = Math.max(1, ...actors.map(a => a.words));
+  return {
+    pages:  pages.map(p => ({ path: p.path, name: p.basename })),
+    page:   page.path,
+    actors: actors.map(a => ({
+      ...a,
+      pct:      Math.round((a.words / total) * 100),
+      width:    Math.round((a.words / max) * 100),
+      duration: formatDuration(a.words, settings.wordsPerMinute),
+    })),
+  };
+}
+
+/** `castingPage` : l'hypothèse choisie dans le panneau ; une page de répartition active l'emporte. */
+export async function loadStats(app: App, file: TFile | null, settings: StatsSettings, today: number, castingPage: string | null = null): Promise<StatsData> {
   const writing = writingData(settings, today);
   const empty: StatsData = { rows: [], replies: 0, words: 0, duration: '', writing };
   if (!file || file.extension !== 'md') return { ...empty, message: 'Ouvrez un fichier de pièce.' };
@@ -76,6 +99,7 @@ export async function loadStats(app: App, file: TFile | null, settings: StatsSet
       duration: formatDuration(s.words, wpm),
     })),
     groups:   groupStats(app, play, stats, settings),
+    casting:  castingStats(app, play, stats, settings, isCastingPage(app, file) ? file.path : castingPage),
     replies:  sum.replies,
     words:    sum.words,
     duration: formatDuration(sum.words, wpm),

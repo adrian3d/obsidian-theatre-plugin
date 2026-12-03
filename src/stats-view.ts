@@ -12,11 +12,12 @@ type StatsHost = Pick<TheatreHost, 'settings' | 'writing'>;
 
 export class TheatreStatsView extends VueView {
   private query: LiveQuery<StatsData>;
+  private castingPage: string | null = null;
 
   constructor(leaf: WorkspaceLeaf, private host: StatsHost) {
     super(leaf);
     this.query = new LiveQuery(() =>
-      loadStats(this.app, this.app.workspace.getActiveFile(), this.host.settings, this.host.writing.today()));
+      loadStats(this.app, this.app.workspace.getActiveFile(), this.host.settings, this.host.writing.today(), this.castingPage));
   }
 
   getViewType()    { return STATS_VIEW_TYPE; }
@@ -24,7 +25,14 @@ export class TheatreStatsView extends VueView {
   getIcon()        { return 'bar-chart-2'; }
 
   async onOpen(): Promise<void> {
-    this.show(StatsPanel, () => ({ data: this.query.data.value, onRefresh: () => void this.refresh() }));
+    this.show(StatsPanel, () => ({
+      data:            this.query.data.value,
+      onRefresh:       () => void this.refresh(),
+      onSelectCasting: (path: string) => {
+        this.castingPage = path;
+        void this.refresh();
+      },
+    }));
     await this.refresh();
   }
 

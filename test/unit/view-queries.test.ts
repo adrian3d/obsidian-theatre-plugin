@@ -78,6 +78,32 @@ describe('loadStats', () => {
     expect((await loadStats(plain as never, plain.file('H/index.md') as never, settings, 0)).groups).toEqual([]);
   });
 
+  it('temps de parole par comédien selon l’hypothèse choisie, la page active l’emportant ; rien sans répartition', async () => {
+    const app = FakeApp.with({
+      ...SPLIT,
+      'H/Carnet/Répartition des rôles.md': '---\nHAMLET: Camille\n---\n',
+      'H/Carnet/Répartition des rôles 2.md': '---\nHAMLET: Marc\nOPHÉLIE: Marc\n---\n',
+    });
+    const from = app.file('H/index.md') as never;
+
+    const first = (await loadStats(app as never, from, settings, 0)).casting;
+    expect(first?.page).toBe('H/Carnet/Répartition des rôles.md');
+    expect(first?.pages.map(p => p.name)).toEqual(['Répartition des rôles', 'Répartition des rôles 2']);
+    expect(first?.actors.map(a => [a.actor, a.roles, a.replies, a.words, a.pct, a.width])).toEqual([
+      ['Camille', ['HAMLET'], 3, 6, 75, 100],
+      [null, ['OPHÉLIE'], 1, 2, 25, 33],
+    ]);
+
+    const chosen = (await loadStats(app as never, from, settings, 0, 'H/Carnet/Répartition des rôles 2.md')).casting;
+    expect(chosen?.actors.map(a => [a.actor, a.roles, a.pct])).toEqual([['Marc', ['HAMLET', 'OPHÉLIE'], 100]]);
+
+    const active = (await loadStats(app as never, app.file('H/Carnet/Répartition des rôles 2.md') as never, settings, 0, null)).casting;
+    expect(active?.page).toBe('H/Carnet/Répartition des rôles 2.md');
+
+    const plain = FakeApp.with(SPLIT);
+    expect((await loadStats(plain as never, plain.file('H/index.md') as never, settings, 0)).casting).toBeUndefined();
+  });
+
   it('aucune réplique : le dit et rappelle la syntaxe', async () => {
     const app = FakeApp.with({ 'Note.md': 'Du texte.' });
     const stats = await loadStats(app as never, app.file('Note.md') as never, settings, 0);
