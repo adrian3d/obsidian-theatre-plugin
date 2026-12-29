@@ -152,6 +152,7 @@ Vers suivant de la même réplique.
   une didascalie collée à la réplique ne l'interrompt pas
 - `*texte*` seul sur sa ligne → didascalie ; `*(à part)*` dans une réplique → didascalie en ligne
 - `## ` → acte, `### ` → scène, `# ` → titre de la pièce
+- Les fichiers de scène créés ou redécoupés avec cette version ne contiennent pas leur titre `###` : le nom du fichier le porte, et `sceneBlockWithMap()` le recrée à l’assemblage. Les anciens fichiers avec un titre sont toujours acceptés.
 - `auteur:` (frontmatter) → auteur, sous le titre à l'export et dans les métadonnées ODT (le réglage « Auteur » n'est que la valeur proposée par « Nouvelle pièce »)
 - `personnages:` (frontmatter) → distribution : liste (`- NOM, description`) ou table
   (`NOM: description`), lue par `parseCast()` ; dans `index.md` pour une pièce découpée.

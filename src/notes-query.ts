@@ -18,11 +18,11 @@ export interface NotesData {
 }
 
 /** Regroupe les notes d'un fichier sous l'acte et la scène qui les précèdent. */
-function groupByScene(content: string, file: TFile, act: string | null): NoteGroup[] {
+function groupByScene(content: string, file: TFile, act: string | null, sceneFile = false): NoteGroup[] {
   const lines  = content.split('\n');
   const groups: NoteGroup[] = [];
   let currentAct   = act;
-  let currentScene: string | null = null;
+  let currentScene: string | null = sceneFile ? file.basename : null;
   let line = 0;
 
   for (const note of findNotes(content)) {
@@ -48,7 +48,7 @@ export async function loadPlayNotes(app: App, file: TFile): Promise<NotesData> {
   for (const f of play.files) {
     const content = editorContent(app, f) ?? await app.vault.cachedRead(f);
     const act     = play.root && f.parent && f.parent !== play.root ? f.parent.name : null;
-    groups.push(...groupByScene(content, f, act));
+    groups.push(...groupByScene(content, f, act, play.root !== null));
   }
   const total = groups.reduce((n, g) => n + g.notes.length, 0);
   return total === 0

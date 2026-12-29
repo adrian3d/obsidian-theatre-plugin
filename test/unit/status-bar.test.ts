@@ -51,6 +51,20 @@ describe('TheatreStatusBar', () => {
     expect(el.getAttribute('aria-label')).toBe('Pièce : 3 répliques · 5 mots · ≈ < 1 min (à 130 mots/min)\nAujourd’hui : 0 mot écrit');
   });
 
+  it('utilise le nom du fichier pour une scène découpée sans titre ###', async () => {
+    const content = '**A :** un deux';
+    const { app, el, bar } = mount({
+      'P/index.md': '# P\n',
+      'P/Acte I/Scène 1 - Le quai.md': content,
+    });
+    const view = openMarkdownView(app, app.file('P/Acte I/Scène 1 - Le quai.md'), content, { active: true });
+    view.editor.setCursor({ line: 0, ch: 0 });
+
+    await refresh(bar, el, (e: typeof el) => e.shown);
+
+    expect(el.textContent).toBe('🎭 Scène 1 - Le quai · 1 répl. · ≈ < 1 min');
+  });
+
   it('compte la pièce entière hors de toute scène, sous son nom, et affiche l’objectif d’écriture du jour', async () => {
     const { app, el, bar } = mount({ 'Hamlet.md': SCENES }, { dailyWordGoal: 100, writingLog: { [dayKey()]: 120 } });
     openMarkdownView(app, app.file('Hamlet.md'), SCENES, { active: true });

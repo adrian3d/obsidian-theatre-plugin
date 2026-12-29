@@ -3,13 +3,13 @@ import { FakeApp } from '../obsidian/fake-app';
 import { createScene, sceneMarkdown, sceneToFollow, suggestSceneName } from '../../src/new-scene';
 
 describe('sceneMarkdown', () => {
-  it('titre, didascalie d’ouverture et première réplique', () => {
+  it('didascalie d’ouverture et première réplique, sans titre redondant', () => {
     expect(sceneMarkdown({ name: 'Scène 3 - Le bal', stage: 'La nuit.', character: 'HAMLET' }))
-      .toBe('### Scène 3 - Le bal\n\n*La nuit.*\n\n**HAMLET :** ');
+      .toBe('*La nuit.*\n\n**HAMLET :** ');
   });
 
-  it('sans didascalie ni personnage : le titre seul', () => {
-    expect(sceneMarkdown({ name: 'Scène 1', stage: '', character: '' })).toBe('### Scène 1\n\n');
+  it('sans didascalie ni personnage : le fichier est vide, son nom portant le titre', () => {
+    expect(sceneMarkdown({ name: 'Scène 1', stage: '', character: '' })).toBe('');
   });
 });
 
@@ -55,7 +55,7 @@ describe('createScene', () => {
       { name: 'Scène 2 - Y', stage: '', character: 'ALICE', insertAfter: false }, null);
 
     expect(file.path).toBe('P/A/Scène 2 - Y.md');
-    expect(app.vault.text('P/A/Scène 2 - Y.md')).toBe('### Scène 2 - Y\n\n**ALICE :** ');
+    expect(app.vault.text('P/A/Scène 2 - Y.md')).toBe('**ALICE :** ');
     expect(app.vault.text('P/index.md')).toContain('- [[Scène 2 - Y]]');
   });
 

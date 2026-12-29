@@ -18,8 +18,9 @@ export interface SceneAnchor {
   number: number;
 }
 
+/** Contenu d’un fichier de scène : le nom du fichier porte le titre, sans le dupliquer en `###`. */
 export function sceneMarkdown(spec: Pick<NewSceneSpec, 'name' | 'stage' | 'character'>): string {
-  let md = `### ${spec.name}\n\n`;
+  let md = '';
   if (spec.stage) md += `*${spec.stage}*\n\n`;
   if (spec.character) md += `**${spec.character} :** `;
   return md;

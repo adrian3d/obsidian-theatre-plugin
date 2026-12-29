@@ -23,6 +23,17 @@ describe('loadPlayNotes', () => {
     ]);
   });
 
+  it('pièce découpée sans titre ### : le nom du fichier identifie la scène', async () => {
+    const app = FakeApp.with({
+      'P/index.md': '# La Pièce\n',
+      'P/Acte I/Scène 1 - Le quai.md': '**A :** Oui. %% à revoir %%',
+    });
+
+    const data = await loadPlayNotes(app as never, app.file('P/index.md') as never);
+
+    expect(data.groups.map(g => g.label)).toEqual(['Acte I › Scène 1 - Le quai']);
+  });
+
   it('fichier seul : regroupe les notes sous l’acte et la scène qui les précèdent', async () => {
     const app = FakeApp.with({
       'Pièce.md': '# Pièce\n%% avant tout %%\n## Acte I\n### Scène 1\n**A :** Oui. %% à revoir %%\n### Scène 2\n> [!question] Qui parle ?',

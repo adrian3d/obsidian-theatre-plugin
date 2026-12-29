@@ -50,9 +50,9 @@ describe('découpage', () => {
       '- [[Scène 1 - Le couloir]]', '',
     ].join('\n'));
     expect(app.vault.text('Théâtre/Hamlet/Acte I - Le château/Scène 1 - La terrasse.md'))
-      .toBe('### Scène 1 - La terrasse\n\n**HAMLET :** Être.');
+      .toBe('**HAMLET :** Être.');
     expect(app.vault.text('Théâtre/Hamlet/Acte II - La folie/Scène 1 - Le couloir.md'))
-      .toBe('### Scène 1 - Le couloir\n\n**HAMLET :** Des mots.');
+      .toBe('**HAMLET :** Des mots.');
     expect(app.vault.text('Théâtre/Hamlet.md')).toBe(HAMLET);
     expect(summary).toBe('Pièce découpée dans « Hamlet/ » (2 actes, 3 scènes).');
   });
@@ -73,7 +73,7 @@ describe('découpage', () => {
 
     expect(app.vault.text('Théâtre/Hamlet/index.md')).toBe(first);
     expect(app.vault.text('Théâtre/Hamlet/Acte I - Le château/Scène 1 - La terrasse.md'))
-      .toBe('### Scène 1 - La terrasse\n\n**HAMLET :** Être.');
+      .toBe('**HAMLET :** Être.');
   });
 
   it('range dans la pièce ses fiches, ses versions et son carnet, et le tableau des fiches suit', async () => {
@@ -117,7 +117,10 @@ describe('découpage', () => {
 
     expect(app.paths()).toEqual(['Farce.md', 'La Farce/Scène 1 - Début.md', 'La Farce/Scène 2 - Fin.md', 'La Farce/index.md']);
     expect(app.vault.text('La Farce/index.md')).toBe('# La Farce\n\n- [[Scène 1 - Début]]\n- [[Scène 2 - Fin]]\n');
-    expect(app.vault.text('La Farce/Scène 2 - Fin.md')).toBe('### Scène 2 - Fin\n\n**B :** b');
+    expect(app.vault.text('La Farce/Scène 2 - Fin.md')).toBe('**B :** b');
+    expect(await assemblePlay(app as never, app.folder('La Farce') as never)).toBe(
+      '# La Farce\n\n### Scène 1 - Début\n\n**A :** a\n\n### Scène 2 - Fin\n\n**B :** b',
+    );
     expect(summary).toBe('Pièce découpée dans « La Farce/ » (0 acte, 2 scènes).');
   });
 

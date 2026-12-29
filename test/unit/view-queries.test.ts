@@ -148,6 +148,17 @@ describe('loadPresence', () => {
     ]);
   });
 
+  it('pièce découpée sans titre ### : le nom du fichier donne le titre de la scène', async () => {
+    const app = FakeApp.with({
+      'P/index.md': '# P\n',
+      'P/Acte I/Scène 1 - Le quai.md': '**A :** Oui.',
+    });
+
+    const { data } = await loadPresence(app as never, app.file('P/Acte I/Scène 1 - Le quai.md') as never, false);
+
+    expect(data.scenes.map(s => s.title)).toEqual(['Acte I › Scène 1 - Le quai']);
+  });
+
   it('fichier seul : les scènes viennent des titres ###, avec leur ligne', async () => {
     const app = FakeApp.with({ 'P/Pièce.md': SINGLE });
 

@@ -56,6 +56,11 @@ function renderBlocks(blocks: Block[]): string {
   return blocks.map(b => b.raw).join('\n').trim();
 }
 
+/** Le premier bloc est le titre ### ; le nom du fichier de scène le remplace. */
+function renderSceneFile(scene: SceneSection): string {
+  return renderBlocks(scene.blocks.slice(1));
+}
+
 async function writeFile(app: App, path: string, content: string): Promise<void> {
   const existing = app.vault.getAbstractFileByPath(path);
   if (existing instanceof TFile) await app.vault.modify(existing, content);
@@ -114,7 +119,7 @@ export async function planSplit(app: App, file: TFile): Promise<SplitPlan | null
     if (actPre) indexMd += actPre + '\n\n';
 
     for (const scene of act.scenes) {
-      files.push({ path: normalizePath(`${actFolder}/${scene.title}.md`), content: renderBlocks(scene.blocks) });
+      files.push({ path: normalizePath(`${actFolder}/${scene.title}.md`), content: renderSceneFile(scene) });
     }
     // Acte sans scènes : son texte reste dans son dossier, que l'assemblage lit à la place des scènes.
     if (!act.scenes.length) files.push({ path: normalizePath(`${actFolder}/index.md`), content: `## ${act.title}\n\n${actPre}`.trim() });
@@ -123,7 +128,7 @@ export async function planSplit(app: App, file: TFile): Promise<SplitPlan | null
 
   // Scènes hors acte (pièce sans actes, ou scènes avant le premier acte) : à la racine.
   for (const scene of rootScenes) {
-    files.push({ path: normalizePath(`${folder}/${scene.title}.md`), content: renderBlocks(scene.blocks) });
+    files.push({ path: normalizePath(`${folder}/${scene.title}.md`), content: renderSceneFile(scene) });
   }
   files.push({ path: normalizePath(`${folder}/index.md`), content: indexMd.trim() });
 

@@ -2,6 +2,8 @@
 
 <p>Quand le premier jet est posé, ouvrez la pièce et lancez <b>Découper en actes et scènes</b>. Le plugin crée un dossier au nom de la pièce, un sous-dossier par acte, un fichier par scène, et un <code>index.md</code> qui porte le titre, la distribution et les liens vers les scènes.</p>
 
+<p>Pour les scènes créées ou redécoupées avec cette version, le nom du fichier porte le titre : aucune ligne <code>###</code> redondante n’est écrite. La relecture et les exports recréent ce titre à partir du nom du fichier. Les anciennes scènes qui contiennent encore leur titre restent lisibles.</p>
+
 {{img 16-decoupage|<b>La Dernière Lumière découpée.</b> 2 actes, 5 scènes. L’index reprend la distribution et liste les scènes de chaque acte.}}
 
 <pre><code>La Dernière Lumière/
@@ -37,7 +39,7 @@
 
 {{img 28-nouvelle-scene|<b>Une scène au port</b> glissée entre l’aube et la lettre, avec sa didascalie d’ouverture et son premier personnage.|narrow}}
 
-<p>Résultat : <code>Scène 2 - Le port.md</code> est créée, l’ancienne scène 2 devient <code>Scène 3 - La lettre.md</code> (fichier et titre <code>###</code>), et l’index est mis à jour.</p>
+<p>Résultat : <code>Scène 2 - Le port.md</code> est créée, l’ancienne scène 2 devient <code>Scène 3 - La lettre.md</code> (fichier renommé, le titre étant recréé à l’assemblage), et l’index est mis à jour.</p>
 
 {{img 29-scene-inseree|<b>La nouvelle scène</b>, déjà dans l’ordre de l’acte II ; la scène de la lettre est devenue la scène 3.}}
 

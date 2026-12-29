@@ -38,9 +38,11 @@ export class TheatreStatusBar {
 
     const lines = content.split('\n');
     const span  = sceneAt(lines, view.editor.getCursor().line);
+    const sceneFile = !!cast.play.root && cast.play.files.some(f => f.path === view.file?.path);
     // Hors d'une scène (index de la pièce, page de titre), la barre compte la pièce entière.
-    const shown = span.title
-      ? { label: span.title, ...totals(characterStats(lines.slice(span.from, span.to).join('\n'))) }
+    // Une scène découpée sans titre ### utilise son nom de fichier comme libellé.
+    const shown = span.title || sceneFile
+      ? { label: span.title ?? view.file.basename, ...totals(characterStats(lines.slice(span.from, span.to).join('\n'))) }
       : { label: cast.play.root?.name ?? view.file.basename, replies: cast.replies, words: cast.words };
     const wpm   = settings.wordsPerMinute;
 
