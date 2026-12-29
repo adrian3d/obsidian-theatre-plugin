@@ -31,7 +31,7 @@ npm:
 	$(RUN) npm $(c)
 
 site:
-	python3 site/src/build.py
+	docker compose run --rm site
 
 site-shots: build
 	site/src/capture/obsidian.sh start

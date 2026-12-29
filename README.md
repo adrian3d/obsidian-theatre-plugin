@@ -316,7 +316,7 @@ Pour mettre à jour, remplacer les trois fichiers par ceux de la nouvelle releas
 ## Développement
 
 ### Pré-requis
-- [Docker](https://docs.docker.com/get-docker/) avec Compose, et `make` : Node et npm tournent dans un conteneur (`compose.yaml`), rien à installer sur la machine.
+- [Docker](https://docs.docker.com/get-docker/) avec Compose, et `make` : Node, npm et la génération du site tournent dans des conteneurs (`compose.yaml`), rien à installer sur la machine.
 - Un **coffre de test** dédié : le découpage et la création de scènes écrivent dans le coffre, mieux vaut ne pas développer sur ses vraies pièces.
 
 ### Mise en place
@@ -370,6 +370,12 @@ make npm c="install -D un-paquet"
 ```
 
 Le conteneur tourne avec l'UID/GID de l'utilisateur courant : `node_modules` et `main.js` lui appartiennent, pas à root.
+
+### Guide et captures
+
+`make site` exécute `python3 site/src/build.py` dans le service `site` de Compose et régénère les pages HTML. On peut aussi le lancer directement avec `docker compose run --rm site`.
+
+`make site-shots` et `make site-stop` restent des commandes hôtes, car elles pilotent Obsidian et Flatpak. `make release` conserve également Git sur l'hôte pour préserver ton identité et tes clés.
 
 ---
 
