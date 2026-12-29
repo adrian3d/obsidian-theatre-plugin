@@ -1,6 +1,7 @@
 import { Component, MarkdownRenderer, TFile } from 'obsidian';
 import { shallowRef } from 'vue';
 import { playEntryFile, playScope, playTitle, sceneBlock, resolvePlayFrom } from './assembler';
+import { stripNotes } from './notes';
 import { PlayFileView } from './ui/play-file-view';
 import PlayReader from './components/PlayReader.vue';
 import { openAt } from './ui/open-at';
@@ -8,8 +9,9 @@ import { openAt } from './ui/open-at';
 export const READER_VIEW_TYPE = 'theatre-reader-view';
 
 export class PlayReaderView extends PlayFileView {
-  private title    = '';
-  private revision = shallowRef(0);
+  private title        = '';
+  private revision     = shallowRef(0);
+  private withoutNotes = shallowRef(false);
   private rendered: Component | null = null;
 
   getViewType()    { return READER_VIEW_TYPE; }
@@ -26,6 +28,8 @@ export class PlayReaderView extends PlayFileView {
     this.show(PlayReader, () => ({
       title:    this.title,
       revision: this.revision.value,
+      withoutNotes: this.withoutNotes.value,
+      onTogglePreview: () => { this.withoutNotes.value = !this.withoutNotes.value; },
       render:   (el: HTMLElement) => this.renderPlay(el),
     }));
   }
@@ -56,7 +60,9 @@ export class PlayReaderView extends PlayFileView {
       const edit = box.createEl('button', { cls: 'theatre-reader-edit', text: 'Modifier' });
       edit.setAttr('aria-label', scene.path);
       edit.addEventListener('click', () => void openAt(this.app, scene));
-      await MarkdownRenderer.render(this.app, await sceneBlock(this.app, scene), box.createDiv(), scene.path, component);
+      const source   = await sceneBlock(this.app, scene);
+      const markdown = this.withoutNotes.value ? stripNotes(source) : source;
+      await MarkdownRenderer.render(this.app, markdown, box.createDiv(), scene.path, component);
     }
   }
 }

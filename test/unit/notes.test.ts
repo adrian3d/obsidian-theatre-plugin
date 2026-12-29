@@ -32,6 +32,11 @@ describe('stripNotes', () => {
       .toBe('**A :** Oui.\n**B :** Non.\n> Une citation.');
   });
 
+  it('retire aussi les repères de rapport et leur commentaire dans le mode preview', () => {
+    expect(stripNotes('**A :** Oui.\n> [!rapport] A → B : amour\n> Il hésite.\n**B :** Non.'))
+      .toBe('**A :** Oui.\n**B :** Non.');
+  });
+
   it('laisse intact un texte sans note', () => {
     const text = '# P\n\n### Scène 1\n\n**A :** 100 % sûr.\n\n*Il sort.*';
     expect(stripNotes(text)).toBe(text);

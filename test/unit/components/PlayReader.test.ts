@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import PlayReader from '../../../src/components/PlayReader.vue';
 
-const refreshButton = (w: VueWrapper) => w.find('button.theatre-toolbar-btn');
+const refreshButton = (w: VueWrapper) => w.find('button.theatre-reader-refresh');
 
 function controllable() {
   const resolvers: (() => void)[] = [];
@@ -69,6 +69,32 @@ describe('PlayReader', () => {
     expect(whileBusy).toBe(1);
     expect(render).toHaveBeenCalledTimes(2);
     expect((refreshButton(wrapper).element as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('propose un aperçu sans notes et permet de réafficher les notes', async () => {
+    const onTogglePreview = vi.fn();
+    const wrapper = mount(PlayReader, { props: { title: 'Hamlet', render: async () => undefined, withoutNotes: false, onTogglePreview } });
+    const button = wrapper.find('.theatre-reader-preview');
+
+    expect(button.text()).toBe('Aperçu sans notes');
+    expect(button.attributes('aria-pressed')).toBe('false');
+    await button.trigger('click');
+    expect(onTogglePreview).toHaveBeenCalledOnce();
+
+    await wrapper.setProps({ withoutNotes: true });
+    expect(button.text()).toBe('Afficher les notes');
+    expect(button.attributes('aria-pressed')).toBe('true');
+  });
+
+  it('recharge le rendu quand le mode aperçu change', async () => {
+    const render = vi.fn(async () => undefined);
+    const wrapper = mount(PlayReader, { props: { title: 'Hamlet', render, withoutNotes: false } });
+    await flushPromises();
+
+    await wrapper.setProps({ withoutNotes: true });
+    await flushPromises();
+
+    expect(render).toHaveBeenCalledTimes(2);
   });
 
   it('signale un rendu en échec et réactive « Actualiser »', async () => {

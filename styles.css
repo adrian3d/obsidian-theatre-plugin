@@ -314,6 +314,10 @@
   color: var(--text-normal);
 }
 .theatre-toolbar-btn:hover { background: var(--background-modifier-hover); }
+.theatre-toolbar-btn.is-selected {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
 
 .theatre-writing-title {
   margin-top: 1.5em;

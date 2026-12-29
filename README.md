@@ -171,7 +171,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 
 - **« Scène suivante »** / **« Scène précédente »**, en édition comme en lecture (raccourcis à choisir dans *Paramètres → Raccourcis*).
 - **« Aller à la scène… »** : liste des actes et scènes de la pièce.
-- **« Relecture de la pièce »** : toutes les scènes d'une pièce découpée dans une seule vue, mise à jour à chaque modification, avec un bouton *Modifier* par scène.
+- **« Relecture de la pièce »** : toutes les scènes d'une pièce découpée dans une seule vue, mise à jour à chaque modification, avec un bouton *Modifier* par scène. Le bouton **« Aperçu sans notes »** masque les commentaires, notes, rapports et autres encadrés dans l’affichage, sans modifier les fichiers ; **« Afficher les notes »** permet de revenir au rendu complet.
 
 ### 📊 Statistiques
 
@@ -257,7 +257,7 @@ Les commandes de la pièce sont proposées depuis tout ce qui en fait partie : u
 | Renuméroter les actes et scènes | Titres (et fichiers d'une pièce découpée) |
 | Scène suivante / Scène précédente | Se déplacer de scène en scène |
 | Aller à la scène… | Choisir une scène de la pièce |
-| Relecture de la pièce | Vue continue de toutes les scènes |
+| Relecture de la pièce | Vue continue de toutes les scènes, avec un mode **Aperçu sans notes** |
 | Renommer un personnage… | Dans toute la pièce |
 | Fiche du personnage… | Celui de la réplique sous le curseur, sinon au choix |
 | Créer et compléter les fiches personnages… | Fiches manquantes au choix, bloc « Dans la pièce » ajouté aux anciennes |

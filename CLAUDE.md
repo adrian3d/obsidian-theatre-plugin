@@ -176,7 +176,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/layout.ts` | *Pur.* Mise en page : `LayoutOptions`, modèles (`LAYOUT_PRESETS`), `applyLayout` (répliques, didascalie d'ouverture, numérotation, acte et scène de chaque bloc), en-tête et pied (`bands`) |
 | `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) ; `laidToHtml` écrit un balisage valable en XHTML, repris par l'EPUB |
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
-| `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes` (retirées de l'export et des statistiques), `findNotes` |
+| `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes` (retirées de l'export, des statistiques et de l'aperçu sans notes), `findNotes` |
 | `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
 | `src/groups.ts` | *Pur.* Groupes de personnages (propriété `groupe`) : `groupValue`, `groupBlocks` (ordre de la distribution, sans groupe à la fin), `groupHues` (une part du cercle des teintes par groupe, des teintes voisines pour ses membres) |
 | `src/character-hues.ts` | Couleur de chaque personnage (`CharacterHues`, `host.hues`) : celle de son groupe, gardée par pièce pour l'éditeur, le mode lecture et l'autocomplétion ; `changed` quand une fiche ou la distribution change les couleurs ; `playGroupHues` pour les vues et la carte |
@@ -234,7 +234,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/modals/` | Coquilles `VueModal`, une par fichier : insertion de réplique, export, nouvelle pièce, nouvelle scène, renommage, version, raccourcis ; `VaultFolderModal` (choix d'un dossier) |
 | `src/components/*.vue` | UI Vue : `ModalButtons` (boutons de toutes les fenêtres), `RoleCasting` (`CastingGrid`), `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `RelationMatrix` (`GroupMatrix` : vue par groupe), `VersionDiff` |
 | `src/stats-view.ts` | Coquille `VueView` montant `StatsPanel.vue`, données par `LiveQuery` |
-| `src/reader-view.ts` | Coquille `PlayFileView` « Relecture de la pièce » montant `PlayReader.vue` (rendu Markdown d'Obsidian) |
+| `src/reader-view.ts` | Coquille `PlayFileView` « Relecture de la pièce » montant `PlayReader.vue` (rendu Markdown d'Obsidian, avec le mode « Aperçu sans notes » basé sur `stripNotes`) |
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
 | `src/character-suggest.ts` | Autocomplétion des noms de personnages dans l'éditeur |
 | `src/main.ts` | Point d'entrée : réglages, services partagés, enregistrement des fonctionnalités |
