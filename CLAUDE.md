@@ -19,6 +19,10 @@ Plugin Obsidian pour l'écriture de pièces de théâtre en Markdown étendu.
   (`.github/workflows/release.yml`) publie `main.js`, `manifest.json`, `styles.css` en brouillon.
   `main.js` n'est pas versionné. `minAppVersion` 1.4.4 (requis par `processFrontMatter`).
 
+### Conception des modules
+
+- Appliquer **SOLID** aux nouveaux modules : une responsabilité par module (SRP), des extensions par composition plutôt que par modification du code existant (OCP), le respect des contrats (LSP), des interfaces minimales (ISP) et des dépendances abstraites (DIP).
+
 ### Pattern d'intégration Vue
 
 Les modales (`Modal`) et les vues (`ItemView`) restent des **coquilles natives Obsidian** ; le composant Vue
@@ -176,7 +180,11 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/layout.ts` | *Pur.* Mise en page : `LayoutOptions`, modèles (`LAYOUT_PRESETS`), `applyLayout` (répliques, didascalie d'ouverture, numérotation, acte et scène de chaque bloc), en-tête et pied (`bands`) |
 | `src/layout-html.ts` | *Pur.* CSS et HTML de la mise en page, communs au PDF et aux aperçus de la fenêtre d'export (`previewHtml`) ; `laidToHtml` écrit un balisage valable en XHTML, repris par l'EPUB |
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
-| `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes` (retirées de l'export, des statistiques et de l'aperçu sans notes), `findNotes` |
+| `src/reader-line-types.ts` | Contrats partagés des notes de ligne (`ReaderLine`, options et contextes) |
+| `src/reader-line-matcher.ts` | *Pur.* Contextes Markdown et association conservative des lignes sources aux portions rendues |
+| `src/reader-line-editor.ts` | *DOM.* Bouton +, note existante et champ d’édition d’une ligne |
+| `src/reader-lines.ts` | *DOM.* Coordination du balisage et des modules de notes de ligne |
+| `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes`, `stripNotesWithMap`, `findNotes`, `canSetLineNotes`, `setLineNote` pour les notes de ligne de la relecture |
 | `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
 | `src/groups.ts` | *Pur.* Groupes de personnages (propriété `groupe`) : `groupValue`, `groupBlocks` (ordre de la distribution, sans groupe à la fin), `groupHues` (une part du cercle des teintes par groupe, des teintes voisines pour ses membres) |
 | `src/character-hues.ts` | Couleur de chaque personnage (`CharacterHues`, `host.hues`) : celle de son groupe, gardée par pièce pour l'éditeur, le mode lecture et l'autocomplétion ; `changed` quand une fiche ou la distribution change les couleurs ; `playGroupHues` pour les vues et la carte |
@@ -184,7 +192,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/stages.ts` | *Pur.* Didascalies employées dans la pièce et courantes, classement pour l'autocomplétion |
 | `src/writing-log.ts` | *Pur.* Mots écrits par jour (`WritingTracker`), historique |
 | `src/diff.ts` | *Pur.* Différence ligne à ligne (Myers) et regroupement avec contexte |
-| `src/assembler.ts` | `resolvePlay` (situer un fichier dans sa pièce), scènes dans l'ordre, assemblage par scan physique, dossiers annexes, `editorContent` |
+| `src/assembler.ts` | `resolvePlay` (situer un fichier dans sa pièce), scènes dans l'ordre, assemblage par scan physique, dossiers annexes, `editorContent`, `sceneBlockWithMap` pour relier le rendu aux lignes sources |
 | `src/characters.ts` | `CharacterIndex` : personnages de toute la pièce, cache par fichier (mtime), contenu de l'éditeur en direct |
 | `src/new-play.ts` / `src/new-scene.ts` | Création d'une pièce et d'une scène (Markdown du modèle, chemin libre, insertion après la scène active) |
 | `src/stats-query.ts` / `src/presence-query.ts` / `src/version-query.ts` | Données des vues statistiques (temps de parole par groupe, et par comédien selon l'hypothèse choisie dans le panneau ou la page de répartition active), présence (avec le `group` de chaque personnage) et comparaison, calculées depuis le coffre |
@@ -234,7 +242,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/modals/` | Coquilles `VueModal`, une par fichier : insertion de réplique, export, nouvelle pièce, nouvelle scène, renommage, version, raccourcis ; `VaultFolderModal` (choix d'un dossier) |
 | `src/components/*.vue` | UI Vue : `ModalButtons` (boutons de toutes les fenêtres), `RoleCasting` (`CastingGrid`), `ExportDialog` (coordonne `export/` : `ExportTarget`, `LayoutPicker`, `SaveLayoutForm`, `LayoutEditor` et ses `*Fieldset`, `ContentOptions` ; aperçus `LayoutPreview`), `InsertCharacter`, `NewPlay`, `NewScene`, `RenameCharacter`, `SaveVersion`, `Shortcuts`, `StatsPanel`, `PlayReader`, `PresenceTable`, `RelationMatrix` (`GroupMatrix` : vue par groupe), `VersionDiff` |
 | `src/stats-view.ts` | Coquille `VueView` montant `StatsPanel.vue`, données par `LiveQuery` |
-| `src/reader-view.ts` | Coquille `PlayFileView` « Relecture de la pièce » montant `PlayReader.vue` (rendu Markdown d'Obsidian, avec le mode « Aperçu sans notes » basé sur `stripNotes`) |
+| `src/reader-view.ts` | Coquille `PlayFileView` « Relecture de la pièce » montant `PlayReader.vue` (rendu Markdown d'Obsidian, notes de ligne et mode « Aperçu sans notes » basé sur `stripNotes`) |
 | `src/shims-vue.d.ts` | Déclaration de module `*.vue` pour TypeScript |
 | `src/character-suggest.ts` | Autocomplétion des noms de personnages dans l'éditeur |
 | `src/main.ts` | Point d'entrée : réglages, services partagés, enregistrement des fonctionnalités |

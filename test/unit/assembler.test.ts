@@ -3,7 +3,7 @@ import { FakeApp } from '../obsidian/fake-app';
 import { openMarkdownView } from '../obsidian/fake-editor';
 import {
   assemblePlay, editorContent, ensureFolder, playSceneFiles, playTitle, resolvePlay,
-  safeFilename, sceneBlock, sideFolderPath, sortedMdFiles, sortedSubfolders,
+  safeFilename, sceneBlock, sceneBlockWithMap, sideFolderPath, sortedMdFiles, sortedSubfolders,
 } from '../../src/assembler';
 
 const paths = (files: { path: string }[]) => files.map(f => f.path);
@@ -300,6 +300,21 @@ describe('assemblage', () => {
 
     expect(await sceneBlock(app as never, app.file('P/Sans titre.md') as never)).toBe('### Sans titre\n\n**A :** a\n\n');
     expect(await sceneBlock(app as never, app.file('P/Avec.md') as never)).toBe('## Acte\n**A :** a\n\n');
+  });
+
+  it('associe chaque ligne du bloc à sa ligne dans le fichier source', async () => {
+    const app = FakeApp.with({
+      'P/Sans titre.md': '\n\n**A :** a\n\n',
+      'P/Avec.md': '## Acte\n**A :** a',
+      'P/Frontmatter.md': '---\nexport: true\n---\n\n**A :** a',
+    });
+
+    expect((await sceneBlockWithMap(app as never, app.file('P/Sans titre.md') as never)).lines)
+      .toEqual([null, null, 2, null, null]);
+    expect((await sceneBlockWithMap(app as never, app.file('P/Avec.md') as never)).lines)
+      .toEqual([0, 1, null, null]);
+    expect((await sceneBlockWithMap(app as never, app.file('P/Frontmatter.md') as never)).lines)
+      .toEqual([null, null, 4, null, null]);
   });
 });
 

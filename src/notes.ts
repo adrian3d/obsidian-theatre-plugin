@@ -52,12 +52,51 @@ function scanLine(line: string, inComment: boolean): { scanned: ScannedLine; inC
   return { scanned, inComment: open };
 }
 
-/** Le texte sans ses notes. Une ligne réduite à une note disparaît : une réplique en vers n'est pas coupée. */
-export function stripNotes(text: string): string {
-  const out: string[] = [];
+export interface StrippedNoteLine {
+  /** Texte conservé, sans le commentaire ou l’encadré. */
+  text: string;
+  /** Ligne d’origine dans le texte reçu (0 = première ligne). */
+  line: number;
+}
+
+export interface StrippedNotes {
+  text: string;
+  lines: StrippedNoteLine[];
+}
+
+interface TextLine { text: string; eol: string }
+interface OutputNoteLine extends StrippedNoteLine { eol: string }
+
+function textLines(text: string): TextLine[] {
+  const lines: TextLine[] = [];
+  const separators = /\r\n|\n|\r/g;
+  let start = 0;
+  let match: RegExpExecArray | null;
+  while ((match = separators.exec(text)) !== null) {
+    lines.push({ text: text.slice(start, match.index), eol: match[0] });
+    start = match.index + match[0].length;
+  }
+  lines.push({ text: text.slice(start), eol: '' });
+  return lines;
+}
+
+/** Conserve les deux espaces d’un hard break, tout en retirant les autres espaces de fin. */
+function trimNoteEnd(value: string): string {
+  const trailing = value.match(/[ \t]*$/)?.[0] ?? '';
+  return trailing.length >= 2 ? value : value.trimEnd();
+}
+
+/**
+ * Le texte sans ses notes, avec la correspondance de chaque ligne conservée.
+ * Une ligne réduite à une note disparaît : une réplique en vers n'est pas coupée.
+ */
+export function stripNotesWithMap(text: string): StrippedNotes {
+  const out: OutputNoteLine[] = [];
   let inComment = false;
   let inCallout = false;
-  for (const line of text.split('\n')) {
+  const lines = textLines(text);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].text;
     if (!inComment && CALLOUT_RE.test(line)) { inCallout = true; continue; }
     if (inCallout && !inComment && QUOTE_RE.test(line)) continue;
     inCallout = false;
@@ -65,10 +104,21 @@ export function stripNotes(text: string): string {
     const result = scanLine(line, inComment);
     inComment = result.inComment;
     const { kept, touched } = result.scanned;
-    if (!touched) out.push(line);
-    else if (kept.trim()) out.push(kept.trimEnd());
+    if (!touched) out.push({ text: line, line: i, eol: lines[i].eol });
+    else if (kept.trim()) out.push({ text: trimNoteEnd(kept), line: i, eol: lines[i].eol });
   }
-  return out.join('\n');
+
+  let stripped = '';
+  out.forEach((line, i) => {
+    stripped += line.text;
+    if (i < out.length - 1) stripped += line.eol;
+  });
+  return { text: stripped, lines: out.map(({ text, line }) => ({ text, line })) };
+}
+
+/** Le texte sans ses notes. */
+export function stripNotes(text: string): string {
+  return stripNotesWithMap(text).text;
 }
 
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -105,4 +155,101 @@ export function findNotes(text: string): Note[] {
     if (!inComment) current = null;
   });
   return notes.map(n => ({ ...n, text: squash(n.text) }));
+}
+
+interface LineBounds { start: number; end: number }
+
+/** Bornes d’une ligne sans son séparateur, pour préserver exactement les EOL et le reste du fichier. */
+function lineBounds(text: string, target: number): LineBounds | null {
+  if (target < 0) return null;
+  const separators = /\r\n|\n|\r/g;
+  let line = 0;
+  let start = 0;
+  let match: RegExpExecArray | null;
+  while ((match = separators.exec(text)) !== null) {
+    if (line === target) return { start, end: match.index };
+    line++;
+    start = match.index + match[0].length;
+  }
+  return line === target ? { start, end: text.length } : null;
+}
+
+/** Note de commentaire portée par une ligne, sans la confondre avec un encadré. */
+export function lineNoteAt(text: string, line: number): string | null {
+  const bounds = lineBounds(text, line);
+  if (!bounds) return null;
+  const current = text.slice(bounds.start, bounds.end);
+  const match = current.match(/%%\s*(.*?)\s*%%/);
+  return match?.[1].trim() || null;
+}
+
+/** Editabilité de chaque ligne, calculée en une seule passe sur les commentaires. */
+export function canSetLineNotes(text: string): boolean[] {
+  const lines = text.split(/\r\n|\n|\r/);
+  const editable = Array.from({ length: lines.length }, () => false);
+  let inComment = false;
+  for (let i = 0; i < lines.length; i++) {
+    const current = lines[i];
+    const result = scanLine(current, inComment);
+    const markers = current.split('%%').length - 1;
+    const complete = [...current.matchAll(/%%[\s\S]*?%%/g)].length;
+    editable[i] = !inComment && !result.inComment && (markers === 0 || markers === 2 && complete === 1);
+    inComment = result.inComment;
+  }
+  return editable;
+}
+
+/** Vrai si la ligne peut recevoir un commentaire sans toucher à un commentaire multiligne ou multiple. */
+export function canSetLineNote(text: string, line: number): boolean {
+  return canSetLineNotes(text)[line] ?? false;
+}
+
+/**
+ * Ajoute, remplace ou retire le commentaire `%% … %%` d’une ligne du fichier.
+ * Seule la portion du commentaire change : les autres lignes, les EOL et les
+ * espaces Markdown sont conservés. Une note vide supprime le commentaire.
+ */
+export function setLineNote(text: string, line: number, note: string): string {
+  const bounds = lineBounds(text, line);
+  if (!bounds) throw new Error(`La ligne ${line + 1} est introuvable.`);
+  const current = text.slice(bounds.start, bounds.end);
+  if (!canSetLineNote(text, line)) {
+    throw new Error('La note de cette ligne est multiple ou s’étend sur plusieurs lignes.');
+  }
+
+  const clean = note.replace(/\s+/g, ' ').trim();
+  if (clean.includes('%%')) throw new Error('La note ne peut pas contenir %%.');
+
+  const matches = [...current.matchAll(/%%[\s\S]*?%%/g)];
+  const markers = current.split('%%').length - 1;
+  if (markers > 0 && (markers % 2 !== 0 || matches.length !== 1)) {
+    throw new Error('La note de cette ligne est multiple ou s’étend sur plusieurs lignes.');
+  }
+
+  let updated = current;
+  if (matches.length === 0) {
+    if (!clean) return text;
+    const trailing = current.match(/[ \t]*$/)?.[0] ?? '';
+    const base = current.slice(0, current.length - trailing.length);
+    updated = base.trim() ? `${base.trimEnd()} %% ${clean} %%` : `%% ${clean} %%`;
+    updated += trailing;
+  } else {
+    const match = matches[0];
+    const index = match.index ?? 0;
+    const before = current.slice(0, index);
+    const after = current.slice(index + match[0].length);
+    if (clean) {
+      const inner = match[0].slice(2, -2);
+      const leading = inner.match(/^\s*/)?.[0] ?? '';
+      const trailing = inner.trim() ? inner.match(/\s*$/)?.[0] ?? '' : '';
+      updated = `${before}%%${leading}${clean}${trailing}%%${after}`;
+    } else {
+      // Supprimer seulement le commentaire ; ne pas ajouter d’espace entre du texte inline.
+      const collapse = before.trim() !== '' && after.trim() !== ''
+        && before.endsWith(' ') && after.startsWith(' ')
+        && !before.endsWith('  ') && !after.startsWith('  ');
+      updated = collapse ? `${before.slice(0, -1)}${after}` : `${before}${after}`;
+    }
+  }
+  return text.slice(0, bounds.start) + updated + text.slice(bounds.end);
 }

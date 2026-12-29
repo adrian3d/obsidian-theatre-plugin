@@ -113,6 +113,77 @@
   opacity: 1;
 }
 
+/* ---- Notes de ligne dans la relecture ---- */
+
+.theatre-reader-line {
+  position: relative;
+  display: block;
+  padding-inline-end: 1.75em;
+}
+
+.theatre-line-note-add {
+  position: absolute;
+  top: 0.1em;
+  inset-inline-end: 0;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1em;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.theatre-reader-line:hover .theatre-line-note-add,
+.theatre-reader-line:focus-within .theatre-line-note-add,
+.theatre-line-note-add:focus-visible {
+  opacity: 1;
+}
+.theatre-line-note-add:hover {
+  color: var(--text-accent);
+  background: var(--background-modifier-hover);
+}
+
+.theatre-line-note-text {
+  display: block;
+  margin-top: 0.2em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-style: italic;
+  text-align: start;
+  cursor: pointer;
+}
+.theatre-line-note-text:hover {
+  color: var(--text-accent);
+}
+.theatre-line-note-readonly {
+  cursor: default;
+}
+
+.theatre-line-note-editor {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.35em;
+  padding: 0.35em;
+  background: var(--background-secondary);
+  border-radius: 4px;
+}
+.theatre-line-note-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.theatre-line-note-save,
+.theatre-line-note-cancel {
+  flex: 0 0 auto;
+  font-size: 0.8em;
+}
+
 /* ---- Tableau de présence ---- */
 
 .theatre-presence-scroll {

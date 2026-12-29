@@ -111,6 +111,7 @@ et reprendre au matin.
 ```
 
 - **Commentaires Obsidian** `%% … %%` : sur une ligne, dans une réplique ou sur plusieurs lignes. Une note glissée entre deux vers ne coupe pas la réplique.
+- **Notes de ligne en relecture** : le **+** au survol d’une ligne ouvre le même format de commentaire, sans modifier le texte de la réplique ni l’exporter.
 - **Encadrés** `> [!note]`, `> [!todo]`, `> [!question]`… : visibles en lecture, repliables.
 - Commande **« Insérer une note (non exportée) »** (`Ctrl+Alt+N`, `⌘+⌥+N` sur macOS) : met la sélection en commentaire, ou ouvre un commentaire au curseur. Au clavier, `> [` propose aussi les encadrés de notes (`note`, `todo`, `question`…), au même titre que `[!rapport]`.
 - Commande **« Notes de la pièce »** : un onglet rassemble les notes de toutes les scènes, rangées par acte et scène, avec leur genre (note, à faire, question) ; un clic amène à la note.
@@ -171,7 +172,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 
 - **« Scène suivante »** / **« Scène précédente »**, en édition comme en lecture (raccourcis à choisir dans *Paramètres → Raccourcis*).
 - **« Aller à la scène… »** : liste des actes et scènes de la pièce.
-- **« Relecture de la pièce »** : toutes les scènes d'une pièce découpée dans une seule vue, mise à jour à chaque modification, avec un bouton *Modifier* par scène. Le bouton **« Aperçu sans notes »** masque les commentaires, notes, rapports et autres encadrés dans l’affichage, sans modifier les fichiers ; **« Afficher les notes »** permet de revenir au rendu complet.
+- **« Relecture de la pièce »** : toutes les scènes d'une pièce découpée dans une seule vue, mise à jour à chaque modification, avec un bouton *Modifier* par scène. Survolez une ligne de texte pour afficher son **+** ; un clic ouvre un champ pour ajouter ou modifier sa note. **Entrée** enregistre, **Échap** annule. La note est écrite en commentaire `%% … %%` à la fin de la ligne source, donc jamais exportée et rassemblée dans **Notes de la pièce**. Elle apparaît sous la ligne en rendu normal ; **« Aperçu sans notes »** la masque tout en permettant de la modifier, et **« Afficher les notes »** la réaffiche.
 
 ### 📊 Statistiques
 
@@ -257,7 +258,7 @@ Les commandes de la pièce sont proposées depuis tout ce qui en fait partie : u
 | Renuméroter les actes et scènes | Titres (et fichiers d'une pièce découpée) |
 | Scène suivante / Scène précédente | Se déplacer de scène en scène |
 | Aller à la scène… | Choisir une scène de la pièce |
-| Relecture de la pièce | Vue continue de toutes les scènes, avec un mode **Aperçu sans notes** |
+| Relecture de la pièce | Vue continue de toutes les scènes, notes de ligne au survol et mode **Aperçu sans notes** |
 | Renommer un personnage… | Dans toute la pièce |
 | Fiche du personnage… | Celui de la réplique sous le curseur, sinon au choix |
 | Créer et compléter les fiches personnages… | Fiches manquantes au choix, bloc « Dans la pièce » ajouté aux anciennes |
@@ -348,6 +349,10 @@ make dev
 `make dev` (`npm run dev` dans le conteneur) recompile `main.js` à chaque modification ; `Ctrl+C` pour l'arrêter. Pour qu'Obsidian recharge le plugin sans redémarrer, installer dans le coffre de test le plugin [Hot-Reload](https://github.com/pjeby/hot-reload) : il recharge automatiquement tout plugin dont le dossier contient un `.git`, ce qui est le cas du dépôt relié par le lien symbolique.
 
 Sans Hot-Reload : désactiver puis réactiver le plugin dans les paramètres, ou `Ctrl+R` pour recharger Obsidian.
+
+### Conception SOLID
+
+Les nouveaux modules suivent les principes **SOLID** : une responsabilité par module (SRP), des extensions par composition plutôt que par modification du code existant (OCP), le respect des contrats (LSP), des interfaces minimales (ISP) et des dépendances abstraites (DIP). Les contrats partagés sont explicités dans des types dédiés, et les modules DOM ne contiennent pas la logique de persistance.
 
 ### Vérifications
 

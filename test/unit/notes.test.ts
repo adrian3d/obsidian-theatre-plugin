@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findNotes, stripNotes } from '../../src/notes';
+import { canSetLineNote, findNotes, lineNoteAt, setLineNote, stripNotes, stripNotesWithMap } from '../../src/notes';
 import { buildScript } from '../../src/script';
 import { characterStats } from '../../src/stats';
 import { buildPresence } from '../../src/presence';
@@ -102,5 +102,59 @@ describe('notes hors de la pièce', () => {
   it('le tableau de présence non plus', () => {
     const presence = buildPresence([{ act: null, title: 'Scène 1', content: PLAY }], []);
     expect(presence.rows.map(r => [r.name, r.replies[0]])).toEqual([['A', 1], ['B', 1]]);
+  });
+});
+
+describe('notes de ligne', () => {
+  it('conserve la correspondance des lignes après retrait des notes', () => {
+    const result = stripNotesWithMap('### Scène 1\n%% idée %%\n**A :** Oui. %% à revoir %%\nSecond vers.');
+
+    expect(result.text).toBe('### Scène 1\n**A :** Oui.\nSecond vers.');
+    expect(result.lines).toEqual([
+      { text: '### Scène 1', line: 0 },
+      { text: '**A :** Oui.', line: 2 },
+      { text: 'Second vers.', line: 3 },
+    ]);
+  });
+
+  it('ajoute un commentaire sans toucher aux autres lignes', () => {
+    expect(setLineNote('**A :** Oui.\n**B :** Non.', 0, 'à revoir'))
+      .toBe('**A :** Oui. %% à revoir %%\n**B :** Non.');
+  });
+
+  it('remplace et retire le commentaire de la ligne', () => {
+    const text = 'Avant %% ancien %% après\n**B :** Non.';
+    expect(setLineNote(text, 0, 'nouveau')).toBe('Avant %% nouveau %% après\n**B :** Non.');
+    expect(setLineNote(text, 0, '')).toBe('Avant après\n**B :** Non.');
+    expect(lineNoteAt(text, 0)).toBe('ancien');
+  });
+
+  it('conserve les retours à la ligne Markdown lors de l’édition', () => {
+    expect(setLineNote('Premier vers.  \nSecond vers.', 0, 'note'))
+      .toBe('Premier vers. %% note %%  \nSecond vers.');
+    expect(setLineNote('Avant %% note %%  \nAprès', 0, ''))
+      .toBe('Avant   \nAprès');
+    expect(setLineNote('Avant %% note %% \nAprès', 0, ''))
+      .toBe('Avant  \nAprès');
+  });
+
+  it('ne change ni le texte inline ni les fins de ligne CRLF', () => {
+    expect(setLineNote('foo%%ancien%%bar', 0, 'nouveau')).toBe('foo%%nouveau%%bar');
+    expect(setLineNote('foo%%note%%bar', 0, '')).toBe('foobar');
+    expect(setLineNote('A\r\nB\r\n', 1, 'note')).toBe('A\r\nB %% note %%\r\n');
+    expect(stripNotesWithMap('A\r\n%% note %%\r\nB\r\n').text).toBe('A\r\nB\r\n');
+  });
+
+  it('interdit l’édition d’un commentaire multiple ou multiligne', () => {
+    expect(canSetLineNote('Avant %% ouvert\nsuite', 0)).toBe(false);
+    expect(canSetLineNote('Avant %% ouvert\nsuite', 1)).toBe(false);
+    expect(canSetLineNote('%% un %% et %% deux %%', 0)).toBe(false);
+    expect(canSetLineNote('Texte\n%% note %%', 1)).toBe(true);
+  });
+
+  it('refuse de corrompre un commentaire ouvert sur plusieurs lignes', () => {
+    expect(() => setLineNote('Avant %% ouvert\nsuite', 0, 'nouveau')).toThrow(/plusieurs lignes/);
+    expect(() => setLineNote('Avant %% ouvert\nsuite', 1, 'note')).toThrow(/plusieurs lignes/);
+    expect(() => setLineNote('Texte', 4, 'note')).toThrow(/introuvable/);
   });
 });

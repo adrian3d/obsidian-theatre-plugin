@@ -9,6 +9,28 @@ export interface ReadingViewOptions {
 
 const isBlank = (n: Node) => n.nodeType === Node.TEXT_NODE && !n.textContent?.trim();
 
+function isNoteControl(node: Node): boolean {
+  if (node.nodeType !== Node.ELEMENT_NODE) return false;
+  const el = node as HTMLElement;
+  return el.classList.contains('theatre-line-note-add')
+    || el.classList.contains('theatre-line-note-text')
+    || el.classList.contains('theatre-line-note-editor');
+}
+
+/** Ignore les contrôles de note et conserve une frontière entre les lignes enveloppées. */
+function readableNodes(p: HTMLElement): Node[] {
+  const out: Node[] = [];
+  const children = Array.from(p.childNodes);
+  children.forEach((node, index) => {
+    if (isNoteControl(node)) return;
+    if (node.nodeType === Node.ELEMENT_NODE && (node as HTMLElement).classList.contains('theatre-reader-line')) {
+      out.push(...Array.from(node.childNodes).filter(child => !isNoteControl(child)));
+      if (index < children.length - 1) out.push(p.ownerDocument.createElement('br'));
+    } else out.push(node);
+  });
+  return out;
+}
+
 function markCharacterName(strong: HTMLElement, name: string, options: ReadingViewOptions): void {
   strong.addClass('theatre-character-name');
   const { openSheet } = options;
@@ -29,7 +51,7 @@ function markCharacterName(strong: HTMLElement, name: string, options: ReadingVi
 function markReplies(p: HTMLParagraphElement, options: ReadingViewOptions): void {
   let atLineStart = true;
   let reply       = false;
-  for (const node of Array.from(p.childNodes)) {
+  for (const node of readableNodes(p)) {
     if (isBlank(node)) continue;
     if (node.nodeName === 'BR') { atLineStart = true; continue; }
     const m = atLineStart && node.nodeName === 'STRONG' ? (node.textContent ?? '').trim().match(NAME_LABEL_RE) : null;
@@ -43,7 +65,7 @@ function markReplies(p: HTMLParagraphElement, options: ReadingViewOptions): void
 }
 
 function markStageDirection(p: HTMLParagraphElement): void {
-  const content = Array.from(p.childNodes).filter(n => !isBlank(n));
+  const content = readableNodes(p).filter(n => !isBlank(n));
   if (content.length === 1 && content[0].nodeName === 'EM') p.addClass('theatre-stage-direction');
 }
 

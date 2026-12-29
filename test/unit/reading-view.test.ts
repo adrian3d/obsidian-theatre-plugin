@@ -63,4 +63,13 @@ describe('formatReadingView', () => {
     formatReadingView(el, { hue: null, openSheet: null });
     expect([...el.querySelectorAll('p')].map(p => p.className)).toEqual(['theatre-stage-direction', '']);
   });
+
+  it('conserve la mise en forme quand les lignes portent des contrôles de note', () => {
+    const el = rendered('<p><span class="theatre-reader-line"><button class="theatre-line-note-add">+</button><strong>HAMLET :</strong> Oui.</span></p><p><span class="theatre-reader-line"><button class="theatre-line-note-add">+</button><em>Il sort.</em></span></p>');
+    formatReadingView(el, { hue: null, openSheet: null });
+
+    expect(el.querySelector('strong')!.className).toBe('theatre-character-name');
+    expect(el.querySelectorAll('p')[0].className).toBe('theatre-character-line');
+    expect(el.querySelectorAll('p')[1].className).toBe('theatre-stage-direction');
+  });
 });

@@ -22,7 +22,7 @@
  */
 
 import { App, MarkdownView, TFile, TFolder, normalizePath } from 'obsidian';
-import { splitFrontmatter } from './parser';
+import { frontmatterLineCount, splitFrontmatter } from './parser';
 
 export interface PlayInfo {
   /** Dossier racine d'une pièce découpée ; null pour une pièce en un seul fichier. */
@@ -263,13 +263,34 @@ async function titleFromActFolder(app: App, folder: TFolder): Promise<string | n
   return m?.[1] ?? null;
 }
 
+export interface SceneBlock {
+  markdown: string;
+  /** Ligne du fichier source de chaque ligne du Markdown ; null pour l’en-tête généré et les fins de fichier. */
+  lines: (number | null)[];
+}
+
 /**
  * Contenu d'une scène sans son frontmatter, précédé de `### NomFichier`
- * si le fichier ne commence pas déjà par un titre Markdown.
+ * si le fichier ne commence pas déjà par un titre Markdown. La carte des lignes
+ * permet à la relecture de relier chaque ligne rendue à sa ligne dans le fichier.
  */
-export async function sceneBlock(app: App, file: TFile): Promise<string> {
-  const raw     = splitFrontmatter(await app.vault.cachedRead(file)).body.trim();
+export async function sceneBlockWithMap(app: App, file: TFile, content?: string): Promise<SceneBlock> {
+  const source = content ?? await app.vault.cachedRead(file);
+  const body    = splitFrontmatter(source).body;
+  const raw     = body.trim();
   const hasHead = /^#{1,3}\s/.test(raw);
   const header  = hasHead ? '' : `### ${file.basename}\n\n`;
-  return header + raw + '\n\n';
+  const bodyLines = body.split('\n');
+  const first = bodyLines.findIndex(line => line.trim() !== '');
+  const firstFileLine = frontmatterLineCount(source.split('\n')) + Math.max(first, 0);
+  const headerLines: (number | null)[] = header ? [null, null] : [];
+  const coreLines: (number | null)[] = raw
+    ? Array.from({ length: raw.split('\n').length }, (_, i) => firstFileLine + i)
+    : [null];
+  const lines = [...headerLines, ...coreLines, null, null];
+  return { markdown: header + raw + '\n\n', lines };
+}
+
+export async function sceneBlock(app: App, file: TFile): Promise<string> {
+  return (await sceneBlockWithMap(app, file)).markdown;
 }
