@@ -152,7 +152,10 @@ describe('PresenceTable', () => {
   it('ouvre la scène dont on clique l\'en-tête, par son rang', async () => {
     const { wrapper, onOpenScene } = await mountTable(async () => HAMLET);
 
-    await wrapper.findAll('th.theatre-presence-scene')[2].trigger('click');
+    const headerButton = wrapper.findAll('th.theatre-presence-scene button')[2];
+    expect(headerButton.element.tagName).toBe('BUTTON');
+    expect(headerButton.attributes('type')).toBe('button');
+    await headerButton.trigger('click');
 
     expect(onOpenScene).toHaveBeenCalledOnce();
     expect(onOpenScene).toHaveBeenCalledWith(2);
@@ -161,8 +164,11 @@ describe('PresenceTable', () => {
   it('ouvre la scène dont on clique une case, présente ou non', async () => {
     const { wrapper, onOpenScene } = await mountTable(async () => HAMLET);
 
-    await bodyRows(wrapper)[0].findAll('td.theatre-presence-cell')[1].trigger('click');
-    await bodyRows(wrapper)[1].findAll('td.theatre-presence-cell')[0].trigger('click');
+    const firstCellButton = bodyRows(wrapper)[0].findAll('td.theatre-presence-cell')[1].find('button');
+    const secondCellButton = bodyRows(wrapper)[1].findAll('td.theatre-presence-cell')[0].find('button');
+    expect(firstCellButton.attributes('aria-label')).toBe('HAMLET — Acte I › Scène 2 - La salle : absent');
+    await firstCellButton.trigger('click');
+    await secondCellButton.trigger('click');
 
     expect(onOpenScene.mock.calls).toEqual([[1], [0]]);
   });

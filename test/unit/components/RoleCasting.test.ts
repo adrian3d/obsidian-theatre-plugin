@@ -76,7 +76,10 @@ describe('RoleCasting', () => {
     const cells = wrapper.findAll('.theatre-casting-grid tbody tr')[0].findAll('td');
     expect(cells[0].classes()).toContain('theatre-casting-together');
     expect(cells[0].attributes('title')).toBe('Marc — Acte I › Scène 1 : LE SPECTRE, POLONIUS (2 répliques)');
-    await cells[1].trigger('click');
+    const sceneButton = cells[1].find('button');
+    expect(sceneButton.element.tagName).toBe('BUTTON');
+    expect(sceneButton.attributes('type')).toBe('button');
+    await sceneButton.trigger('click');
     expect(wrapper.emitted('openScene')).toEqual([[1]]);
   });
 

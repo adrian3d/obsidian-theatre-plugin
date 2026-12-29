@@ -34,7 +34,13 @@ function cellTitle(actor: string, scene: string, cell: ActorCell): string {
             class="theatre-presence-scene"
             :title="scene.title"
             @click="emit('openScene', i)"
-          >{{ scene.short }}</th>
+          >
+            <button
+              type="button"
+              class="theatre-action-button"
+              :aria-label="`Ouvrir la scène ${scene.title}`"
+            >{{ scene.short }}</button>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -48,7 +54,13 @@ function cellTitle(actor: string, scene: string, cell: ActorCell): string {
             :style="{ '--presence': cell.replies ? '0.35' : '0' }"
             :title="cellTitle(actor.name, data.scenes[i].title, cell)"
             @click="emit('openScene', i)"
-          >{{ cellText(cell) }}</td>
+          >
+            <button
+              type="button"
+              class="theatre-action-button"
+              :aria-label="cellTitle(actor.name, data.scenes[i].title, cell)"
+            >{{ cellText(cell) }}</button>
+          </td>
         </tr>
       </tbody>
     </table>

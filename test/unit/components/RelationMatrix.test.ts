@@ -52,6 +52,22 @@ describe('RelationMatrix', () => {
     expect(onCanvas).toHaveBeenCalledWith(0);
   });
 
+  it('ouvre une fiche depuis les boutons natifs des en-têtes et des lignes', async () => {
+    const onOpenCharacter = vi.fn();
+    const wrapper = mount(RelationMatrix, { props: { data: DATA, onOpenCharacter } });
+    const column = wrapper.findAll('.theatre-matrix-head button')[1];
+    const row = wrapper.find('tbody .theatre-presence-name button');
+
+    expect(column.element.tagName).toBe('BUTTON');
+    expect(column.attributes('type')).toBe('button');
+    expect(column.attributes('aria-label')).toBe('Ouvrir la fiche de OPHÉLIE');
+    expect(row.attributes('type')).toBe('button');
+    await column.trigger('click');
+    await row.trigger('click');
+
+    expect(onOpenCharacter.mock.calls).toEqual([['OPHÉLIE'], ['HAMLET']]);
+  });
+
   it('sans Canvas actif, pas de bouton de carte', () => {
     const wrapper = mount(RelationMatrix, { props: { data: DATA } });
     expect(wrapper.findAll('.theatre-toolbar-btn').map(b => b.text())).toEqual(['↻ Actualiser']);

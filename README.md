@@ -52,6 +52,8 @@ C'est la liste des rôles de la pièce : un petit rôle (un garde qui annonce le
 
 ## Fonctionnalités
 
+Dans les listes et tableaux, **Tab** atteint les boutons d’action ; **Entrée** ou **Espace** les active.
+
 ### ✏️ Écriture
 
 Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnages sont mis en forme, chacun avec sa couleur (voisine de celles de son groupe, s'il en a un), les vers sont en retrait et les didascalies grisées.
@@ -87,9 +89,9 @@ L'éditeur souligne (infobulle au survol) :
 **Ctrl+clic** (⌘+clic) sur le nom d'un personnage, clic droit sur une réplique ou commande **« Fiche du personnage… »** : ouvre sa fiche, une note rangée avec la pièce et créée au premier accès (portrait, parcours dans la pièce, relations ; la description de la distribution y est reprise). Pour un personnage qui ne parle pas encore : commande **« Nouvelle fiche : personnage, lieu, accessoire… »**, genre « Personnage ». Créer une fiche fait entrer le personnage dans la distribution ; la fiche reste facultative.
 
 - **Propriétés** : `personnage`, `âge`, `emploi`, `groupe`, `relations` (des liens vers d'autres fiches), exploitables avec Bases ou Dataview. Le `groupe` (une famille, un camp) range les personnages par blocs dans le tableau de présence, la matrice des relations et le tableau des fiches.
-- **Dans la pièce** : le bloc ` ```theatre-personnage``` ` de la fiche affiche, à jour, ses répliques, ses mots et sa durée, les scènes où il parle (un clic ouvre la scène), sa première et sa dernière apparition, et les personnages avec qui il partage la scène (un clic ouvre leur fiche). Rien n'est écrit dans la fiche : le bloc se recalcule à l'affichage et quand une scène change.
+- **Dans la pièce** : le bloc ` ```theatre-personnage``` ` de la fiche affiche, à jour, ses répliques, ses mots et sa durée, les scènes où il parle (un clic ou **Entrée** sur le bouton ouvre la scène), sa première et sa dernière apparition, et les personnages avec qui il partage la scène (un clic ouvre leur fiche). Rien n'est écrit dans la fiche : le bloc se recalcule à l'affichage et quand une scène change.
 - Commande **« Créer et compléter les fiches personnages… »** : la liste des personnages de la distribution ou des répliques qui n'ont pas de fiche, tous cochés ; décochez les petits rôles qui s'en passent. Les fiches écrites avant le bloc « Dans la pièce » le reçoivent.
-- Commande **« Panneau du personnage »** : un panneau latéral qui suit le curseur et montre le personnage de la réplique en cours (description, âge, emploi, groupe, liens), ses rapports en vigueur dans la scène, dans les deux sens, et ses trois répliques précédentes ; chaque élément est cliquable.
+- Commande **« Panneau du personnage »** : un panneau latéral qui suit le curseur et montre le personnage de la réplique en cours (description, âge, emploi, groupe, liens), ses rapports en vigueur dans la scène, dans les deux sens, et ses trois répliques précédentes ; chaque élément est un bouton accessible au clavier.
 
 ```
 Roméo et Juliette/Personnages/ROMÉO.md      ← pièce découpée
@@ -115,7 +117,7 @@ et reprendre au matin.
 - **Notes de ligne en relecture** : le **+** au survol d’une ligne ouvre un encadré `> [!note] …` juste après la ligne source, avec un choix de type, sans modifier le texte de la réplique ni l’exporter.
 - **Encadrés** `> [!note]`, `> [!todo]`, `> [!question]`… : visibles en lecture, repliables.
 - Commande **« Insérer une note (non exportée) »** (`Ctrl+Alt+N`, `⌘+⌥+N` sur macOS) : met la sélection en commentaire, ou ouvre un commentaire au curseur. Dans un document de théâtre, `>` sur une ligne vide propose aussi les encadrés de notes (`note`, `todo`, `question`…), au même titre que `[!rapport]` ; `> [` permet de filtrer le type.
-- Commande **« Notes de la pièce »** : un onglet rassemble les notes de toutes les scènes, rangées par acte et scène, avec leur genre (note, à faire, question) ; un clic amène à la note.
+- Commande **« Notes de la pièce »** : un onglet rassemble les notes de toutes les scènes, rangées par acte et scène, avec leur genre (note, à faire, question) ; un clic ou **Entrée** sur le bouton amène à la note.
 - **Fichier hors pièce** : `export: false` dans les propriétés d'un fichier rangé parmi les scènes (scène coupée, notes d'acte) le sort de la pièce : ni export, ni statistiques, ni relecture. L'index garde son lien.
 
 ### 📓 Carnet de la pièce (world building)
@@ -150,7 +152,7 @@ Ce que le plugin en tire :
 
 - **Dans la fiche**, le bloc « Dans la pièce » montre les liens et la frise des rapports partenaire par partenaire (→ le sien, ← celui de l'autre, ↔ mutuel) ; ce qui est à vérifier pour ce personnage y est listé.
 - **« Relations de la pièce »** : une page du carnet avec les liens et la chronologie de chaque paire. Une fois créée, elle se met à jour toute seule quand une fiche ou une scène change ; la carte Canvas et la page d'accueil du carnet aussi.
-- **« Matrice des relations »** : les personnages en lignes et en colonnes ; un curseur choisit le moment (du lever du rideau à la dernière scène) et chaque case donne le rapport en vigueur, les scènes partagées et les répliques échangées jusque-là. Les personnages d'un même groupe sont côte à côte ; « De » et « vers » n'affichent qu'un camp face à un autre, et « Par groupe » résume la matrice camp par camp (natures de rapport les plus fréquentes, scènes et répliques entre eux).
+- **« Matrice des relations »** : les personnages en lignes et en colonnes ; un curseur choisit le moment (du lever du rideau à la dernière scène) et chaque case donne le rapport en vigueur, les scènes partagées et les répliques échangées jusque-là. Les noms de personnages sont des boutons pilotables au clavier. Les personnages d'un même groupe sont côte à côte ; « De » et « vers » n'affichent qu'un camp face à un autre, et « Par groupe » résume la matrice camp par camp (natures de rapport les plus fréquentes, scènes et répliques entre eux).
 - **« Carte des relations (Canvas) »** : `Carnet/Relations.canvas`, fiches en cartes, rapports en flèches étiquetées de leur évolution (« amour → rejet »), liens par le bas des cartes, chaque carte à la couleur de son groupe. Les cartes déplacées à la main gardent leur place. Depuis la matrice, « Carte à ce moment » dessine la carte du moment choisi.
 - **« Tableau des fiches (Bases) »** : `Carnet/Fiches personnages.base`, toutes les fiches en tableau groupé par `groupe`, modifiable sur place (âge, emploi, groupe, liens), et en cartes. Créé une fois, puis à vous de l'adapter ; une base déjà créée sous son ancien nom, `Distribution.base`, reste celle qu'on ouvre.
 
@@ -183,7 +185,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 - Icône « Statistiques » dans la barre ruban pour l'ouvrir
 - Statistiques de la **pièce entière**, comme les autres vues, depuis n'importe lequel de ses fichiers
 - Barre d'état : scène en cours, nombre de répliques, durée estimée ; la pièce entière au survol, ou hors d'une scène (débit réglable)
-- **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris, rangés par groupe s'ils en ont un ; la ligne de chaque groupe donne sa part des mots, scène par scène ; un menu n'affiche qu'un groupe.
+- **Tableau de présence** : grille scènes × personnages, avec le nombre de répliques par case (mots au survol, case d'autant plus teintée que le personnage parle) ; un clic ou **Entrée** sur le bouton ouvre la scène. Les personnages de la distribution viennent en tête, rôles muets compris, rangés par groupe s'ils en ont un ; la ligne de chaque groupe donne sa part des mots, scène par scène ; un menu n'affiche qu'un groupe.
 - **Répartition des rôles** : un comédien par rôle, enregistré dans `Carnet/Répartition des rôles.md` (une propriété `PERSONNAGE: Comédien` par rôle de la distribution ; un rôle ajouté à la distribution y reçoit sa ligne vide). L'onglet signale, scène par scène, le comédien attendu deux fois : deux de ses rôles qui se donnent la réplique (incohérent), qui se succèdent dans la scène (changement rapide), ou dont l'un n'est nommé que dans une didascalie (à vérifier). Puis les chiffres de chaque comédien (rôles, répliques, scènes, part des mots, durée) et une grille comédien × scène. « Nouvelle hypothèse » copie la page pour comparer plusieurs répartitions.
 
 ### ✍️ Objectif d'écriture

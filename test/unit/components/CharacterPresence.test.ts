@@ -27,7 +27,10 @@ describe('CharacterPresence', () => {
     const wrapper = mount(CharacterPresence, { props: { summary: HAMLET, message: null, onOpenScene } });
 
     const scenes = wrapper.findAll('.theatre-sheet-scene');
-    await scenes[1].trigger('click');
+    const sceneButton = scenes[1].find('button');
+    expect(sceneButton.element.tagName).toBe('BUTTON');
+    expect(sceneButton.attributes('type')).toBe('button');
+    await sceneButton.trigger('click');
 
     expect(scenes.map(s => [s.find('.theatre-sheet-scene-title').text(), s.find('.theatre-sheet-scene-count').text()]))
       .toEqual([['Acte I › Scène 1', '2 répl. · 20 mots'], ['Acte II › Scène 1', '3 répl. · 130 mots']]);

@@ -39,8 +39,13 @@ function kindLabel(kind: string): string {
             :data-kind="note.kind"
             @click="emit('openNote', group.file, note.line)"
           >
-            <span class="theatre-note-kind">{{ kindLabel(note.kind) }}</span>
-            <span class="theatre-note-text">{{ note.text }}</span>
+            <button
+              type="button"
+              class="theatre-action-button theatre-note-button"
+            >
+              <span class="theatre-note-kind">{{ kindLabel(note.kind) }}</span>
+              <span class="theatre-note-text">{{ note.text }}</span>
+            </button>
           </li>
         </ul>
       </section>

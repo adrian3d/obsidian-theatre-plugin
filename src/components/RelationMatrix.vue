@@ -115,12 +115,24 @@ function cellTitle(a: string, b: string, shared: number, exchanged: number, rapp
                 class="theatre-matrix-head"
                 :class="{ 'theatre-group-start': head.start }"
                 @click="emit('openCharacter', head.name)"
-              >{{ head.name }}</th>
+              >
+                <button
+                  type="button"
+                  class="theatre-action-button"
+                  :aria-label="`Ouvrir la fiche de ${head.name}`"
+                >{{ head.name }}</button>
+              </th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="row in table" :key="row.name" :class="{ 'theatre-group-top': row.start }">
-              <th class="theatre-presence-name" @click="emit('openCharacter', row.name)">{{ row.name }}</th>
+              <th class="theatre-presence-name" @click="emit('openCharacter', row.name)">
+                <button
+                  type="button"
+                  class="theatre-action-button"
+                  :aria-label="`Ouvrir la fiche de ${row.name}`"
+                >{{ row.name }}</button>
+              </th>
               <td
                 v-for="{ name, start, cell } in row.cells"
                 :key="name"

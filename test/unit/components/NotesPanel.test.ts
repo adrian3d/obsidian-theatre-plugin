@@ -33,7 +33,10 @@ describe('NotesPanel', () => {
     const onOpenNote = vi.fn();
     const wrapper = mount(NotesPanel, { props: { data: DATA, onOpenNote } });
 
-    await wrapper.findAll('.theatre-note')[1].trigger('click');
+    const noteButton = wrapper.findAll('.theatre-note-button')[1];
+    expect(noteButton.element.tagName).toBe('BUTTON');
+    expect(noteButton.attributes('type')).toBe('button');
+    await noteButton.trigger('click');
 
     expect(onOpenNote).toHaveBeenCalledWith('H/Acte I/Scène 1.md', 9);
   });

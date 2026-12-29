@@ -79,8 +79,13 @@ const stepTitle = (step: RapportStep) => step.sceneTitle + (step.note ? ` — ${
           class="theatre-panel-reply"
           @click="emit('openReply', reply.order, reply.line)"
         >
-          <span class="theatre-panel-reply-scene">{{ reply.scene }}</span>
-          <span v-for="(l, i) in reply.lines" :key="i" class="theatre-panel-reply-line">{{ l }}</span>
+          <button
+            type="button"
+            class="theatre-action-button theatre-panel-reply-button"
+          >
+            <span class="theatre-panel-reply-scene">{{ reply.scene }}</span>
+            <span v-for="(l, i) in reply.lines" :key="i" class="theatre-panel-reply-line">{{ l }}</span>
+          </button>
         </blockquote>
       </section>
     </template>

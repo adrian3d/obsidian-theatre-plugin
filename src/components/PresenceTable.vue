@@ -66,7 +66,13 @@ function cellTitle(name: string, scene: string, replies: number, words: number):
               class="theatre-presence-scene"
               :title="scene.title"
               @click="emit('openScene', i)"
-            >{{ scene.short }}</th>
+            >
+              <button
+                type="button"
+                class="theatre-action-button"
+                :aria-label="`Ouvrir la scène ${scene.title}`"
+              >{{ scene.short }}</button>
+            </th>
             <th class="theatre-presence-total">Total</th>
           </tr>
         </thead>
@@ -95,7 +101,13 @@ function cellTitle(name: string, scene: string, replies: number, words: number):
               :style="{ '--presence': intensity(row.words[i]) }"
               :title="cellTitle(row.name, data.scenes[i].title, n, row.words[i])"
               @click="emit('openScene', i)"
-            >{{ n || '' }}</td>
+            >
+              <button
+                type="button"
+                class="theatre-action-button"
+                :aria-label="cellTitle(row.name, data.scenes[i].title, n, row.words[i])"
+              >{{ n || '' }}</button>
+            </td>
             <td class="theatre-presence-total">{{ row.total }}</td>
           </tr>
         </tbody>

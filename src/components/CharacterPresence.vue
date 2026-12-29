@@ -55,8 +55,14 @@ const span = computed(() => {
 
       <ul class="theatre-sheet-scenes">
         <li v-for="scene in summary.scenes" :key="scene.index" class="theatre-sheet-scene" @click="emit('openScene', scene.index)">
-          <span class="theatre-sheet-scene-title">{{ scene.title }}</span>
-          <span class="theatre-sheet-scene-count">{{ count(scene.replies) }} répl. · {{ plural(scene.words, 'mot') }}</span>
+          <button
+            type="button"
+            class="theatre-action-button theatre-sheet-scene-button"
+            :aria-label="`Ouvrir la scène ${scene.title}`"
+          >
+            <span class="theatre-sheet-scene-title">{{ scene.title }}</span>
+            <span class="theatre-sheet-scene-count">{{ count(scene.replies) }} répl. · {{ plural(scene.words, 'mot') }}</span>
+          </button>
         </li>
       </ul>
 

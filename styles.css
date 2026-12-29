@@ -2,6 +2,29 @@
    Théâtre Writer — Obsidian Plugin
    ========================================================= */
 
+/* ---- Actions natives dans les listes et tableaux ---- */
+
+.theatre-action-button {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 1.5em;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: inherit;
+  cursor: pointer;
+}
+.theatre-action-button:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
 /* ---- Mode lecture : Répliques ---- */
 
 .theatre-character-line {
@@ -224,7 +247,6 @@
 
 .theatre-presence-scene,
 .theatre-presence-cell {
-  cursor: pointer;
   min-width: 2.2em;
 }
 
@@ -876,9 +898,13 @@
   align-items: baseline;
   padding: 4px 6px;
   border-radius: 4px;
-  cursor: pointer;
 }
 .theatre-note:hover { background: var(--background-modifier-hover); }
+.theatre-note-button {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
 .theatre-note-kind {
   flex: none;
   min-width: 5.5em;
@@ -915,9 +941,13 @@
   gap: 12px;
   padding: 2px 6px;
   border-radius: 4px;
-  cursor: pointer;
 }
 .theatre-sheet-scene:hover { background: var(--background-modifier-hover); }
+.theatre-sheet-scene-button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
 .theatre-sheet-scene-count { color: var(--text-muted); font-size: 0.9em; white-space: nowrap; }
 .theatre-sheet-partners {
   display: flex;
@@ -992,7 +1022,7 @@
   padding: 4px 6px;
   vertical-align: top;
 }
-.theatre-matrix-head, .theatre-matrix-table .theatre-presence-name { cursor: pointer; white-space: nowrap; }
+.theatre-matrix-head, .theatre-matrix-table .theatre-presence-name { white-space: nowrap; }
 .theatre-matrix-cell { min-width: 7em; }
 .theatre-matrix-self { background: var(--background-secondary); }
 .theatre-matrix-empty { opacity: 0.4; }
@@ -1040,9 +1070,12 @@
   border-left: 2px solid var(--background-modifier-border);
   border-radius: 0 4px 4px 0;
   font-size: 0.9em;
-  cursor: pointer;
 }
 .theatre-panel-reply:hover { background: var(--background-modifier-hover); }
+.theatre-panel-reply-button {
+  display: flex;
+  flex-direction: column;
+}
 .theatre-panel-reply-scene { font-size: 0.8em; color: var(--text-muted); }
 
 /* ---- Groupes de personnages (propriété « groupe » des fiches) ---- */

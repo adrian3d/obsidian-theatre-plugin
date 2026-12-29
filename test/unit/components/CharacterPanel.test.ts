@@ -60,7 +60,10 @@ describe('CharacterPanel', () => {
     await wrapper.find('.theatre-panel-sheet').trigger('click');
     await wrapper.find('.theatre-sheet-rapport-partner').trigger('click');
     await wrapper.find('.theatre-sheet-step').trigger('click');
-    await wrapper.find('.theatre-panel-reply').trigger('click');
+    const reply = wrapper.find('.theatre-panel-reply-button');
+    expect(reply.element.tagName).toBe('BUTTON');
+    expect(reply.attributes('type')).toBe('button');
+    await reply.trigger('click');
 
     expect(wrapper.emitted('openSheet')).toEqual([['HAMLET']]);
     expect(wrapper.emitted('openCharacter')).toEqual([['OPHÉLIE']]);
