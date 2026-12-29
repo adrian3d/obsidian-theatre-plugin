@@ -64,6 +64,7 @@ Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnage
 | `Shift+Entrée` en fin de réplique | Vers suivant, dans la même réplique |
 | `*` en début de ligne | Didascalies déjà employées dans la pièce (les plus fréquentes d'abord), puis les courantes (« Un temps. », « Il sort. »…) |
 | `*(` dans une réplique | Didascalies en ligne : « (à part) », « (bas) »… |
+| `>` en début de ligne vide | Encadrés de notes et repère de rapport, dans un document de théâtre |
 | `Ctrl+clic` sur un nom | Fiche du personnage (éditeur et mode lecture) |
 | `"` | « Guillemets français » avec espaces insécables (réglage) |
 | `Ctrl+Shift+R` | Palette de personnages → insérer une réplique |
@@ -113,7 +114,7 @@ et reprendre au matin.
 - **Commentaires Obsidian** `%% … %%` : sur une ligne, dans une réplique ou sur plusieurs lignes. Une note glissée entre deux vers ne coupe pas la réplique.
 - **Notes de ligne en relecture** : le **+** au survol d’une ligne ouvre un encadré `> [!note] …` juste après la ligne source, avec un choix de type, sans modifier le texte de la réplique ni l’exporter.
 - **Encadrés** `> [!note]`, `> [!todo]`, `> [!question]`… : visibles en lecture, repliables.
-- Commande **« Insérer une note (non exportée) »** (`Ctrl+Alt+N`, `⌘+⌥+N` sur macOS) : met la sélection en commentaire, ou ouvre un commentaire au curseur. Au clavier, `> [` propose aussi les encadrés de notes (`note`, `todo`, `question`…), au même titre que `[!rapport]`.
+- Commande **« Insérer une note (non exportée) »** (`Ctrl+Alt+N`, `⌘+⌥+N` sur macOS) : met la sélection en commentaire, ou ouvre un commentaire au curseur. Dans un document de théâtre, `>` sur une ligne vide propose aussi les encadrés de notes (`note`, `todo`, `question`…), au même titre que `[!rapport]` ; `> [` permet de filtrer le type.
 - Commande **« Notes de la pièce »** : un onglet rassemble les notes de toutes les scènes, rangées par acte et scène, avec leur genre (note, à faire, question) ; un clic amène à la note.
 - **Fichier hors pièce** : `export: false` dans les propriétés d'un fichier rangé parmi les scènes (scène coupée, notes d'acte) le sort de la pièce : ni export, ni statistiques, ni relecture. L'index garde son lien.
 
@@ -143,7 +144,7 @@ Deux sortes de relations, à deux endroits :
   > Il la repousse pour la protéger.
   ```
 
-  `→` pour un sens, `↔` pour un rapport mutuel. Commande **« Noter un rapport… »** : les personnages de la scène d'abord, les rapports déjà employés proposés. Au clavier, l'autocomplétion suit la saisie dès `> [` : `[!rapport]`, les personnages (ceux de la scène d'abord), la flèche, puis les rapports de la pièce par fréquence et des rapports courants. Le repère est daté par sa place : il reste juste si l'on déplace ou renumérote les scènes. L'état au lever du rideau s'écrit dans la rubrique « Rapports » de la fiche : `- [[OPHÉLIE]] (amour) : il l'aime.` Les versions précédentes écrivaient `[!relation]` et `## Relations` : ces anciens noms ne sont plus lus, remplacez-les par `[!rapport]` et `## Rapports`.
+  `→` pour un sens, `↔` pour un rapport mutuel. Commande **« Noter un rapport… »** : les personnages de la scène d'abord, les rapports déjà employés proposés. Au clavier, `>` sur une ligne vide ouvre les encadrés et `> [` permet de filtrer le type : `[!rapport]`, les personnages (ceux de la scène d'abord), la flèche, puis les rapports de la pièce par fréquence et des rapports courants. Le repère est daté par sa place : il reste juste si l'on déplace ou renumérote les scènes. L'état au lever du rideau s'écrit dans la rubrique « Rapports » de la fiche : `- [[OPHÉLIE]] (amour) : il l'aime.` Les versions précédentes écrivaient `[!relation]` et `## Relations` : ces anciens noms ne sont plus lus, remplacez-les par `[!rapport]` et `## Rapports`.
 
 Ce que le plugin en tire :
 

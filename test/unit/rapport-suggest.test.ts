@@ -104,4 +104,41 @@ describe('RapportSuggest', () => {
     note.s.suggest.selectSuggestion(note.items![0]);
     expect(note.editor.marked().split('\n').pop()).toBe('> [!note] |');
   });
+
+  it('propose les encadrés dès > sur une ligne vide et insère le préfixe complet', async () => {
+    const { editor, info, items, s } = await suggestAt('>');
+    expect(info?.query).toBe('');
+    expect(items?.map(i => i.kind)).toEqual(['callout', 'note-callout', 'note-callout', 'note-callout', 'note-callout', 'note-callout']);
+
+    s.suggest.selectSuggestion(items!.find(i => i.kind === 'note-callout')!);
+    expect(editor.marked().split('\n').pop()).toBe('> [!note] |');
+  });
+
+  it('normalise les espaces après > lors de l’insertion', async () => {
+    const { editor, items, s } = await suggestAt('>   ');
+    s.suggest.selectSuggestion(items!.find(i => i.kind === 'note-callout')!);
+    expect(editor.marked().split('\n').pop()).toBe('> [!note] |');
+  });
+
+  it('reconnaît > dans une scène vide d’une pièce indexée', () => {
+    const s = setup();
+    const editor = new FakeEditor('>');
+    editor.setCursor({ line: 0, ch: 1 });
+    expect(s.suggest.onTrigger(editor.getCursor(), editor as never, s.app.file('P/Scène 1.md') as never)).not.toBeNull();
+  });
+
+  it('ne se déclenche pas sur > dans une note ordinaire', () => {
+    const app = FakeApp.with({ 'Notes/note.md': '**Note :** une seule\n' });
+    const suggest = new RapportSuggest(app as never, {} as never);
+    const editor = new FakeEditor('**Note :** une seule\n\n>');
+    editor.setCursor(editor.offsetToPos(editor.getValue().length));
+    expect(suggest.onTrigger(editor.getCursor(), editor as never, app.file('Notes/note.md') as never)).toBeNull();
+  });
+
+  it('ne se déclenche pas sur > si la ligne contient déjà du texte', () => {
+    const s = setup();
+    const editor = new FakeEditor(`${SCENE}> citation`);
+    editor.setCursor(editor.offsetToPos(SCENE.length + 1));
+    expect(s.suggest.onTrigger(editor.getCursor(), editor as never, s.app.file('P/Scène 1.md') as never)).toBeNull();
+  });
 });

@@ -8,6 +8,7 @@ import { calloutInputAt, NOTE_CALLOUTS } from './note-input';
 import { rankCharacters, rankNatures, rapportInputAt, type RapportInput } from './rapport-input';
 import { loadRelations } from './relations-query';
 import { characterStats, sceneAt } from './stats';
+import { isTheatreContent } from './editor/context';
 
 type CastHost = Pick<TheatreHost, 'characters'>;
 
@@ -43,13 +44,19 @@ export class CalloutSuggest extends EditorSuggest<CalloutSuggestion> {
   }
 
   onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
-    const before = editor.getLine(cursor.line).slice(0, cursor.ch);
+    const line = editor.getLine(cursor.line);
+    const before = line.slice(0, cursor.ch);
     if (!file || !/^\s*>/.test(before)) return null;
     // Avant toute lecture de la pièce (repère collé), le nom de la ligne fait foi.
     const names = this.names.file === file.path ? this.names.list : this.lineNames(before);
-    this.input = calloutInputAt(before) ?? rapportInputAt(before, names);
-    if (!this.input) return null;
-    return { start: { line: cursor.line, ch: this.input.start }, end: cursor, query: this.input.query };
+    const input = calloutInputAt(before, line.slice(cursor.ch)) ?? rapportInputAt(before, names);
+    const bare = input?.stage === 'callout' && 'bare' in input && input.bare === true;
+    if (!input || (bare && !isTheatreContent(this.app, editor.getValue(), file))) {
+      this.input = null;
+      return null;
+    }
+    this.input = input;
+    return { start: { line: cursor.line, ch: input.start }, end: cursor, query: input.query };
   }
 
   async getSuggestions(ctx: EditorSuggestContext): Promise<CalloutSuggestion[]> {
@@ -109,16 +116,18 @@ export class CalloutSuggest extends EditorSuggest<CalloutSuggestion> {
     if (!this.context) return;
     const { editor, start, end } = this.context;
     const rest = editor.getLine(end.line).slice(end.ch);
+    const bare = this.input?.stage === 'callout' && 'bare' in this.input && this.input.bare === true;
+    const calloutTail = bare ? rest.match(/^\s*/) : rest.match(/^\]?\s?/);
     let insertion = '';
     let swallow = 0;
     switch (s.kind) {
       case 'callout':
-        insertion = '[!rapport] ';
-        swallow = rest.match(/^\]?\s?/)?.[0].length ?? 0;
+        insertion = `${bare ? ' ' : ''}[!rapport] `;
+        swallow = calloutTail?.[0].length ?? 0;
         break;
       case 'note-callout':
-        insertion = `[!${s.callout}] `;
-        swallow = rest.match(/^\]?\s?/)?.[0].length ?? 0;
+        insertion = `${bare ? ' ' : ''}[!${s.callout}] `;
+        swallow = calloutTail?.[0].length ?? 0;
         break;
       case 'name':
         insertion = s.then === 'arrow' ? `${s.name} ` : `${s.name} : `;

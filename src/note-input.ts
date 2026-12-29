@@ -21,15 +21,24 @@ export interface CalloutInput {
   stage: 'callout';
   start: number;
   query: string;
+  /** `>` seul : la sélection réécrit aussi l’espace après le chevron. */
+  bare?: boolean;
 }
 
 const CALLOUT_RE = /^(\s*>\s*)(\[!?[a-zA-Z]*)$/;
+const EMPTY_CALLOUT_RE = /^(\s*>)\s*$/;
 
 /**
- * Saisie d’un encadré au début de ligne, avant sa fermeture.
- * Le rapport et les notes partagent ce déclencheur : un seul suggest les propose.
+ * Saisie d’un encadré au début de ligne. `>` seul sur une ligne vide signale un encadré à créer ;
+ * `> [` et ses prolongements complètent un type déjà commencé. Le rapport et les notes partagent
+ * ce déclencheur : un seul suggest les propose.
  */
-export function calloutInputAt(before: string): CalloutInput | null {
+export function calloutInputAt(before: string, after = ''): CalloutInput | null {
+  const empty = before.match(EMPTY_CALLOUT_RE);
+  if (empty && after.trim() === '') {
+    return { stage: 'callout', start: empty[1].length, query: '', bare: true };
+  }
+
   const match = before.match(CALLOUT_RE);
   if (!match) return null;
   const query = match[2].replace(/^\[!?/, '').toLowerCase();

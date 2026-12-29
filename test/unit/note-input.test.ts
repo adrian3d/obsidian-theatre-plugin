@@ -14,4 +14,11 @@ describe('calloutInputAt', () => {
     expect(calloutInputAt('> [[lien')).toBeNull();
     expect(calloutInputAt('Texte [!note')).toBeNull();
   });
+
+  it('reconnaît > seul sur une ligne vide, avec ou sans espace après', () => {
+    expect(calloutInputAt('>')).toEqual({ stage: 'callout', start: 1, query: '', bare: true });
+    expect(calloutInputAt('  > ', '  ')).toEqual({ stage: 'callout', start: 3, query: '', bare: true });
+    expect(calloutInputAt('> ', 'texte')).toBeNull();
+    expect(calloutInputAt('> citation')).toBeNull();
+  });
 });
