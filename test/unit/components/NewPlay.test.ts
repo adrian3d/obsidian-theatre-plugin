@@ -131,12 +131,9 @@ describe('NewPlay', () => {
     expect(create(wrapper).text()).toBe('Créer');
   });
 
-  it('place le curseur dans le titre peu après l\'ouverture', () => {
-    vi.useFakeTimers();
+  it('déclare le titre comme champ initial de la modale', () => {
     const { wrapper } = mountDialog();
 
-    vi.advanceTimersByTime(60);
-
-    expect(document.activeElement).toBe(titleInput(wrapper).element);
+    expect(titleInput(wrapper).attributes('data-modal-autofocus')).toBeDefined();
   });
 });

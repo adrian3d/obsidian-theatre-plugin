@@ -193,14 +193,11 @@ describe('RenameCharacter', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it('place le curseur dans le nouveau nom, texte sélectionné, peu après l\'ouverture', () => {
-    vi.useFakeTimers();
+  it('déclare le nouveau nom comme champ initial, avec sélection du texte', () => {
     const { wrapper } = mountDialog({ initialTo: 'HAMLET' });
+    const input = toInput(wrapper);
 
-    vi.advanceTimersByTime(60);
-
-    const input = toInput(wrapper).element as HTMLInputElement;
-    expect(document.activeElement).toBe(input);
-    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 6]);
+    expect(input.attributes('data-modal-autofocus')).toBeDefined();
+    expect(input.attributes('data-modal-select')).toBeDefined();
   });
 });

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import ExportDialog from '../../../src/components/ExportDialog.vue';
 import { DEFAULT_LAYOUT, LAYOUT_PRESETS, type LayoutOptions, type SavedLayout } from '../../../src/layout';
 import type { ExportOptions } from '../../../src/script';
@@ -154,16 +153,12 @@ describe('ExportDialog', () => {
       expect(wrapper.find('.theatre-path-preview').text()).toBe('/home/moi/Exports/Hamlet.pdf');
     });
 
-    it('place le curseur dans le nom du fichier, texte sélectionné, peu après l\'ouverture', async () => {
-      vi.useFakeTimers();
+    it('déclare le nom du fichier comme champ initial, avec sélection du texte', () => {
       const { wrapper } = mountDialog();
+      const input = filenameInput(wrapper);
 
-      await nextTick();
-      vi.advanceTimersByTime(60);
-
-      const input = filenameInput(wrapper).element as HTMLInputElement;
-      expect(document.activeElement).toBe(input);
-      expect([input.selectionStart, input.selectionEnd]).toEqual([0, 'Hamlet'.length]);
+      expect(input.attributes('data-modal-autofocus')).toBeDefined();
+      expect(input.attributes('data-modal-select')).toBeDefined();
     });
   });
 

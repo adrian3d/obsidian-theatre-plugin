@@ -13,6 +13,8 @@ describe('CreateSheets', () => {
       ['OPHÉLIE', '12 répl.'], ['LE GARDE', '1 répl.'], ['UN PAGE', 'muet'],
     ]);
     expect(wrapper.findAll<HTMLInputElement>('input[type="checkbox"]').map(i => i.element.checked)).toEqual([true, true, true]);
+    expect(wrapper.findAll('input[type="checkbox"]')[0].attributes('data-modal-autofocus')).toBeDefined();
+    expect(wrapper.findAll('input[type="checkbox"]')[1].attributes('data-modal-autofocus')).toBeUndefined();
     expect(wrapper.find('h3').text()).toBe('Créer et compléter les fiches personnages');
     expect(wrapper.find('.theatre-confirm-btn').text()).toBe('Créer');
     expect(wrapper.find('.theatre-sheet-outdated').exists()).toBe(false);

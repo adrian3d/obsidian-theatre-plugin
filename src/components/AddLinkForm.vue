@@ -29,7 +29,7 @@ function confirm(): void {
   <p class="theatre-hint">Écrit dans les deux fiches à la fois (parenté, mariage, fratrie…).</p>
 
   <div class="theatre-relation-row">
-    <select class="dropdown" v-model="from">
+    <select class="dropdown" v-model="from" data-modal-autofocus>
       <option v-for="name in characters" :key="name" :value="name">{{ name }}</option>
     </select>
     <select class="dropdown" v-model="choice">

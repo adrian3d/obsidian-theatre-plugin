@@ -14,6 +14,7 @@ describe('RapportForm', () => {
     const options = wrapper.findAll('select')[0].findAll('option').map(o => o.text());
     expect(options).toEqual(['OPHÉLIE', 'HAMLET', 'GERTRUDE']);
     expect((wrapper.findAll('select')[0].element as HTMLSelectElement).value).toBe('HAMLET');
+    expect(wrapper.findAll('select')[0].attributes('data-modal-autofocus')).toBeDefined();
   });
 
   it('propose les rapports déjà employés', () => {
@@ -53,6 +54,7 @@ describe('AddLinkForm', () => {
     const wrapper = mount(AddLinkForm, { props: { characters: ['HAMLET', 'GERTRUDE'], choices: LINK_CHOICES, initialFrom: 'HAMLET', onConfirm } });
 
     const selects = wrapper.findAll('select');
+    expect(selects[0].attributes('data-modal-autofocus')).toBeDefined();
     expect(selects[1].findAll('option').map(o => o.text())).toEqual(['enfant de', 'parent de', 'conjoint de', 'frère ou sœur de', 'lié à']);
     await selects[2].setValue('GERTRUDE');
     await wrapper.find('.theatre-confirm-btn').trigger('click');

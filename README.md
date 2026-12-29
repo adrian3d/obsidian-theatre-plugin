@@ -54,6 +54,8 @@ C'est la liste des rôles de la pièce : un petit rôle (un garde qui annonce le
 
 Dans les listes et tableaux, **Tab** atteint les boutons d’action ; **Entrée** ou **Espace** les active.
 
+Dans les fenêtres, le focus va au champ prévu, sinon au premier champ ; une confirmation sans champ focus **Annuler**. **Entrée** valide depuis les champs de saisie, **Échap** ferme et rend le focus à l’élément actif auparavant. Les boutons, listes et zones multilignes gardent leurs touches natives.
+
 ### ✏️ Écriture
 
 Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnages sont mis en forme, chacun avec sa couleur (voisine de celles de son groupe, s'il en a un), les vers sont en retrait et les didascalies grisées.

@@ -20,6 +20,7 @@ function save(): void {
     <input
       type="text"
       placeholder="Nom du modèle"
+      data-modal-enter="native"
       v-model="name"
       @keydown.enter.prevent="save"
     />

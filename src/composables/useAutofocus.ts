@@ -1,19 +1,13 @@
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
+import { onMounted, useTemplateRef } from 'vue';
 
-/** Obsidian donne le focus à la modale juste après l'avoir ouverte : on le reprend un peu plus tard. */
-const MODAL_FOCUS_DELAY = 50;
-
+/** Déclare le champ initial d’une modale Vue ; la coquille VueModal applique le focus. */
 export function useAutofocus(refName: string, options: { select?: boolean } = {}) {
-  const input = useTemplateRef<HTMLInputElement>(refName);
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const input = useTemplateRef<HTMLElement>(refName);
 
   onMounted(() => {
-    timer = setTimeout(() => {
-      input.value?.focus();
-      if (options.select) input.value?.select();
-    }, MODAL_FOCUS_DELAY);
+    input.value?.setAttribute('data-modal-autofocus', '');
+    if (options.select) input.value?.setAttribute('data-modal-select', '');
   });
-  onBeforeUnmount(() => clearTimeout(timer));
 
   return input;
 }

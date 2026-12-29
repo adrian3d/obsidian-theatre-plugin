@@ -30,6 +30,7 @@ n'est qu'un affichage. Bases communes dans `src/ui/` :
 - `mountVue(el, Composant, () => props)` (`vue-host.ts`) : `props` est relu à chaque rendu, donc une ref lue dedans
   met le composant à jour. Démontage par `unmount()`, qui vide l'élément.
 - `VueModal` (`vue-modal.ts`) : `component()` + `props()`, montage à `onOpen`, démontage à `onClose`.
+  Focus initial/retour et touches `Entrée`/`Échap` centralisés ; les contrôles natifs gardent leurs touches.
   `closeAfter(action)` : la modale se ferme et l'erreur s'affiche en `Notice`, au lieu de rester bloquée ouverte.
 - `VueView` (`vue-view.ts`) : `show(Composant, () => props)` ; `PlayFileView` (`play-file-view.ts`) y ajoute le fichier
   de la pièce gardé dans l'état de l'onglet et le rafraîchissement quand un fichier de la pièce change. Ne pas
@@ -45,7 +46,7 @@ une prop (`browse` de l'export, `render` de la relecture, qui écrit le rendu Ma
 - Règles de `vue-best-practices` : `<script setup lang="ts">`, `shallowRef` pour les valeurs simples, `computed` pour le dérivé,
   props déstructurées, `defineModel` pour les liaisons à double sens, `useTemplateRef`, pas de `v-if` avec `v-for`,
   pas de style en ligne (classes de `styles.css`, sauf valeurs calculées en `:style`).
-- Composables dans `src/composables/` : `useAutofocus` (focus repris après celui qu'Obsidian donne à la modale),
+- Composables dans `src/composables/` : `useAutofocus` (déclare le champ initial et la sélection, appliqués par `VueModal`),
   `layout-draft` (mise en page en cours de réglage, partagée par `provide`/`inject` avec les champs de la fenêtre
   d'export, `fields(...)` pour `v-model`), `useSavedLayouts`, `useGroupFilter` (filtre de groupe des vues, menu `GroupSelect.vue`).
 - Shim TS pour les imports `.vue` : `src/shims-vue.d.ts`.

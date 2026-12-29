@@ -179,14 +179,11 @@ describe('NewScene', () => {
     });
   });
 
-  it('place le curseur dans le nom, texte sélectionné, peu après l\'ouverture', () => {
-    vi.useFakeTimers();
+  it('déclare le nom comme champ initial, avec sélection du texte', () => {
     const { wrapper } = mountDialog();
+    const input = nameInput(wrapper);
 
-    vi.advanceTimersByTime(60);
-
-    const input = nameInput(wrapper).element as HTMLInputElement;
-    expect(document.activeElement).toBe(input);
-    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 'Scène 5'.length]);
+    expect(input.attributes('data-modal-autofocus')).toBeDefined();
+    expect(input.attributes('data-modal-select')).toBeDefined();
   });
 });

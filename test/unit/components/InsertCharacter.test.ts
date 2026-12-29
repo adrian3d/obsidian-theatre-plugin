@@ -110,12 +110,9 @@ describe('InsertCharacter', () => {
     expect(wrapper.find('input.theatre-input-name').attributes('placeholder')).toBe('NOM DU PERSONNAGE');
   });
 
-  it('place le curseur dans le champ du nouveau personnage peu après l\'ouverture', () => {
-    vi.useFakeTimers();
+  it('déclare le champ du nouveau personnage comme champ initial', () => {
     const { wrapper } = mountDialog(CAST);
 
-    vi.advanceTimersByTime(60);
-
-    expect(document.activeElement).toBe(wrapper.find('input.theatre-input-name').element);
+    expect(wrapper.find('input.theatre-input-name').attributes('data-modal-autofocus')).toBeDefined();
   });
 });

@@ -33,7 +33,7 @@ function confirm(): void {
   <p class="theatre-hint">Un repère dans la scène, à l’endroit où le rapport change : jamais exporté.</p>
 
   <div class="theatre-relation-row">
-    <select class="dropdown" v-model="from">
+    <select class="dropdown" v-model="from" data-modal-autofocus>
       <option v-for="name in ordered" :key="name" :value="name">{{ name }}</option>
     </select>
     <span class="theatre-rapport-direction">

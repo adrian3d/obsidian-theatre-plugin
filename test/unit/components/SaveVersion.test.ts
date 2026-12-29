@@ -70,14 +70,11 @@ describe('SaveVersion', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it('place le curseur dans le nom, texte sélectionné, peu après l\'ouverture', () => {
-    vi.useFakeTimers();
+  it('déclare le nom comme champ initial, avec sélection du texte', () => {
     const { wrapper } = mountDialog('v2');
+    const input = labelInput(wrapper);
 
-    vi.advanceTimersByTime(60);
-
-    const input = labelInput(wrapper).element as HTMLInputElement;
-    expect(document.activeElement).toBe(input);
-    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 2]);
+    expect(input.attributes('data-modal-autofocus')).toBeDefined();
+    expect(input.attributes('data-modal-select')).toBeDefined();
   });
 });

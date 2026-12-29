@@ -30,8 +30,13 @@ function confirm(): void {
   <p class="theatre-hint">Décochez les petits rôles qui n’ont pas besoin de fiche : ils restent dans la distribution.</p>
 
   <div class="theatre-sheet-choices" @keydown.enter.prevent="confirm">
-    <label v-for="m in missing" :key="m.name" class="theatre-option-label theatre-sheet-choice">
-      <input type="checkbox" :checked="chosen.has(m.name)" @change="toggle(m.name)" />
+    <label v-for="(m, i) in missing" :key="m.name" class="theatre-option-label theatre-sheet-choice">
+      <input
+        type="checkbox"
+        :checked="chosen.has(m.name)"
+        :data-modal-autofocus="i === 0 ? '' : undefined"
+        @change="toggle(m.name)"
+      />
       <span class="theatre-choice-name">{{ m.name }}</span>
       <span class="theatre-sheet-choice-replies">{{ m.replies ? plural(m.replies, 'répl.', 'répl.') : 'muet' }}</span>
     </label>
