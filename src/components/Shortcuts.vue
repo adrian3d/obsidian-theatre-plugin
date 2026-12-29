@@ -24,7 +24,7 @@ const sections = computed<ShortcutSection[]>(() => [
       { keys: [['*']],               label: 'En début de ligne → didascalies de la pièce et courantes' },
       { keys: [['*(']],              label: 'Dans une réplique → didascalies en ligne (« à part »…)' },
       { keys: [['"']],               label: 'Guillemets français « » (si activé dans les réglages)' },
-      { keys: [['> [']],             label: 'Repère d’un rapport : personnages, flèche, rapports déjà employés' },
+      { keys: [['> [']],             label: 'Repère de rapport ou encadré de note : choix du type, puis saisie' },
       { keys: [[mod, 'clic']],       label: 'Sur un nom de personnage → sa fiche (édition et lecture)' },
     ],
   },

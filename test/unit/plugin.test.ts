@@ -43,7 +43,7 @@ describe('TheatreWriterPlugin', () => {
       ['next-scene', 'Scène suivante', null],
       ['previous-scene', 'Scène précédente', null],
       ['go-to-scene', 'Aller à la scène…', null],
-      ['insert-note', 'Insérer une note (non exportée)', null],
+      ['insert-note', 'Insérer une note (non exportée)', [{ modifiers: ['Mod', 'Alt'], key: 'n' }]],
       ['play-notes', 'Notes de la pièce', null],
       ['new-carnet-sheet', 'Nouvelle fiche : personnage, lieu, accessoire…', null],
       ['open-carnet', 'Carnet de la pièce', null],

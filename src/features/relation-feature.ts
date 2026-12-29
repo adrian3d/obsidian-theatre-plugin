@@ -8,7 +8,7 @@ import { characterStats, sceneAt } from '../stats';
 import { RELATION_MATRIX_VIEW_TYPE, RelationMatrixView } from '../relation-matrix-view';
 import { writeRelationCanvas } from '../relation-canvas-file';
 import { activePlayFile, corePluginEnabled, type Feature } from './feature';
-import { RapportSuggest } from '../rapport-suggest';
+import { CalloutSuggest } from '../callout-suggest';
 import { breadcrumbsPlugin, teachKinship } from '../breadcrumbs-bridge';
 import { missingKinship } from '../breadcrumbs';
 import { syncFamilyTreePage } from '../family-tree-page';
@@ -18,7 +18,7 @@ import { attempt } from '../ui/notify';
 
 /** Relations entre personnages : liens fixes dans les fiches, rapports qui évoluent dans les scènes. */
 export const relationFeature: Feature = ({ plugin, app, host }) => {
-  plugin.registerEditorSuggest(new RapportSuggest(app, host));
+  plugin.registerEditorSuggest(new CalloutSuggest(app, host));
   plugin.registerView(RELATION_MATRIX_VIEW_TYPE, leaf => new RelationMatrixView(leaf, () => corePluginEnabled(app, 'canvas')));
 
   plugin.addCommand({

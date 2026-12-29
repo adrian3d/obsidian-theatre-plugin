@@ -91,5 +91,17 @@ describe('RapportSuggest', () => {
     expect(el({ kind: 'name', name: 'PAUL', inScene: true, then: 'arrow' })).toEqual(['PAUL', 'dans la scène']);
     expect(el({ kind: 'arrow', arrow: '↔', label: 'rapport mutuel' })).toEqual(['↔', 'rapport mutuel']);
     expect(el({ kind: 'nature', nature: 'colère', uses: 2 })).toEqual(['colère', '× 2']);
+    expect(el({ kind: 'note-callout', callout: 'todo', label: 'à faire' })).toEqual(['[!todo]', 'à faire']);
+  });
+
+  it('propose les notes sur le même déclencheur que les rapports', async () => {
+    const { items } = await suggestAt('> [');
+    expect(items?.map(i => i.kind)).toEqual(['callout', 'note-callout', 'note-callout', 'note-callout', 'note-callout', 'note-callout']);
+
+    const note = await suggestAt('> [!n');
+    expect(note.items).toEqual([{ kind: 'note-callout', callout: 'note', label: 'note de l’auteur' }]);
+    note.editor.replaceRange(']', note.editor.getCursor());
+    note.s.suggest.selectSuggestion(note.items![0]);
+    expect(note.editor.marked().split('\n').pop()).toBe('> [!note] |');
   });
 });

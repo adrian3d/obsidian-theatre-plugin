@@ -62,6 +62,12 @@ describe('findNotes', () => {
     ]);
   });
 
+  it('reconnaît l’encadré de note proposé par la complétion', () => {
+    expect(findNotes('> [!note] Idée : couper la scène')).toEqual([
+      { line: 0, kind: 'note', text: 'Idée : couper la scène' },
+    ]);
+  });
+
   it('ne trouve rien dans un texte sans note', () => {
     expect(findNotes('**A :** 100 % sûr.')).toEqual([]);
   });

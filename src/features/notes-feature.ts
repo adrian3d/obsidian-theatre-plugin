@@ -12,6 +12,7 @@ export const notesFeature: Feature = ({ plugin, app }) => {
   plugin.addCommand({
     id: 'insert-note',
     name: 'Insérer une note (non exportée)',
+    hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'n' }],
     editorCallback: (editor: Editor) => insertNote(editor),
   });
 

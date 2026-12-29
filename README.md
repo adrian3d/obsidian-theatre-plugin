@@ -68,6 +68,7 @@ Pendant la frappe (Aperçu en direct comme mode Source), les noms des personnage
 | `"` | « Guillemets français » avec espaces insécables (réglage) |
 | `Ctrl+Shift+R` | Palette de personnages → insérer une réplique |
 | `Ctrl+Shift+D` | Encadrer la sélection en didascalie, ou en créer une sous la ligne |
+| `Ctrl+Alt+N` | Insérer une note non exportée, ou encadrer la sélection en commentaire |
 
 > Sur macOS, `Ctrl` est remplacé par `⌘`. Ces comportements ne s'appliquent qu'aux documents de théâtre (au moins deux répliques, une distribution, ou une scène d'une pièce découpée) : une note ordinaire contenant un `**Note :**` n'est pas affectée.
 
@@ -111,7 +112,7 @@ et reprendre au matin.
 
 - **Commentaires Obsidian** `%% … %%` : sur une ligne, dans une réplique ou sur plusieurs lignes. Une note glissée entre deux vers ne coupe pas la réplique.
 - **Encadrés** `> [!note]`, `> [!todo]`, `> [!question]`… : visibles en lecture, repliables.
-- Commande **« Insérer une note (non exportée) »** : met la sélection en commentaire, ou ouvre un commentaire au curseur.
+- Commande **« Insérer une note (non exportée) »** (`Ctrl+Alt+N`, `⌘+⌥+N` sur macOS) : met la sélection en commentaire, ou ouvre un commentaire au curseur. Au clavier, `> [` propose aussi les encadrés de notes (`note`, `todo`, `question`…), au même titre que `[!rapport]`.
 - Commande **« Notes de la pièce »** : un onglet rassemble les notes de toutes les scènes, rangées par acte et scène, avec leur genre (note, à faire, question) ; un clic amène à la note.
 - **Fichier hors pièce** : `export: false` dans les propriétés d'un fichier rangé parmi les scènes (scène coupée, notes d'acte) le sort de la pièce : ni export, ni statistiques, ni relecture. L'index garde son lien.
 
@@ -273,7 +274,7 @@ Les commandes de la pièce sont proposées depuis tout ce qui en fait partie : u
 | Répartition des rôles | Un comédien par rôle : conflits de présence, chiffres par comédien |
 | Enregistrer une version de la pièce… | Figer la pièce sous un nom |
 | Comparer avec une version… | Différences depuis une version |
-| Insérer une note (non exportée) | Commentaire `%% … %%` sur la sélection ou au curseur |
+| Insérer une note (non exportée) | Commentaire `%% … %%` sur la sélection ou au curseur (`Ctrl+Alt+N`) |
 | Notes de la pièce | Toutes les notes et choses à faire, par scène |
 | Nouvelle fiche : personnage, lieu, accessoire… | Personnage, lieu, accessoire, thème, contexte, documentation, mise en scène |
 | Carnet de la pièce | Page d'accueil des fiches de travail |

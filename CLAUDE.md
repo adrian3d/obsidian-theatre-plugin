@@ -213,7 +213,7 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/carnet-sync.ts` | Pages générées du carnet (`Carnet.md`, `Relations.md`, `Relations.canvas`, arbre) et pages de répartition des rôles remises à jour quand la pièce change, seulement si elles existent ; branché sur `metadataCache.on('changed')` dans `carnet-feature.ts`, au calme |
 | `src/relation-canvas-file.ts` / `src/relation-matrix-view.ts` | Écriture de `Carnet/Relations.canvas` (`updateRelationCanvas`, moment choisi retenu le temps de la session) ; vue `PlayFileView` de la matrice (`RelationMatrix.vue`) |
 | `src/stage-suggest.ts` | Autocomplétion des didascalies (`*` en début de ligne, `*(` dans une réplique) |
-| `src/rapport-input.ts` / `src/rapport-suggest.ts` | Autocomplétion d'un repère `> [!rapport] A → B : nature`, étape par étape : analyse pure de la ligne (`rapportInputAt`, `rankCharacters`, `rankNatures`), puis `EditorSuggest` |
+| `src/rapport-input.ts` / `src/callout-suggest.ts` / `src/note-input.ts` | Autocomplétion des repères `> [!rapport] A → B : nature` et des encadrés de notes depuis `> [`, sans suggestions concurrentes : analyse pure de la ligne (`rapportInputAt`, `calloutInputAt`, `rankCharacters`, `rankNatures`), puis `EditorSuggest` |
 | `src/presence-view.ts` | Coquille `PlayFileView` du tableau de présence montant `PresenceTable.vue` |
 | `src/casting.ts` | *Pur.* Répartition des rôles : `readCasting` (propriétés en capitales de la page = rôles), `analyseCasting` (par comédien : rôles, répliques, mots, scènes, conflits `together` / `quick-change` / `mention` d'après l'ordre des répliques et les didascalies), `issueMessage` |
 | `src/cast-file.ts` | Distribution dans le coffre : `playCast`, `addToCast` (forme de la liste conservée, `addToCastValue`), `speakersOutsideCast` (noms à proposer d'un fichier de la pièce) |
@@ -351,7 +351,7 @@ confirmation par fichier, et on passe par `vault.rename` (l'index est régénér
 | `presence-table` | — | Tableau de présence (`presence-view.ts`) |
 | `role-casting` | — | Répartition des rôles entre comédiens : conflits de présence, chiffres par comédien (`casting-view.ts`) |
 | `save-version` / `compare-version` | — | Enregistrer une version / comparer avec une version (`version-view.ts`) |
-| `insert-note` / `play-notes` | — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |
+| `insert-note` / `play-notes` | Mod+Alt+N pour `insert-note` / — | Insérer une note non exportée / onglet « Notes de la pièce » (`notes-view.ts`) |
 | `new-carnet-sheet` / `open-carnet` | — | Nouvelle fiche, personnage compris (`SHEET_CHOICES`) / page d'accueil du carnet (`carnet.ts`) |
 | `refresh-carnet` | — | Régénère aussitôt les pages du carnet (`refreshCarnetPages(…, true)` : accueil créé s'il manque) |
 | `show-stats` | — | Panneau latéral des statistiques |
