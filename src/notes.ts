@@ -1,3 +1,5 @@
+import { NOTE_CALLOUTS } from './note-input';
+
 /**
  * Notes de l'auteur dans le texte de la pièce, jamais exportées : commentaires Obsidian `%% … %%`
  * (sur une ligne, dans une réplique ou sur plusieurs lignes) et encadrés `> [!note]`, `> [!todo]`…
@@ -14,8 +16,22 @@ export interface Note {
 }
 
 const CALLOUT_RE   = /^\s*>\s*\[!([\w-]+)\][+-]?\s*(.*)$/;
+const LINE_NOTE_RE = /^(\s*>\s*\[!([\w-]+)\][+-]?[ \t]*)(.*)$/i;
 const QUOTE_RE     = /^\s*>\s?(.*)$/;
 const MARK         = '%%';
+
+/** Les types personnalisés sont acceptés, mais les rapports gardent leur syntaxe propre. */
+export function isLineNoteKind(kind: string): boolean {
+  if (kind === 'comment' || kind === 'rapport') return false;
+  return NOTE_CALLOUTS.some(note => note.kind === kind) || /^[a-z][\w-]*$/.test(kind);
+}
+
+function normalizeNoteKind(value: string): string {
+  const match = value.trim().match(/^(?:\[!([a-z][\w-]*)\]|([a-z][\w-]*))$/i);
+  const kind = (match?.[1] ?? match?.[2])?.toLowerCase() ?? '';
+  if (!isLineNoteKind(kind)) throw new Error('Le type de note doit être de la forme [!note].');
+  return kind;
+}
 
 interface ScannedLine {
   /** Texte hors commentaires. */
@@ -130,7 +146,7 @@ export function findNotes(text: string): Note[] {
   let callout: Note | null = null;
   let current: Note | null = null;
 
-  text.split('\n').forEach((line, i) => {
+  text.split(/\r\n|\n|\r/).forEach((line, i) => {
     if (!inComment) {
       const c = line.match(CALLOUT_RE);
       if (c) {
@@ -157,7 +173,7 @@ export function findNotes(text: string): Note[] {
   return notes.map(n => ({ ...n, text: squash(n.text) }));
 }
 
-interface LineBounds { start: number; end: number }
+interface LineBounds { start: number; end: number; eol: string }
 
 /** Bornes d’une ligne sans son séparateur, pour préserver exactement les EOL et le reste du fichier. */
 function lineBounds(text: string, target: number): LineBounds | null {
@@ -167,11 +183,11 @@ function lineBounds(text: string, target: number): LineBounds | null {
   let start = 0;
   let match: RegExpExecArray | null;
   while ((match = separators.exec(text)) !== null) {
-    if (line === target) return { start, end: match.index };
+    if (line === target) return { start, end: match.index, eol: match[0] };
     line++;
     start = match.index + match[0].length;
   }
-  return line === target ? { start, end: text.length } : null;
+  return line === target ? { start, end: text.length, eol: '' } : null;
 }
 
 /** Note de commentaire portée par une ligne, sans la confondre avec un encadré. */
@@ -183,7 +199,7 @@ export function lineNoteAt(text: string, line: number): string | null {
   return match?.[1].trim() || null;
 }
 
-/** Editabilité de chaque ligne, calculée en une seule passe sur les commentaires. */
+/** Editabilité de chaque ligne, sans toucher à un commentaire multiple ou multiligne. */
 export function canSetLineNotes(text: string): boolean[] {
   const lines = text.split(/\r\n|\n|\r/);
   const editable = Array.from({ length: lines.length }, () => false);
@@ -193,13 +209,16 @@ export function canSetLineNotes(text: string): boolean[] {
     const result = scanLine(current, inComment);
     const markers = current.split('%%').length - 1;
     const complete = [...current.matchAll(/%%[\s\S]*?%%/g)].length;
-    editable[i] = !inComment && !result.inComment && (markers === 0 || markers === 2 && complete === 1);
+    const hasFollowingNote = LINE_NOTE_RE.test(lines[i + 1] ?? '');
+    editable[i] = !inComment && !result.inComment
+      && (markers === 0 || markers === 2 && complete === 1)
+      && !(markers > 0 && hasFollowingNote);
     inComment = result.inComment;
   }
   return editable;
 }
 
-/** Vrai si la ligne peut recevoir un commentaire sans toucher à un commentaire multiligne ou multiple. */
+/** Vrai si la ligne peut recevoir une note sans corrompre un commentaire multiligne ou multiple. */
 export function canSetLineNote(text: string, line: number): boolean {
   return canSetLineNotes(text)[line] ?? false;
 }
@@ -252,4 +271,104 @@ export function setLineNote(text: string, line: number, note: string): string {
     }
   }
   return text.slice(0, bounds.start) + updated + text.slice(bounds.end);
+}
+
+interface LineCallout {
+  start: number;
+  end: number;
+  prefix: string;
+  endingEol: string;
+}
+
+/** Encadré de note placé immédiatement après la ligne, avec ses continuations de citation. */
+function noteCalloutAfter(text: string, line: number): LineCallout | null {
+  const first = lineBounds(text, line + 1);
+  if (!first) return null;
+  const match = text.slice(first.start, first.end).match(LINE_NOTE_RE);
+  const kind = match?.[2].toLowerCase() ?? '';
+  if (!match || !isLineNoteKind(kind)) return null;
+
+  let last = first;
+  let nextLine = line + 2;
+  while (true) {
+    const bounds = lineBounds(text, nextLine);
+    if (!bounds) break;
+    const current = text.slice(bounds.start, bounds.end);
+    // Une nouvelle citation ou un nouvel encadré commence un autre bloc.
+    if (!QUOTE_RE.test(current) || CALLOUT_RE.test(current)) break;
+    last = bounds;
+    nextLine++;
+  }
+  return {
+    start: first.start,
+    end: last.end + last.eol.length,
+    prefix: match[1],
+    endingEol: last.eol,
+  };
+}
+
+function preferredEol(text: string): string {
+  return text.match(/\r\n|\n|\r/)?.[0] ?? '\n';
+}
+
+/** Une ligne vide ferme l’encadré avant une réplique ou une autre citation. */
+function needsCalloutSeparator(remainder: string): boolean {
+  return remainder.length > 0 && !/^[ \t]*(?:\r\n|\n|\r)/.test(remainder);
+}
+
+function startsWithCallout(remainder: string): boolean {
+  return CALLOUT_RE.test(remainder.split(/\r\n|\n|\r/, 1)[0] ?? '');
+}
+
+/**
+ * Ajoute, remplace ou retire l’encadré de note associé à une ligne.
+ * La note est insérée juste après sa source, avec le type choisi (`note` par défaut).
+ * Une ancienne note `%% … %%` est convertie seulement quand l’édition est validée.
+ */
+export function setLineCalloutNote(text: string, line: number, note: string, kind = 'note'): string {
+  const bounds = lineBounds(text, line);
+  if (!bounds) throw new Error(`La ligne ${line + 1} est introuvable.`);
+  if (!canSetLineNote(text, line)) {
+    throw new Error('La note de cette ligne est multiple ou s’étend sur plusieurs lignes.');
+  }
+
+  const current = text.slice(bounds.start, bounds.end);
+  const existing = noteCalloutAfter(text, line);
+  if (current.includes(MARK) && existing) throw new Error('La ligne contient plusieurs notes. Actualisez la relecture.');
+  if (CALLOUT_RE.test(current)) throw new Error('La note doit être associée à une ligne de texte.');
+
+  const clean = note.replace(/\s+/g, ' ').trim();
+  const cleanKind = normalizeNoteKind(kind);
+  if (clean.includes('%%')) throw new Error('La note ne peut pas contenir %%.');
+
+  // Une ancienne note de commentaire est convertie seulement quand l’auteur valide l’édition.
+  const working = current.includes(MARK) ? setLineNote(text, line, '') : text;
+  const updatedBounds = lineBounds(working, line);
+  if (!updatedBounds) throw new Error(`La ligne ${line + 1} est introuvable.`);
+  const updatedExisting = noteCalloutAfter(working, line);
+
+  if (updatedExisting) {
+    if (!clean) {
+      const remainder = working.slice(updatedExisting.end);
+      const separator = startsWithCallout(remainder) ? updatedExisting.endingEol || preferredEol(working) : '';
+      return working.slice(0, updatedExisting.start) + separator + remainder;
+    }
+    const remainder = working.slice(updatedExisting.end);
+    const separator = needsCalloutSeparator(remainder) ? updatedExisting.endingEol || preferredEol(working) : '';
+    const prefix = updatedExisting.prefix.replace(/\[![\w-]+\]/i, `[!${cleanKind}]`);
+    const replacement = `${prefix}${clean}${updatedExisting.endingEol}${separator}`;
+    return working.slice(0, updatedExisting.start) + replacement + remainder;
+  }
+  if (!clean) return working;
+
+  const callout = `> [!${cleanKind}] ${clean}`;
+  const eol = updatedBounds.eol || preferredEol(working);
+  if (updatedBounds.eol) {
+    const insertion = updatedBounds.end + updatedBounds.eol.length;
+    const remainder = working.slice(insertion);
+    const separator = needsCalloutSeparator(remainder) ? eol : '';
+    return working.slice(0, insertion) + callout + eol + separator + remainder;
+  }
+  if (working.length === 0) return callout;
+  return `${working}${eol}${callout}`;
 }

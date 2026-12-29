@@ -1,7 +1,7 @@
 import { Component, MarkdownRenderer, TFile } from 'obsidian';
 import { shallowRef } from 'vue';
 import { editorContent, playEntryFile, playScope, playTitle, sceneBlockWithMap, resolvePlayFrom } from './assembler';
-import { canSetLineNotes, findNotes, setLineNote, stripNotesWithMap } from './notes';
+import { canSetLineNotes, findNotes, isLineNoteKind, setLineCalloutNote, stripNotesWithMap } from './notes';
 import { decorateReaderLines, sourceLineContexts, type ReaderLine } from './reader-lines';
 import { PlayFileView } from './ui/play-file-view';
 import PlayReader from './components/PlayReader.vue';
@@ -42,6 +42,10 @@ export class PlayReaderView extends PlayFileView {
   }
 
   private async renderPlay(el: HTMLElement): Promise<void> {
+    const focusLine = el.dataset.noteFocusLine;
+    const focusFile = el.dataset.noteFocusFile ?? '';
+    delete el.dataset.noteFocusLine;
+    delete el.dataset.noteFocusFile;
     const file = this.app.vault.getAbstractFileByPath(this.filePath);
     el.empty();
     if (!(file instanceof TFile)) {
@@ -75,29 +79,46 @@ export class PlayReaderView extends PlayFileView {
 
       const sourceLines = source.split(/\r\n|\n|\r/);
       const contexts = sourceLineContexts(source);
-      const notesByLine = new Map<number, string>();
+      const notesByLine = new Map<number, { text: string; kind: string }>();
+      const keptLines = new Set(stripped.lines.map(({ line }) => line));
       for (const note of findNotes(source)) {
-        if (note.kind === 'comment' && !notesByLine.has(note.line)) notesByLine.set(note.line, note.text);
+        if (note.kind === 'comment') {
+          if (!notesByLine.has(note.line)) notesByLine.set(note.line, { text: note.text, kind: 'note' });
+        } else if (isLineNoteKind(note.kind) && note.line > 0 && keptLines.has(note.line - 1)) {
+          // Un encadré de note placé sous une ligne la complète dans la relecture.
+          const target = note.line - 1;
+          if (!notesByLine.has(target)) notesByLine.set(target, { text: note.text, kind: note.kind });
+        }
       }
       const editable = canSetLineNotes(source);
-      const lines: ReaderLine[] = stripped.lines.map(({ text, line }) => ({
-        text,
-        rawText: sourceLines[line] ?? '',
-        fileLine: block.lines[line] ?? null,
-        note: notesByLine.get(line) ?? null,
-        editable: editable[line] ?? false,
-        context: contexts[line],
-      }));
+      const lines: ReaderLine[] = stripped.lines.map(({ text, line }) => {
+        const lineNote = notesByLine.get(line);
+        return {
+          text,
+          rawText: sourceLines[line] ?? '',
+          fileLine: block.lines[line] ?? null,
+          filePath: scene.path,
+          note: lineNote?.text ?? null,
+          noteKind: lineNote?.kind ?? 'note',
+          editable: editable[line] ?? false,
+          context: contexts[line],
+        };
+      });
       decorateReaderLines(rendered, lines, {
         showNotes: !this.withoutNotes.value,
-        onSave: (line, expectedText, note) => this.saveLineNote(scene, line, expectedText, note, contents.get(scene.path)!),
+        onSave: (line, expectedText, note, kind) => this.saveLineNote(scene, line, expectedText, note, contents.get(scene.path)!, kind),
         onError: error => notifyFailure('Modification de la note', error),
       });
     }
+    if (focusLine) {
+      const target = [...el.querySelectorAll<HTMLElement>('.theatre-line-note-add')]
+        .find(button => button.dataset.line === focusLine && (button.dataset.file ?? '') === focusFile);
+      target?.focus();
+    }
   }
 
-  /** Écrit le commentaire à la ligne affichée, sans écraser une modification entre-temps. */
-  private async saveLineNote(file: TFile, line: number, expectedText: string, note: string, expectedContent: string): Promise<void> {
+  /** Écrit la note à la ligne affichée, sans écraser une modification entre-temps. */
+  private async saveLineNote(file: TFile, line: number, expectedText: string, note: string, expectedContent: string, kind = 'note'): Promise<void> {
     // Ne jamais écrire par-dessus une frappe encore présente dans un éditeur ouvert.
     await saveOpenViews(this.app, [file]);
     await this.app.vault.process(file, content => {
@@ -106,7 +127,7 @@ export class PlayReaderView extends PlayFileView {
       if (lines[line]?.trim() !== expectedText.trim()) {
         throw new Error('La ligne a changé depuis l’affichage. Actualisez la relecture.');
       }
-      return setLineNote(content, line, note);
+      return setLineCalloutNote(content, line, note, kind);
     });
     this.revision.value++;
   }

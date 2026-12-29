@@ -182,9 +182,9 @@ Les modules « purs » n'importent pas `obsidian` : ils se testent sous Node seu
 | `src/reading-view.ts` | *DOM.* Mise en forme du mode lecture (`formatReadingView`) : noms, couleurs, fiche au Ctrl+clic, didascalies |
 | `src/reader-line-types.ts` | Contrats partagés des notes de ligne (`ReaderLine`, options et contextes) |
 | `src/reader-line-matcher.ts` | *Pur.* Contextes Markdown et association conservative des lignes sources aux portions rendues |
-| `src/reader-line-editor.ts` | *DOM.* Bouton +, note existante et champ d’édition d’une ligne |
+| `src/reader-line-editor.ts` | *DOM.* Bouton +, sélecteur de type lisible et coloré, note existante, champ d’édition et commandes clavier d’une ligne |
 | `src/reader-lines.ts` | *DOM.* Coordination du balisage et des modules de notes de ligne |
-| `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes`, `stripNotesWithMap`, `findNotes`, `canSetLineNotes`, `setLineNote` pour les notes de ligne de la relecture |
+| `src/notes.ts` | *Pur.* Notes de l'auteur (`%% … %%`, encadrés `> [!…]`) : `stripNotes`, `stripNotesWithMap`, `findNotes`, `canSetLineNotes`, `setLineCalloutNote` pour les notes typées de la relecture |
 | `src/presence.ts` | *Pur.* Scènes d'un fichier unique (`splitScenes`), grille de présence (`buildPresence`) |
 | `src/groups.ts` | *Pur.* Groupes de personnages (propriété `groupe`) : `groupValue`, `groupBlocks` (ordre de la distribution, sans groupe à la fin), `groupHues` (une part du cercle des teintes par groupe, des teintes voisines pour ses membres) |
 | `src/character-hues.ts` | Couleur de chaque personnage (`CharacterHues`, `host.hues`) : celle de son groupe, gardée par pièce pour l'éditeur, le mode lecture et l'autocomplétion ; `changed` quand une fiche ou la distribution change les couleurs ; `playGroupHues` pour les vues et la carte |

@@ -120,6 +120,11 @@
   display: block;
   padding-inline-end: 1.75em;
 }
+.theatre-reader-line.is-note-line-active {
+  border-radius: 3px;
+  background: var(--background-modifier-hover);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
 
 .theatre-line-note-add {
   position: absolute;
@@ -173,6 +178,13 @@
   padding: 0.35em;
   background: var(--background-secondary);
   border-radius: 4px;
+}
+.theatre-line-note-type {
+  flex: 0 1 10em;
+  min-width: 0;
+  padding-inline-start: 0.35em;
+  border-inline-start: 0.25em solid currentColor;
+  font-weight: 600;
 }
 .theatre-line-note-input {
   flex: 1 1 auto;
@@ -875,8 +887,12 @@
   letter-spacing: 0.05em;
   color: var(--text-muted);
 }
-.theatre-note[data-kind="todo"] .theatre-note-kind { color: var(--text-accent); }
+.theatre-note[data-kind="comment"] .theatre-note-kind,
+.theatre-note[data-kind="note"] .theatre-note-kind { color: var(--color-blue); }
+.theatre-note[data-kind="todo"] .theatre-note-kind { color: var(--color-green); }
 .theatre-note[data-kind="question"] .theatre-note-kind { color: var(--color-orange); }
+.theatre-note[data-kind="warning"] .theatre-note-kind { color: var(--color-red); }
+.theatre-note[data-kind="idea"] .theatre-note-kind { color: var(--color-purple); }
 
 /* ---- Fiche personnage : bloc « Dans la pièce » ---- */
 

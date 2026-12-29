@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSetLineNote, findNotes, lineNoteAt, setLineNote, stripNotes, stripNotesWithMap } from '../../src/notes';
+import { canSetLineNote, findNotes, lineNoteAt, setLineCalloutNote, setLineNote, stripNotes, stripNotesWithMap } from '../../src/notes';
 import { buildScript } from '../../src/script';
 import { characterStats } from '../../src/stats';
 import { buildPresence } from '../../src/presence';
@@ -70,6 +70,12 @@ describe('findNotes', () => {
   it('reconnaît l’encadré de note proposé par la complétion', () => {
     expect(findNotes('> [!note] Idée : couper la scène')).toEqual([
       { line: 0, kind: 'note', text: 'Idée : couper la scène' },
+    ]);
+  });
+
+  it('lit les encadrés et leurs continuations avec des fins CRLF', () => {
+    expect(findNotes('A\r\n> [!note] n\r\n> suite\r\nB')).toEqual([
+      { line: 1, kind: 'note', text: 'n suite' },
     ]);
   });
 
@@ -156,5 +162,47 @@ describe('notes de ligne', () => {
     expect(() => setLineNote('Avant %% ouvert\nsuite', 0, 'nouveau')).toThrow(/plusieurs lignes/);
     expect(() => setLineNote('Avant %% ouvert\nsuite', 1, 'note')).toThrow(/plusieurs lignes/);
     expect(() => setLineNote('Texte', 4, 'note')).toThrow(/introuvable/);
+  });
+
+  it('ajoute un encadré > [!note] juste après la ligne source', () => {
+    expect(setLineCalloutNote('**A :** Oui.\n**B :** Non.', 0, 'à revoir'))
+      .toBe('**A :** Oui.\n> [!note] à revoir\n\n**B :** Non.');
+  });
+
+  it('remplace ou retire un encadré et ses lignes de continuation', () => {
+    const text = '**A :** Oui.\n> [!note] ancien\n> suite\n**B :** Non.';
+    expect(setLineCalloutNote(text, 0, 'nouveau'))
+      .toBe('**A :** Oui.\n> [!note] nouveau\n\n**B :** Non.');
+    expect(setLineCalloutNote(text, 0, ''))
+      .toBe('**A :** Oui.\n**B :** Non.');
+  });
+
+  it('détache un encadré suivant lorsqu’on supprime la note de la ligne', () => {
+    const text = 'A\n> [!note] première\n> [!todo] seconde\nB';
+    expect(setLineCalloutNote(text, 0, ''))
+      .toBe('A\n\n> [!todo] seconde\nB');
+  });
+
+  it('conserve les fins de ligne CRLF et l’absence de retour final', () => {
+    expect(setLineCalloutNote('A\r\nB\r\n', 0, 'note'))
+      .toBe('A\r\n> [!note] note\r\n\r\nB\r\n');
+    expect(setLineCalloutNote('A', 0, 'note')).toBe('A\n> [!note] note');
+  });
+
+  it('convertit une ancienne note de commentaire lors de la validation', () => {
+    expect(setLineCalloutNote('Avant %% ancien %% après', 0, 'nouveau'))
+      .toBe('Avant après\n> [!note] nouveau');
+  });
+
+  it('écrit et change le type d’encadré choisi', () => {
+    expect(setLineCalloutNote('A\nB', 0, 'à faire', 'todo'))
+      .toBe('A\n> [!todo] à faire\n\nB');
+    expect(setLineCalloutNote('A\n> [!note] ancien\n\nB', 0, 'nouveau', 'question'))
+      .toBe('A\n> [!question] nouveau\n\nB');
+    expect(() => setLineCalloutNote('A', 0, 'note', 'rapport')).toThrow(/forme/);
+  });
+
+  it('refuse une ligne portant à la fois un commentaire et un encadré', () => {
+    expect(canSetLineNote('Avant %% ancien %%\n> [!note] suite', 0)).toBe(false);
   });
 });

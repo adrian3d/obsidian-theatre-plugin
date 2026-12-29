@@ -2,19 +2,10 @@
 import { computed } from 'vue';
 import type { NotesData } from '../notes-query';
 import { plural } from '../plural';
+import { noteTypeLabel } from '../note-input';
 
 const { data } = defineProps<{ data: NotesData | null }>();
 const emit = defineEmits<{ refresh: []; openNote: [file: string, line: number] }>();
-
-const KIND_LABELS: Record<string, string> = {
-  comment:  'Note',
-  note:     'Note',
-  todo:     'À faire',
-  question: 'Question',
-  warning:  'Attention',
-  idea:     'Idée',
-  rapport:  'Rapport',
-};
 
 const heading = computed(() => {
   if (!data) return '';
@@ -22,7 +13,9 @@ const heading = computed(() => {
 });
 
 function kindLabel(kind: string): string {
-  return KIND_LABELS[kind] ?? kind;
+  if (kind === 'comment') return 'Note';
+  if (kind === 'rapport') return 'Rapport';
+  return noteTypeLabel(kind);
 }
 </script>
 
