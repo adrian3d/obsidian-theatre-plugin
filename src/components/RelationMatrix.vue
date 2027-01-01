@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
 import { groupBlocks, groupLabel, hasGroups, inFilter } from '../groups';
-import { groupMatrix, relationMatrix, sharedCounts, sharedText } from '../relation-matrix';
+import { RelationMatrixIndex, sharedCounts, sharedText } from '../relation-matrix';
 import type { MatrixData } from '../relations-query';
 import type { RapportStep } from '../relations';
 import { useGroupFilter } from '../composables/useGroupFilter';
@@ -25,7 +25,11 @@ const momentLabel = computed(() => (moment.value < 0 ? 'Au lever du rideau' : da
 // Les personnages d'un même groupe côte à côte, en lignes comme en colonnes.
 const blocks  = computed(() => groupBlocks(data?.characters.map((name, i) => ({ name, group: data.groups[i] ?? null })) ?? [], c => c.group));
 const grouped = computed(() => hasGroups(blocks.value));
-const matrix  = computed(() => (data ? relationMatrix({ ...data, characters: blocks.value.flatMap(b => b.items.map(c => c.name)) }, moment.value) : null));
+const matrixIndex = computed(() => (data ? new RelationMatrixIndex({
+  ...data,
+  characters: blocks.value.flatMap(b => b.items.map(c => c.name)),
+}) : null));
+const matrix = computed(() => matrixIndex.value?.relation(moment.value) ?? null);
 
 const byGroup   = shallowRef(false);
 const fromGroup = useGroupFilter(blocks);
@@ -52,8 +56,11 @@ const table = computed(() => (matrix.value ? lineUp(rows.value).map(row => ({
 })) : []));
 
 const groupNames = computed(() => blocks.value.map(b => groupLabel(b.group)));
-const groupCells = computed(() => (data && byGroup.value
-  ? groupMatrix(data, blocks.value.map((b, k) => ({ name: groupNames.value[k], members: b.items.map(c => c.name) })), moment.value)
+const groupDefinitions = computed(() => blocks.value.map((b, k) => ({
+  name: groupNames.value[k], members: b.items.map(c => c.name),
+})));
+const groupCells = computed(() => (data && byGroup.value && matrixIndex.value
+  ? matrixIndex.value.group(groupDefinitions.value, moment.value)
   : []));
 
 function arrow(step: RapportStep): string {

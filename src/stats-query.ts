@@ -1,5 +1,5 @@
 import type { App, TFile } from 'obsidian';
-import { editorContent, playTitle, resolvePlayFrom, type PlayInfo } from './assembler';
+import { playTitle, resolvePlayFrom, type PlayInfo } from './assembler';
 import { nameKey } from './cast';
 import { actorTotals, readCasting } from './casting';
 import { castingPages, isCastingPage } from './casting-query';
@@ -9,6 +9,7 @@ import { playSheets, sheetGroups } from './play-sheets';
 import { characterStats, formatDuration, totals, type CastingStats, type CharacterStats, type GroupStatsRow, type StatsData, type WritingData } from './stats';
 import type { TheatreSettings } from './types';
 import { lastDays } from './writing-log';
+import { createPlaySnapshot } from './play-snapshot';
 
 type StatsSettings = Pick<TheatreSettings, 'wordsPerMinute' | 'dailyWordGoal' | 'writingLog' | 'characterColors'>;
 
@@ -25,8 +26,9 @@ export function writingData(settings: StatsSettings, today: number): WritingData
 
 /** Toute la pièce, comme les autres vues, depuis n'importe lequel de ses fichiers ; chaque fichier tel qu'il est dans l'éditeur. */
 async function statsSource(app: App, file: TFile): Promise<{ play: PlayInfo; content: string; label: string }> {
-  const play  = resolvePlayFrom(app, file);
-  const texts = await Promise.all(play.files.map(f => editorContent(app, f) ?? app.vault.cachedRead(f)));
+  const play = resolvePlayFrom(app, file);
+  const snapshot = await createPlaySnapshot(app, play);
+  const texts = play.files.map(f => snapshot.read(f));
   const label = play.root ? await playTitle(app, play.root) : play.files[0]?.basename ?? file.basename;
   return { play, content: texts.join('\n\n'), label };
 }

@@ -4,6 +4,7 @@ import { stripNotes } from './notes';
 import { parseDocument } from './parser';
 import type { PresenceRow, SceneText } from './presence';
 import type { CharacterStats } from './stats';
+import type { Block } from './types';
 
 export const CASTING_PAGE = 'Répartition des rôles';
 
@@ -70,7 +71,12 @@ export function castingPageMarkdown(): string {
 
 /** Interlocuteurs de la scène dans l'ordre de leurs répliques, par `nameKey`. */
 export function sceneTurns(content: string): string[] {
-  return parseDocument(stripNotes(content))
+  return sceneTurnsFromBlocks(parseDocument(stripNotes(content)));
+}
+
+/** Variante pour les requêtes qui partagent déjà les blocs d'une scène. */
+export function sceneTurnsFromBlocks(blocks: Block[]): string[] {
+  return blocks
     .filter(b => b.type === 'character' && b.character)
     .map(b => nameKey(b.character!));
 }
@@ -89,7 +95,7 @@ function pairIssue(turns: string[], a: string, b: string, speaking: Set<string>)
  * et les scènes où deux de ses rôles sont présents. Un rôle est présent s'il parle, ou s'il est nommé dans
  * une didascalie de la scène (un rôle muet). Comédiens du plus chargé au plus léger.
  */
-export function analyseCasting(scenes: SceneText[], rows: PresenceRow[], casting: Casting): CastingAnalysis {
+export function analyseCasting(scenes: SceneText[], rows: PresenceRow[], casting: Casting, parsedScenes?: readonly (Block[] | undefined)[]): CastingAnalysis {
   const byActor = new Map<string, PresenceRow[]>();
   for (const row of rows) {
     const actor = casting.get(nameKey(row.name));
@@ -97,10 +103,13 @@ export function analyseCasting(scenes: SceneText[], rows: PresenceRow[], casting
   }
 
   const multiRoles = [...byActor.values()].filter(r => r.length > 1).flat().map(r => r.name);
-  const perScene = scenes.map(s => ({
-    turns:     sceneTurns(s.content),
-    mentioned: multiRoles.length ? stageMentions([s.content], multiRoles) : new Set<string>(),
-  }));
+  const perScene = scenes.map((s, i) => {
+    const blocks = parsedScenes?.[i];
+    return {
+      turns:     blocks !== undefined ? sceneTurnsFromBlocks(blocks) : sceneTurns(s.content),
+      mentioned: multiRoles.length ? stageMentions([s.content], multiRoles) : new Set<string>(),
+    };
+  });
 
   const issues: CastingIssue[] = [];
   const actors: ActorRow[] = [...byActor].map(([actor, roles]) => {

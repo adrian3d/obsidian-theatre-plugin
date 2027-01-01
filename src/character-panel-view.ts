@@ -1,6 +1,6 @@
 import { MarkdownView, TFile, debounce, type WorkspaceLeaf } from 'obsidian';
 import { shallowRef } from 'vue';
-import { characterCard, speakerAt, type CharacterCard } from './character-card';
+import { characterCard, speakerAtLine, type CharacterCard } from './character-card';
 import { loadPanelContext, type PanelContext } from './character-panel-query';
 import { openCharacterSheet } from './character-sheets';
 import type { TheatreHost } from './host';
@@ -27,6 +27,7 @@ type PanelHost = Pick<TheatreHost, 'settings' | 'editorActivity'>;
 export class CharacterPanelView extends VueView {
   private focus = shallowRef<Focus | null>(null);
   private query: LiveQuery<PanelContext>;
+  private requestedContext: string | null = null;
   private refreshSoon = debounce(() => { if (this.focus.value) void this.query.refresh(); }, REFRESH_DELAY, true);
 
   constructor(leaf: WorkspaceLeaf, private host: PanelHost) {
@@ -67,14 +68,31 @@ export class CharacterPanelView extends VueView {
   follow(): void {
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     if (!view?.file) return;
-    const speaker  = speakerAt(view.editor.getValue().split('\n'), view.editor.getCursor().line);
+    const cursorLine = view.editor.getCursor().line;
+    const speaker = speakerAtLine(i => view.editor.getLine(i), cursorLine);
     const previous = this.focus.value;
-    if (!speaker && previous?.file === view.file) return;
+    if (!speaker && previous?.file.path === view.file.path) return;
 
-    this.focus.value = speaker
+    const next: Focus = speaker
       ? { file: view.file, line: speaker.line, name: speaker.name }
-      : { file: view.file, line: view.editor.getCursor().line, name: null };
-    if (!this.query.data.value?.files.includes(view.file.path)) void this.query.refresh();
+      : { file: view.file, line: cursorLine, name: null };
+    if (previous?.file.path === next.file.path && previous.line === next.line && previous.name === next.name) return;
+
+    this.focus.value = next;
+    this.ensureContext(view.file);
+  }
+
+  /** Une seule demande par fichier ; LiveQuery regroupe les demandes qui se chevauchent. */
+  private ensureContext(file: TFile): void {
+    if (this.query.data.value?.files.includes(file.path) || this.requestedContext === file.path) return;
+    this.requestedContext = file.path;
+    void this.query.refresh().then(
+      () => undefined,
+      error => {
+        if (this.requestedContext === file.path) this.requestedContext = null;
+        console.error('[Théâtre Writer] Panneau du personnage :', error);
+      },
+    );
   }
 
   private card(): CharacterCard | null {

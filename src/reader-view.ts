@@ -1,6 +1,6 @@
 import { Component, MarkdownRenderer, TFile } from 'obsidian';
 import { shallowRef } from 'vue';
-import { editorContent, playEntryFile, playScope, playTitle, sceneBlockWithMap, resolvePlayFrom } from './assembler';
+import { playEntryFile, playScope, playTitle, sceneBlockWithMap, resolvePlayFrom } from './assembler';
 import { canSetLineNotes, findNotes, isLineNoteKind, setLineCalloutNote, stripNotesWithMap } from './notes';
 import { decorateReaderLines, sourceLineContexts, type ReaderLine } from './reader-lines';
 import { PlayFileView } from './ui/play-file-view';
@@ -8,6 +8,7 @@ import PlayReader from './components/PlayReader.vue';
 import { openAt } from './ui/open-at';
 import { notifyFailure } from './ui/notify';
 import { saveOpenViews } from './play-ops';
+import { createPlaySnapshot } from './play-snapshot';
 
 export const READER_VIEW_TYPE = 'theatre-reader-view';
 
@@ -56,6 +57,7 @@ export class PlayReaderView extends PlayFileView {
     this.rendered?.unload();
     const component = this.rendered = this.addChild(new Component());
     const play = resolvePlayFrom(this.app, file);
+    const snapshot = await createPlaySnapshot(this.app, play);
     let currentAct: string | null = null;
     const contents = new Map<string, string>();
 
@@ -69,7 +71,7 @@ export class PlayReaderView extends PlayFileView {
       const edit = box.createEl('button', { cls: 'theatre-reader-edit', text: 'Modifier' });
       edit.setAttr('aria-label', scene.path);
       edit.addEventListener('click', () => void openAt(this.app, scene));
-      const content  = editorContent(this.app, scene) ?? await this.app.vault.cachedRead(scene);
+      const content  = snapshot.read(scene);
       contents.set(scene.path, content);
       const block    = await sceneBlockWithMap(this.app, scene, content);
       const source   = block.markdown;

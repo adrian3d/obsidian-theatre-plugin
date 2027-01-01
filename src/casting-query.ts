@@ -43,7 +43,7 @@ export function isCastingPage(app: App, file: TFile): boolean {
 
 export async function loadCasting(app: App, file: TFile, settings: CastingSettings, pagePath: string | null): Promise<CastingResult> {
   const presence = await loadPresence(app, file, settings.characterColors);
-  const pages    = castingPages(app, resolvePlayFrom(app, file));
+  const pages    = castingPages(app, presence.snapshot.play);
   const page     = pages.find(p => p.path === pagePath) ?? pages[0] ?? null;
   const { title, message, scenes, acts, rows } = presence.data;
   const base: CastingData = {
@@ -55,7 +55,7 @@ export async function loadCasting(app: App, file: TFile, settings: CastingSettin
   if (message) return { ...presence, data: base };
 
   const casting  = readCasting(page ? app.metadataCache.getFileCache(page)?.frontmatter : null);
-  const analysis = analyseCasting(presence.scenes, rows, casting);
+  const analysis = analyseCasting(presence.scenes, rows, casting, presence.parsedScenes);
   const words    = rows.reduce((n, r) => n + r.words.reduce((a, w) => a + w, 0), 0) || 1;
   const maxWords = Math.max(1, ...analysis.actors.map(a => a.words));
   const data: CastingData = {

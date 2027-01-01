@@ -91,12 +91,12 @@ export async function loadCharacterPresence(app: App, sheet: TFile, name: string
 
   const presence  = await loadPresence(app, anchor, false);
   const summary   = summarizeCharacter(presence.data, sheetCharacter(app, sheet, name), wordsPerMinute);
-  const relations = await buildRelations(app, play, presence, '');
+  const relations = await buildRelations(app, presence.snapshot.play, presence, '');
   return {
     summary,
     links:    characterLinks(relations.links, summary.name),
     timeline: timelineOf(relations.steps, summary.name),
-    issues:   buildCoherence(app, play, presence, relations).filter(i => i.characters.some(c => nameKey(c) === nameKey(summary.name))),
+    issues:   buildCoherence(app, presence.snapshot.play, presence, relations).filter(i => i.characters.some(c => nameKey(c) === nameKey(summary.name))),
     scenes:   presence.scenes,
     scope:    presence.scope,
   };

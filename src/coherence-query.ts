@@ -52,8 +52,8 @@ export async function newKinshipErrors(app: App, from: TFile, added: FixedLink[]
   const anchor    = play.castFile ?? play.files[0];
   if (!anchor) return [];
   const presence  = await loadPresence(app, anchor, false);
-  const relations = await buildRelations(app, play, presence, '');
-  const input     = coherenceInput(app, play, presence, relations);
+  const relations = await buildRelations(app, presence.snapshot.play, presence, '');
+  const input     = coherenceInput(app, presence.snapshot.play, presence, relations);
   const before    = new Set(checkCoherence(input).map(i => i.message));
   return checkCoherence({ ...input, links: [...input.links, ...added] })
     .filter(i => i.domain === 'kinship' && i.severity === 'error' && !before.has(i.message));
@@ -65,6 +65,6 @@ export async function loadCoherence(app: App, from: TFile): Promise<CoherenceDat
   if (!anchor) return { title: '', issues: [], message: 'Aucune pièce trouvée.' };
   const title     = play.root ? await playTitle(app, play.root) : anchor.basename;
   const presence  = await loadPresence(app, anchor, false);
-  const relations = await buildRelations(app, play, presence, title);
-  return { title, issues: buildCoherence(app, play, presence, relations) };
+  const relations = await buildRelations(app, presence.snapshot.play, presence, title);
+  return { title, issues: buildCoherence(app, presence.snapshot.play, presence, relations) };
 }

@@ -1,5 +1,6 @@
 import { parseDocument } from './parser';
 import { fold, matchCharacters } from './cast';
+import type { Block } from './types';
 
 export const COMMON_STAGES = [
   'Un temps.', 'Un long temps.', 'Silence.', 'Un long silence.',
@@ -24,8 +25,13 @@ const INLINE_ASIDE_RE = /\*(\([^*()]+\))\*/g;
 const bump = (map: Map<string, number>, key: string, n = 1) => map.set(key, (map.get(key) ?? 0) + n);
 
 export function collectStageDirections(content: string): StageUsage {
+  return collectStageDirectionsFromBlocks(parseDocument(content));
+}
+
+/** Variante pour les analyseurs qui partagent déjà les blocs du document. */
+export function collectStageDirectionsFromBlocks(blocks: Block[]): StageUsage {
   const usage: StageUsage = { lines: new Map(), asides: new Map() };
-  for (const b of parseDocument(content)) {
+  for (const b of blocks) {
     if (b.type === 'stage') bump(usage.lines, b.text.trim());
     const spoken = b.type === 'character' ? b.dialogue ?? '' : b.type === 'continuation' ? b.text : '';
     for (const m of spoken.matchAll(INLINE_ASIDE_RE)) bump(usage.asides, m[1]);

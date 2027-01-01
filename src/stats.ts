@@ -1,5 +1,6 @@
 import { ACT_RE, SCENE_RE, TITLE_RE, frontmatterLineCount, parseDocument } from './parser';
 import { stripNotes } from './notes';
+import type { Block } from './types';
 
 export interface CharacterStats {
   replies: number;
@@ -75,11 +76,15 @@ export function countWords(text: string): number {
 
 /** Les notes de l'auteur ne comptent ni comme répliques ni comme mots prononcés. */
 export function characterStats(source: string): Map<string, CharacterStats> {
-  const content = stripNotes(source);
+  return characterStatsFromBlocks(parseDocument(stripNotes(source)));
+}
+
+/** Variante pour les requêtes qui partagent déjà les blocs d'une scène. */
+export function characterStatsFromBlocks(blocks: Block[]): Map<string, CharacterStats> {
   const stats = new Map<string, CharacterStats>();
   let current: CharacterStats | null = null;
 
-  for (const b of parseDocument(content)) {
+  for (const b of blocks) {
     if (b.type === 'character' && b.character) {
       current = stats.get(b.character) ?? { replies: 0, words: 0 };
       stats.set(b.character, current);

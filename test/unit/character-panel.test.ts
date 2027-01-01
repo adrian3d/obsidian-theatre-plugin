@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
+import { vi } from 'vitest';
 import { FakeApp } from '../obsidian/fake-app';
 import { openMarkdownView } from '../obsidian/fake-editor';
 import { loadPanelContext } from '../../src/character-panel-query';
@@ -35,6 +36,17 @@ describe('loadPanelContext', () => {
     expect(context.replies.map(r => [r.order, r.line, r.name])).toEqual([[0, 2, 'HAMLET'], [0, 4, 'OPHÉLIE'], [1, 5, 'HAMLET']]);
     expect(context.sheetFolder).toBe('H/Personnages/');
   });
+
+  it('lit chaque scène une seule fois pendant la construction du contexte', async () => {
+    const app = play();
+    const read = vi.spyOn(app.vault, 'cachedRead');
+
+    await loadPanelContext(app as never, app.file('H/Acte I/Scène 2.md') as never, false);
+
+    for (const path of ['H/Acte I/Scène 1.md', 'H/Acte I/Scène 2.md']) {
+      expect(read.mock.calls.filter(([file]) => file.path === path)).toHaveLength(1);
+    }
+  });
 });
 
 describe('CharacterPanelView', () => {
@@ -57,6 +69,17 @@ describe('CharacterPanelView', () => {
   it('dans une note hors de la pièce, invite à ouvrir une scène', async () => {
     const { el } = await open('Du pain.', 'Courses.md');
     expect(el.querySelector('.theatre-no-data')?.textContent).toBe('Ouvrez une scène de la pièce.');
+  });
+
+  it('ne copie pas le document à chaque activité de l’éditeur', async () => {
+    const { view, host } = await open(S2);
+    const getValue = vi.spyOn(view.editor, 'getValue');
+
+    view.editor.setCursor({ line: 5, ch: 3 });
+    host.editorActivity.emit();
+    await flushPromises();
+
+    expect(getValue).not.toHaveBeenCalled();
   });
 
   it('suit le curseur : le personnage, ses rapports à ce moment, ses répliques précédentes ; il reste affiché hors des répliques', async () => {

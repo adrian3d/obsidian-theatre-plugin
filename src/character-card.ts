@@ -11,8 +11,13 @@ export interface Reply {
 
 /** Le personnage qui parle à la ligne `line` : la dernière réplique ouverte depuis le titre de la scène. */
 export function speakerAt(lines: string[], line: number): { name: string; line: number } | null {
-  for (let i = Math.min(line, lines.length - 1); i >= 0; i--) {
-    const t = lines[i].trim();
+  return speakerAtLine(i => lines[i] ?? '', Math.min(line, lines.length - 1));
+}
+
+/** Variante par accès à la ligne, pour les éditeurs qui ne doivent pas être copiés en entier. */
+export function speakerAtLine(lineAt: (index: number) => string, line: number): { name: string; line: number } | null {
+  for (let i = line; i >= 0; i--) {
+    const t = lineAt(i).trim();
     const m = t.match(CHARACTER_RE);
     if (m) return { name: m[1].trim(), line: i };
     if (SCENE_RE.test(t) || ACT_RE.test(t) || TITLE_RE.test(t)) return null;

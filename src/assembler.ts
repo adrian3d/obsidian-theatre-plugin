@@ -71,12 +71,28 @@ export function sideFolderPath(play: PlayInfo, kind: SideFolderKind): string {
  * Seuls les onglets en édition comptent (l'actif d'abord) : un onglet en mode lecture peut
  * garder un texte périmé.
  */
-export function editorContent(app: App, file: TFile): string | null {
-  const editing = app.workspace.getLeavesOfType('markdown')
+function sourceViews(app: App): MarkdownView[] {
+  return app.workspace.getLeavesOfType('markdown')
     .map(leaf => leaf.view)
-    .filter((v): v is MarkdownView => v instanceof MarkdownView && v.file?.path === file.path && v.getMode() === 'source');
+    .filter((v): v is MarkdownView => v instanceof MarkdownView && v.getMode() === 'source' && !!v.file);
+}
+
+export function openEditorContents(app: App, paths?: ReadonlySet<string>): Map<string, string> {
   const active = app.workspace.getActiveViewOfType(MarkdownView);
-  const view   = editing.find(v => v === active) ?? editing[0];
+  const byPath = new Map<string, MarkdownView>();
+  for (const view of sourceViews(app)) {
+    const path = view.file!.path;
+    if (paths && !paths.has(path)) continue;
+    const current = byPath.get(path);
+    if (!current || view === active) byPath.set(path, view);
+  }
+  return new Map([...byPath].map(([path, view]) => [path, view.editor.getValue()]));
+}
+
+export function editorContent(app: App, file: TFile): string | null {
+  const active = app.workspace.getActiveViewOfType(MarkdownView);
+  const editing = sourceViews(app).filter(v => v.file?.path === file.path);
+  const view = editing.find(v => v === active) ?? editing[0];
   return view ? view.editor.getValue() : null;
 }
 

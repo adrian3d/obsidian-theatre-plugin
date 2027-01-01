@@ -1,16 +1,16 @@
 import type { App, TFile } from 'obsidian';
-import { editorContent, playTitle, resolvePlayFrom, type PlayInfo } from './assembler';
+import type { PlayInfo } from './assembler';
 import { playSheets } from './play-sheets';
 import { loadPresence, type PlayScene, type PresenceResult } from './presence-query';
 import { LINK_KINDS, findRapportMarkers, initialRapports, linkTargets, type FixedLink, type RapportStep } from './relations';
 import { nameKey } from './cast';
-import { speakerSequence } from './relation-matrix';
+import { speakerSequenceFromBlocks } from './relation-matrix';
 
 export interface RelationsData {
   title:      string;
   /** Personnages de la pièce, distribution d'abord. */
   characters: string[];
-  /** Groupe de chaque personnage (propriété `groupe` de sa fiche), dans l'ordre de `characters`. */
+  /** Groupe de chaque personnage, dans l'ordre de `characters`. */
   groups:     (string | null)[];
   scenes:     { title: string; file: string; line: number | null }[];
   links:      FixedLink[];
@@ -20,26 +20,25 @@ export interface RelationsData {
 
 export const CURTAIN = 'Au lever du rideau';
 
-const read = async (app: App, f: TFile) => editorContent(app, f) ?? await app.vault.cachedRead(f);
-
 /** Rang de la scène d'un repère : la scène du fichier (pièce découpée), ou la dernière ouverte avant lui (fichier seul). */
 function sceneIndex(scenes: PlayScene[], file: TFile, line: number): number {
   let index = -1;
   scenes.forEach((s, i) => {
-    if (s.file !== file) return;
+    if (s.file.path !== file.path) return;
     if (s.line === null) { if (index < 0) index = i; return; }
     if (s.line <= line) index = i;
   });
   return index;
 }
 
-async function sceneSteps(app: App, play: PlayInfo, presence: PresenceResult): Promise<RapportStep[]> {
-  const { data, scenes } = presence;
+function sceneSteps(play: PlayInfo, presence: PresenceResult): RapportStep[] {
+  const { data, scenes, snapshot } = presence;
+  const rows = new Map(data.rows.map(row => [nameKey(row.name), row]));
   const speaks = (name: string, scene: number) =>
-    (data.rows.find(r => nameKey(r.name) === nameKey(name))?.replies[scene] ?? 0) > 0;
+    (rows.get(nameKey(name))?.replies[scene] ?? 0) > 0;
   const steps: RapportStep[] = [];
   for (const file of play.files) {
-    for (const m of findRapportMarkers(await read(app, file))) {
+    for (const m of findRapportMarkers(snapshot.read(file))) {
       const scene  = sceneIndex(scenes, file, m.line);
       const absent = scene < 0 ? [] : [m.from, m.to].filter(n => !speaks(n, scene));
       steps.push({ ...m, scene, sceneTitle: scene < 0 ? CURTAIN : data.scenes[scene].title, file: file.path, absent });
@@ -65,7 +64,7 @@ async function sheetRelations(app: App, play: PlayInfo): Promise<{ links: FixedL
 /** Relations de la pièce, à partir de la présence déjà calculée (le tableau de présence, la fiche). */
 export async function buildRelations(app: App, play: PlayInfo, presence: PresenceResult, title: string): Promise<RelationsData> {
   const sheets   = await sheetRelations(app, play);
-  const inScenes = await sceneSteps(app, play, presence);
+  const inScenes = sceneSteps(play, presence);
   return {
     title,
     characters: presence.data.rows.map(r => r.name),
@@ -77,10 +76,8 @@ export async function buildRelations(app: App, play: PlayInfo, presence: Presenc
 }
 
 export async function loadRelations(app: App, from: TFile): Promise<RelationsData> {
-  const play   = resolvePlayFrom(app, from);
-  const anchor = play.castFile ?? play.files[0];
-  const title  = play.root ? await playTitle(app, play.root) : anchor.basename;
-  return buildRelations(app, play, await loadPresence(app, anchor, false), title);
+  const presence = await loadPresence(app, from, false);
+  return buildRelations(app, presence.snapshot.play, presence, presence.data.title);
 }
 
 export interface MatrixData extends RelationsData {
@@ -90,13 +87,10 @@ export interface MatrixData extends RelationsData {
 
 /** Relations, plus de quoi compter scènes partagées et répliques échangées : la matrice et la carte. */
 export async function loadRelationMatrix(app: App, from: TFile): Promise<MatrixData> {
-  const play     = resolvePlayFrom(app, from);
-  const anchor   = play.castFile ?? play.files[0];
-  const title    = play.root ? await playTitle(app, play.root) : anchor.basename;
-  const presence = await loadPresence(app, anchor, false);
+  const presence = await loadPresence(app, from, false);
   return {
-    ...await buildRelations(app, play, presence, title),
+    ...await buildRelations(app, presence.snapshot.play, presence, presence.data.title),
     replies:   Object.fromEntries(presence.data.rows.map(r => [r.name, r.replies])),
-    sequences: presence.scenes.map(s => speakerSequence(s.content)),
+    sequences: presence.scenes.map((_, i) => speakerSequenceFromBlocks(presence.parsedScenes[i])),
   };
 }

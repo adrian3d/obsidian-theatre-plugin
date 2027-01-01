@@ -126,6 +126,16 @@ describe('RelationMatrix : groupes', () => {
     expect(cell.attributes('title')).toContain('HAMLET → OPHÉLIE : rejet');
   });
 
+  it('met à jour la vue par groupe quand le curseur temporel change', async () => {
+    const wrapper = mount(RelationMatrix, { props: { data: GROUPED } });
+    await wrapper.findAll('.theatre-choice')[1].trigger('click');
+    await wrapper.find('input[type=range]').setValue('-1');
+
+    const cell = wrapper.findAll('.theatre-group-matrix tbody tr')[0].findAll('td')[1];
+    expect(cell.find('.theatre-group-nature').text()).toBe('amour');
+    expect(cell.attributes('title')).toContain('HAMLET → OPHÉLIE : amour');
+  });
+
   it('sans aucun groupe, ni ligne de groupes ni séparation', () => {
     const wrapper = mount(RelationMatrix, { props: { data: DATA } });
     expect(wrapper.find('.theatre-group-heads').exists()).toBe(false);

@@ -18,19 +18,37 @@ describe('LiveQuery', () => {
     expect(query.data.value).toBe('Hamlet');
   });
 
-  it('garde le résultat du dernier chargement demandé quand un plus ancien arrive après', async () => {
+  it('regroupe les demandes synchrones en un seul chargement', async () => {
+    const pending = deferred<string>();
+    const load = vi.fn(() => pending.promise);
+    const query = new LiveQuery<string>(load);
+
+    const first = query.refresh();
+    const second = query.refresh();
+    await Promise.resolve();
+    expect(load).toHaveBeenCalledTimes(1);
+
+    pending.resolve('récent');
+    await Promise.all([first, second]);
+    expect(query.data.value).toBe('récent');
+  });
+
+  it('rejoue une demande arrivée pendant un chargement et garde le résultat le plus récent', async () => {
     const slow = deferred<string>();
     const fast = deferred<string>();
     const load = vi.fn().mockReturnValueOnce(slow.promise).mockReturnValueOnce(fast.promise);
     const query = new LiveQuery<string>(load);
 
     const first = query.refresh();
+    await Promise.resolve();
     const second = query.refresh();
-    fast.resolve('récent');
-    await second;
     slow.resolve('ancien');
     await first;
 
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(query.data.value).toBeNull();
+    fast.resolve('récent');
+    await second;
     expect(query.data.value).toBe('récent');
   });
 

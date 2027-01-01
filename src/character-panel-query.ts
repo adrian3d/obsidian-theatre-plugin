@@ -1,5 +1,5 @@
 import type { App, TFile } from 'obsidian';
-import { editorContent, sideFolderPath, type PlayInfo, resolvePlayFrom } from './assembler';
+import { sideFolderPath, type PlayInfo } from './assembler';
 import { playSheets } from './play-sheets';
 import { nameKey, parseCast } from './cast';
 import { repliesIn, type CardInput, type SheetInfo } from './character-card';
@@ -33,15 +33,15 @@ function sheetsOf(app: App, play: PlayInfo): Record<string, SheetInfo> {
 
 /** Tout ce que le panneau « Personnage » sait de la pièce du fichier ; le curseur fait le reste. */
 export async function loadPanelContext(app: App, file: TFile, colors: boolean): Promise<PanelContext> {
-  const play      = resolvePlayFrom(app, file);
   const presence  = await loadPresence(app, file, colors);
+  const play      = presence.snapshot.play;
   const relations = await buildRelations(app, play, presence, '');
   const files     = play.files.map(f => f.path);
   const declared  = play.castFile && app.metadataCache.getFileCache(play.castFile)?.frontmatter?.personnages;
 
   const replies: PanelContext['replies'] = [];
   for (const [order, f] of play.files.entries()) {
-    const text = editorContent(app, f) ?? await app.vault.cachedRead(f);
+    const text = presence.snapshot.read(f);
     for (const r of repliesIn(text)) replies.push({ ...r, order });
   }
 

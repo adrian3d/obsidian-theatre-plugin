@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { EditorState, Text } from '@codemirror/state';
 import { FakeApp } from '../obsidian/fake-app';
 import { editorInfoField } from '../obsidian/index';
-import { frontmatterEnd, isTheatreDoc, lineKinds } from '../../src/editor/context';
+import { frontmatterEnd, invalidateEditorContextCache, isTheatreDoc, lineKinds } from '../../src/editor/context';
 
 const doc = (...lines: string[]) => Text.of(lines);
 
@@ -77,5 +77,22 @@ describe('isTheatreDoc', () => {
   it('reconnaît une scène d’une pièce indexée, même vide, mais pas d’un dossier deviné par heuristique', () => {
     expect(isTheatreDoc(app as never, state('', app.file('Hamlet/Acte I/Scène 1.md')))).toBe(true);
     expect(isTheatreDoc(app as never, state('', app.file('Notes/a.md')))).toBe(false);
+  });
+
+  it('mémore la détection pour le même document et la recalcule après invalidation', () => {
+    const localApp = FakeApp.with({
+      'Hamlet/index.md': '# Hamlet',
+      'Hamlet/Acte I/Scène 1.md': '',
+    });
+    const current = state('', localApp.file('Hamlet/Acte I/Scène 1.md'));
+
+    expect(isTheatreDoc(localApp as never, current)).toBe(true);
+    const cache = vi.spyOn(localApp.metadataCache, 'getFileCache');
+    expect(isTheatreDoc(localApp as never, current)).toBe(true);
+    expect(cache).not.toHaveBeenCalled();
+
+    invalidateEditorContextCache();
+    expect(isTheatreDoc(localApp as never, current)).toBe(true);
+    expect(cache).toHaveBeenCalled();
   });
 });

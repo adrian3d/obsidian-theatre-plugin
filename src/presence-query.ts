@@ -1,11 +1,14 @@
 import { TFile, type App } from 'obsidian';
-import { editorContent, playEntryFile, playScope, playTitle, resolvePlayFrom } from './assembler';
+import { playEntryFile, playScope, playTitle, resolvePlayFrom, type PlayInfo } from './assembler';
 import { hueFor, nameKey, parseCast } from './cast';
 import { playGroupHues } from './character-hues';
 import { sceneNumberOf } from './numbering';
-import { splitFrontmatter, SCENE_RE } from './parser';
+import { parseDocument, splitFrontmatter, SCENE_RE } from './parser';
 import { buildPresence, splitScenes, type SceneText } from './presence';
 import { playSheets, sheetGroups } from './play-sheets';
+import { createPlaySnapshot, type PlaySnapshot } from './play-snapshot';
+import { stripNotes } from './notes';
+import type { Block } from './types';
 
 export interface PresenceData {
   title:    string;
@@ -26,18 +29,21 @@ export interface PlayScene extends SceneText {
 export interface PresenceResult {
   data:   PresenceData;
   scenes: PlayScene[];
-  /** Préfixe des chemins de la pièce découpée, '' pour un fichier seul. */
+  /** Préfixe des chemins de la pièce découpée, '' pour une pièce en un seul fichier. */
   scope:  string;
+  /** Textes partagés avec les requêtes qui prolongent la présence. */
+  snapshot: PlaySnapshot;
+  /** Blocs parsés, alignés sur `scenes`, pour éviter de reparcourir les mêmes textes. */
+  parsedScenes: Block[][];
 }
 
-async function readScenes(app: App, file: TFile): Promise<PlayScene[]> {
-  const play = resolvePlayFrom(app, file);
-  const read = async (f: TFile) => editorContent(app, f) ?? await app.vault.cachedRead(f);
+function readScenes(file: TFile, play: PlayInfo, snapshot: PlaySnapshot): PlayScene[] {
+  const read = (f: TFile) => snapshot.read(f);
 
-  if (!play.root) return splitScenes(await read(file)).map(s => ({ ...s, file, line: s.line }));
+  if (!play.root) return splitScenes(read(file)).map(s => ({ ...s, file, line: s.line }));
   const root = play.root;
-  return Promise.all(play.files.map(async f => {
-    const body = splitFrontmatter(await read(f)).body;
+  return play.files.map(f => {
+    const body = splitFrontmatter(read(f)).body;
     const head = body.split('\n').find(l => SCENE_RE.test(l.trim()));
     return {
       act:     f.parent && f.parent !== root ? f.parent.name : null,
@@ -46,7 +52,7 @@ async function readScenes(app: App, file: TFile): Promise<PlayScene[]> {
       file:    f,
       line:    null,
     };
-  }));
+  });
 }
 
 function actSpans(scenes: PlayScene[]): PresenceData['acts'] {
@@ -65,13 +71,15 @@ export async function loadPresence(app: App, from: TFile, colors: boolean): Prom
   const play   = resolvePlayFrom(app, file);
   const title  = play.root ? await playTitle(app, play.root) : file.basename;
   const scope  = playScope(play);
-  const scenes = await readScenes(app, file);
+  const snapshot = await createPlaySnapshot(app, play);
+  const scenes = readScenes(file, play, snapshot);
   if (scenes.length === 0) {
-    return { data: { ...empty, title, message: 'Aucune scène (###) dans cette pièce.' }, scenes, scope };
+    return { data: { ...empty, title, message: 'Aucune scène (###) dans cette pièce.' }, scenes, scope, snapshot, parsedScenes: [] };
   }
 
+  const parsedScenes = scenes.map(scene => parseDocument(stripNotes(scene.content)));
   const declared = play.castFile && app.metadataCache.getFileCache(play.castFile)?.frontmatter?.personnages;
-  const presence = buildPresence(scenes, parseCast(declared).map(m => m.name));
+  const presence = buildPresence(scenes, parseCast(declared).map(m => m.name), parsedScenes);
   const sheets   = playSheets(app, play);
   const groups   = sheetGroups(sheets);
   const hues     = playGroupHues(app, play, sheets).members;
@@ -86,5 +94,5 @@ export async function loadPresence(app: App, from: TFile, colors: boolean): Prom
     rows:     presence.rows.map(r => ({ ...r, hue: colors ? hues.get(nameKey(r.name)) ?? hueFor(r.name) : null, group: groups.get(nameKey(r.name)) ?? null })),
     maxWords: presence.maxWords,
   };
-  return { data, scenes, scope };
+  return { data, scenes, scope, snapshot, parsedScenes };
 }

@@ -1,6 +1,7 @@
 import { ACT_RE, SCENE_RE, frontmatterLineCount } from './parser';
 import { nameKey } from './cast';
-import { characterStats } from './stats';
+import { characterStats, characterStatsFromBlocks } from './stats';
+import type { Block } from './types';
 
 export interface SceneText {
   act: string | null;
@@ -59,9 +60,10 @@ export function splitScenes(content: string): SplitScene[] {
  * Répliques et mots de chaque personnage, scène par scène. La distribution vient en tête,
  * rôles muets compris, puis les autres personnages par nombre de répliques.
  */
-export function buildPresence(scenes: SceneText[], cast: string[]): Presence {
-  const perScene = scenes.map(s => {
-    const stats = characterStats(s.content);
+export function buildPresence(scenes: SceneText[], cast: string[], parsedScenes?: readonly (Block[] | undefined)[]): Presence {
+  const perScene = scenes.map((s, i) => {
+    const blocks = parsedScenes?.[i];
+    const stats = blocks !== undefined ? characterStatsFromBlocks(blocks) : characterStats(s.content);
     const byKey = new Map<string, { replies: number; words: number }>();
     for (const [name, st] of stats) {
       const cur = byKey.get(nameKey(name)) ?? { replies: 0, words: 0 };

@@ -1,7 +1,8 @@
 import type { App, TFile } from 'obsidian';
-import { editorContent, playEntryFile, playTitle, resolvePlayFrom } from './assembler';
+import { playEntryFile, playTitle, resolvePlayFrom } from './assembler';
 import { findNotes, type Note } from './notes';
 import { ACT_RE, SCENE_RE } from './parser';
+import { createPlaySnapshot } from './play-snapshot';
 
 export interface NoteGroup {
   /** « Acte › Scène » où se trouvent les notes. */
@@ -44,9 +45,10 @@ function groupByScene(content: string, file: TFile, act: string | null, sceneFil
 export async function loadPlayNotes(app: App, file: TFile): Promise<NotesData> {
   const play  = resolvePlayFrom(app, file);
   const title = play.root ? await playTitle(app, play.root) : playEntryFile(app, file).basename;
+  const snapshot = await createPlaySnapshot(app, play);
   const groups: NoteGroup[] = [];
   for (const f of play.files) {
-    const content = editorContent(app, f) ?? await app.vault.cachedRead(f);
+    const content = snapshot.read(f);
     const act     = play.root && f.parent && f.parent !== play.root ? f.parent.name : null;
     groups.push(...groupByScene(content, f, act, play.root !== null));
   }

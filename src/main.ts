@@ -4,6 +4,7 @@ import type { Extension } from '@codemirror/state';
 import { CharacterHues } from './character-hues';
 import { CharacterIndex } from './characters';
 import { buildEditorExtensions } from './editor';
+import { invalidateEditorContextCache } from './editor/context';
 import { carnetFeature } from './features/carnet-feature';
 import { castFeature } from './features/cast-feature';
 import { castingFeature } from './features/casting-feature';
@@ -71,9 +72,19 @@ export default class TheatreWriterPlugin extends Plugin implements TheatreHost {
 
     for (const feature of FEATURES) feature({ plugin: this, app: this.app, host: this });
 
-    this.registerEvent(this.app.vault.on('delete', f => this.characters.forget(f.path)));
-    this.registerEvent(this.app.vault.on('rename', (_f, oldPath) => this.characters.forget(oldPath)));
-    this.registerEvent(this.app.metadataCache.on('changed', file => this.hues.fileChanged(file)));
+    this.registerEvent(this.app.vault.on('delete', f => {
+      this.characters.forget(f.path);
+      invalidateEditorContextCache();
+    }));
+    this.registerEvent(this.app.vault.on('rename', (_f, oldPath) => {
+      this.characters.forget(oldPath);
+      invalidateEditorContextCache();
+    }));
+    this.registerEvent(this.app.vault.on('create', invalidateEditorContextCache));
+    this.registerEvent(this.app.metadataCache.on('changed', file => {
+      invalidateEditorContextCache();
+      this.hues.fileChanged(file);
+    }));
     // Obsidian annonce chaque fichier du coffre à l'ouverture : on n'écoute qu'une fois le coffre chargé.
     this.app.workspace.onLayoutReady(() => {
       const reset = debounce(() => this.hues.reset(), 500, true);

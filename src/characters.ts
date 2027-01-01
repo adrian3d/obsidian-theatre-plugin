@@ -1,8 +1,10 @@
 import type { App, TFile } from 'obsidian';
 import { resolvePlayFrom, type PlayInfo } from './assembler';
 import { nameKey, parseCast, rankSpeakers, speakerHistory, type CastMember } from './cast';
-import { characterStats, totals } from './stats';
-import { collectStageDirections, mergeUsage, type StageUsage } from './stages';
+import { characterStatsFromBlocks, totals } from './stats';
+import { collectStageDirections, collectStageDirectionsFromBlocks, mergeUsage, type StageUsage } from './stages';
+import { stripNotes } from './notes';
+import { parseDocument } from './parser';
 import type { TheatreSettings } from './types';
 
 interface FileScan {
@@ -33,9 +35,12 @@ export interface CharacterChoice {
 }
 
 function scanContent(content: string, mtime: number): FileScan {
-  const stats  = characterStats(content);
+  const stripped = stripNotes(content);
+  const blocks = parseDocument(stripped);
+  const stats = characterStatsFromBlocks(blocks);
   const counts = new Map([...stats].map(([name, s]) => [name, s.replies]));
-  return { mtime, counts, ...totals(stats), stages: collectStageDirections(content) };
+  const stages = stripped === content ? collectStageDirectionsFromBlocks(blocks) : collectStageDirections(content);
+  return { mtime, counts, ...totals(stats), stages };
 }
 
 /**
