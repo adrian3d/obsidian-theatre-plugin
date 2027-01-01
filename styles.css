@@ -1170,3 +1170,85 @@
 /* ---- Saisie d'un repère de rapport ---- */
 
 .theatre-suggest-arrow { font-size: 1.15em; min-width: 1.5em; }
+
+/* ---- Panneau latéral « Structure de la pièce » ---- */
+
+.theatre-structure {
+  padding: 4px 2px;
+  outline: none;
+}
+.theatre-structure:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.theatre-structure-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.theatre-structure-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+  line-height: 1.4;
+  user-select: none;
+}
+.theatre-structure-item:hover {
+  background: var(--background-modifier-hover);
+}
+.theatre-structure-item.is-selected {
+  background: var(--background-modifier-hover);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+.theatre-structure-item.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+}
+.theatre-structure-item.is-active.is-selected {
+  box-shadow: inset 0 0 0 2px var(--text-on-accent);
+}
+
+.theatre-structure-item.is-act {
+  font-weight: 600;
+  color: var(--text-normal);
+}
+.theatre-structure-item.is-act.is-active {
+  color: var(--text-on-accent);
+}
+
+.theatre-structure-toggle {
+  flex: none;
+  width: 1em;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+.theatre-structure-item.is-active .theatre-structure-toggle {
+  color: var(--text-on-accent);
+}
+
+.theatre-structure-bullet {
+  flex: none;
+  width: 1em;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 0.7em;
+}
+.theatre-structure-item.is-active .theatre-structure-bullet {
+  color: var(--text-on-accent);
+}
+
+.theatre-structure-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
