@@ -17,6 +17,7 @@ import { notesFeature } from './features/notes-feature';
 import { relationFeature } from './features/relation-feature';
 import { replyFeature } from './features/reply-feature';
 import { structureFeature } from './features/structure-feature';
+import { structureNavFeature } from './features/structure-nav-feature';
 import { versionFeature } from './features/version-feature';
 import { viewFeature } from './features/view-feature';
 import type { TheatreHost } from './host';
@@ -41,6 +42,7 @@ const FEATURES: Feature[] = [
   versionFeature,
   exportFeature,
   helpFeature,
+  structureNavFeature,
 ];
 
 /** Le compteur de mots écrits se sauvegarde au calme, pas à chaque frappe. */
