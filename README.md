@@ -177,6 +177,7 @@ Commande **« Renommer un personnage… »**, ou clic droit sur une réplique (l
 
 - **« Scène suivante »** / **« Scène précédente »**, en édition comme en lecture (raccourcis à choisir dans *Paramètres → Raccourcis*).
 - **« Aller à la scène… »** : liste des actes et scènes de la pièce.
+- **« Structure de la pièce »** : panneau latéral avec l'arborescence des actes et scènes. La scène active est surlignée ; un clic ou **Entrée** ouvre la scène. Au clavier dans le panneau : **↑ / ↓** pour naviguer, **→ / ←** pour déplier/replier un acte, **Entrée** pour ouvrir la scène, **Échap** pour fermer. La commande bascule l'affichage du panneau.
 - **« Relecture de la pièce »** : toutes les scènes d'une pièce découpée dans une seule vue, mise à jour à chaque modification, avec un bouton *Modifier* par scène. Survolez une ligne de texte pour afficher son **+**, ou atteignez-le avec **Tab**. Quand le **+** a le focus, **↑ / ↓** change de ligne et surligne la ligne active. Un clic ou **Entrée** ouvre un champ avec un sélecteur de type lisible et coloré (**Note** par défaut, **À faire**, **Question**, **Attention**, **Idée**, et le type personnalisé d’une note existante). Chaque type a sa couleur. **Tab** parcourt le type, la note et les boutons ; **Entrée** enregistre depuis le champ de note, **Échap** quitte le focus de la ligne sans quitter la relecture ; dans le champ de note, il annule l’édition et rend le focus au **+**. La note est écrite dans un encadré `> [!type] …` juste après la ligne source, jamais exportée et rassemblée dans **Notes de la pièce**. Elle apparaît sous la ligne en rendu normal ; **« Aperçu sans notes »** la masque tout en permettant de la modifier, et **« Afficher les notes »** la réaffiche. Les anciennes notes `%% … %%` sont converties en encadré lorsque leur édition est validée.
 
 ### 📊 Statistiques
@@ -265,6 +266,7 @@ Les commandes de la pièce sont proposées depuis tout ce qui en fait partie : u
 | Renuméroter les actes et scènes | Titres (et fichiers d'une pièce découpée) |
 | Scène suivante / Scène précédente | Se déplacer de scène en scène |
 | Aller à la scène… | Choisir une scène de la pièce |
+| Structure de la pièce | Panneau latéral avec l'arborescence des actes et scènes, navigation clavier |
 | Relecture de la pièce | Vue continue de toutes les scènes, notes de ligne typées et pilotables au clavier, mode **Aperçu sans notes** |
 | Renommer un personnage… | Dans toute la pièce |
 | Fiche du personnage… | Celui de la réplique sous le curseur, sinon au choix |
