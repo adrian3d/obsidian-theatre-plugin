@@ -106,6 +106,8 @@ remet `activeWindow` sur la fenêtre principale (sinon la modale part dans une f
 d'Obsidian s'ouvrent en fenêtre séparée, d'où `app.setting.shouldUsePopout = () => false` ; les infobulles `title` ne
 se capturent pas (décrire le message dans la légende). Les captures ne montrent aucun chemin ni nom réel : remplir les
 champs d'emplacement avec un chemin fictif (`/home/camille/…`).
+Pour l’instance de test Windows et les captures CDP utilisées sur cette machine, voir `README.md`, section « Développement → Guide et captures » : Obsidian de test avec un profil isolé et le port `9225`, instance headless de capture avec le port `9224`, et CDP via Node 24 dans Docker avec `--network host`. Ne pas utiliser l’instance visible pour de nouvelles captures si `Page.captureScreenshot` y bloque.
+
 Les fichiers de `site/src/demo/` évoluent avec les captures (nouvelle scène, version…) : les y recopier si une capture
 en dépend.
 

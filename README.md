@@ -391,6 +391,49 @@ Le conteneur tourne avec l'UID/GID de l'utilisateur courant : `node_modules` et 
 
 `make site-shots` et `make site-stop` restent des commandes hôtes, car elles pilotent Obsidian et Flatpak. `make release` conserve également Git sur l'hôte pour préserver ton identité et tes clés.
 
+#### Instance Obsidian de test sous Windows
+
+Pour les essais manuels, le plugin a été compilé avec `docker compose run --rm node npm run build`, puis `main.js`, `manifest.json` et `styles.css` ont été copiés dans `.obsidian/plugins/theatre-writer` d’un coffre isolé. Le coffre de test était `C:\Users\adria\.cache\theatre-writer-test\Théâtre` et son profil Obsidian `C:\Users\adria\.cache\theatre-writer-test\config\obsidian`.
+
+Depuis Git Bash, à la racine du dépôt :
+
+```bash
+OBSIDIAN_CMD="/c/Users/adria/AppData/Local/Obsidian/Obsidian.exe"
+TEST_WORK="$HOME/.cache/theatre-writer-test"
+
+"$OBSIDIAN_CMD" \
+  --user-data-dir="$TEST_WORK/config/obsidian" \
+  --remote-debugging-port=9225
+```
+
+Le port `9225` expose le protocole de débogage Chrome pour piloter la vue et vérifier le focus (`http://127.0.0.1:9225/json`). Ce profil et ce coffre sont distincts de l’Obsidian personnel ; ne pas utiliser le port de débogage avec le coffre personnel.
+
+#### Captures d’écran
+
+La voie automatisée du dépôt est `make site-shots`, puis les commandes de `site/src/capture/obsidian.sh` : `eval`, `key`, `click`, `shot`, etc. Sous Linux, le script lance Obsidian headless avec Flatpak sur le port `9223`, capture le PNG avec `Page.captureScreenshot` via `cdp.mjs`, puis le convertit en WebP avec `cwebp` dans `site/img/`. `make site-stop` arrête cette instance.
+
+Sous Windows, la capture des notes de ligne a été faite avec un second Obsidian headless, isolé dans un profil distinct :
+
+```bash
+CAPTURE_WORK="$HOME/.cache/theatre-line-notes-capture-2"
+
+"$OBSIDIAN_CMD" \
+  --user-data-dir="$CAPTURE_WORK/config/obsidian" \
+  --ozone-platform=headless \
+  --use-angle=swiftshader \
+  --enable-unsafe-swiftshader \
+  --remote-debugging-port=9224
+```
+
+Les interactions et captures ont été pilotées par `site/src/capture/cdp.mjs` avec Node 24 dans Docker, en `--network host`. Pour joindre Obsidian depuis Docker Desktop, une copie temporaire de `cdp.mjs` remplaçait `127.0.0.1` par `192.168.65.254` (l’adresse de cette machine) :
+
+```bash
+sed 's/127\.0\.0\.1/192.168.65.254/g' \
+  site/src/capture/cdp.mjs > site/src/capture/.cdp-host.mjs
+```
+
+Le fichier temporaire a été supprimé après usage. `shot` appelle `Page.captureScreenshot`, puis le PNG est converti en WebP dans `site/img/`. Les captures sur l’instance visible `9225` ont été évités après des blocages : pour une nouvelle capture, utiliser une instance headless séparée.
+
 ---
 
 ## Publier une release
