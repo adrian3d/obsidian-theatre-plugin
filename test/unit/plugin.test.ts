@@ -44,6 +44,7 @@ describe('TheatreWriterPlugin', () => {
       ['previous-scene', 'Scène précédente', null],
       ['go-to-scene', 'Aller à la scène…', null],
       ['toggle-structure', 'Structure de la pièce', null],
+      ['focus-structure', 'Focus sur la structure', [{ modifiers: ['Mod', 'Shift'], key: 's' }]],
       ['insert-note', 'Insérer une note (non exportée)', [{ modifiers: ['Mod', 'Alt'], key: 'n' }]],
       ['play-notes', 'Notes de la pièce', null],
       ['new-carnet-sheet', 'Nouvelle fiche : personnage, lieu, accessoire…', null],
@@ -83,7 +84,7 @@ describe('TheatreWriterPlugin', () => {
 
   it('les commandes de la pièce ne sont proposées que dans un fichier Markdown d’une pièce', async () => {
     const { app, command } = await load({ 'P/Pièce.md': PIECE, 'P/image.png': '', 'Courses.md': '# Courses\n\n## Marché\n' });
-    const fileCommands = ['go-to-scene', 'toggle-structure', 'read-play', 'presence-table', 'role-casting', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-epub', 'export-role'];
+    const fileCommands = ['go-to-scene', 'toggle-structure', 'focus-structure', 'read-play', 'presence-table', 'role-casting', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-epub', 'export-role'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;
