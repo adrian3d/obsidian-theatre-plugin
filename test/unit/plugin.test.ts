@@ -43,6 +43,7 @@ describe('TheatreWriterPlugin', () => {
       ['next-scene', 'Scène suivante', null],
       ['previous-scene', 'Scène précédente', null],
       ['go-to-scene', 'Aller à la scène…', null],
+      ['toggle-structure', 'Structure de la pièce', null],
       ['insert-note', 'Insérer une note (non exportée)', [{ modifiers: ['Mod', 'Alt'], key: 'n' }]],
       ['play-notes', 'Notes de la pièce', null],
       ['new-carnet-sheet', 'Nouvelle fiche : personnage, lieu, accessoire…', null],
@@ -75,14 +76,14 @@ describe('TheatreWriterPlugin', () => {
     ].sort(byId));
   });
 
-  it('enregistre les neuf vues', async () => {
+  it('enregistre les dix vues', async () => {
     const { views } = await load();
-    expect(views.sort()).toEqual(['theatre-casting-view', 'theatre-character-panel', 'theatre-coherence-view', 'theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-version-view']);
+    expect(views.sort()).toEqual(['theatre-casting-view', 'theatre-character-panel', 'theatre-coherence-view', 'theatre-notes-view', 'theatre-presence-view', 'theatre-reader-view', 'theatre-relation-matrix-view', 'theatre-stats-view', 'theatre-structure-view', 'theatre-version-view']);
   });
 
   it('les commandes de la pièce ne sont proposées que dans un fichier Markdown d’une pièce', async () => {
     const { app, command } = await load({ 'P/Pièce.md': PIECE, 'P/image.png': '', 'Courses.md': '# Courses\n\n## Marché\n' });
-    const fileCommands = ['go-to-scene', 'read-play', 'presence-table', 'role-casting', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-epub', 'export-role'];
+    const fileCommands = ['go-to-scene', 'toggle-structure', 'read-play', 'presence-table', 'role-casting', 'play-notes', 'new-carnet-sheet', 'open-carnet', 'refresh-carnet', 'complete-character-sheets', 'add-link', 'play-coherence', 'play-relations', 'open-distribution', 'relation-matrix', 'relation-canvas', 'save-version', 'compare-version', 'export-odt', 'export-pdf', 'export-epub', 'export-role'];
 
     expect(fileCommands.map(id => command(id).checkCallback!(true))).toEqual(fileCommands.map(() => false));
     app.workspace.activeFile = app.file('P/image.png') as never;
