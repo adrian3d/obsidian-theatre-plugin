@@ -76,21 +76,12 @@ export class StructureView extends VueView {
     await super.onClose();
   }
 
-  /** Trouve la vue de relecture ouverte, peu importe quel leaf a le focus. */
-  private getReaderView(): PlayReaderView | null {
-    const leaves = this.app.workspace.getLeavesOfType(READER_VIEW_TYPE);
-    for (const leaf of leaves) {
-      if (leaf.view instanceof PlayReaderView) return leaf.view;
-    }
-    return null;
-  }
-
   /** Rafraîchit la structure à partir du fichier actif. */
   async refresh(): Promise<void> {
-    // Si une relecture est ouverte, utiliser son fichier.
-    const readerView = this.getReaderView();
-    if (readerView) {
-      const file = readerView.playFile();
+    // Ne suivre la relecture que si elle est l'onglet actif.
+    const activeView = this.app.workspace.getActiveViewOfType(PlayReaderView);
+    if (activeView) {
+      const file = activeView.playFile();
       if (file) {
         await this.refreshForFile(file, null);
         this.followReaderScroll();
@@ -194,7 +185,8 @@ export class StructureView extends VueView {
 
   /** Suit la scène visible dans la relecture au scroll. */
   private async followReaderScroll(): Promise<void> {
-    const readerView = this.getReaderView();
+    // Ne suivre que si la relecture est l'onglet actif.
+    const readerView = this.app.workspace.getActiveViewOfType(PlayReaderView);
     if (!readerView) return;
     const file = readerView.playFile();
     if (!file) return;
@@ -241,8 +233,8 @@ export class StructureView extends VueView {
   async openScene(node: StructureNode): Promise<void> {
     if (node.isAct || !node.filePath) return;
 
-    // Si une relecture est ouverte, scroller vers la scène au lieu d'ouvrir le fichier.
-    const readerView = this.getReaderView();
+    // Si la relecture est l'onglet actif, scroller vers la scène.
+    const readerView = this.app.workspace.getActiveViewOfType(PlayReaderView);
     if (readerView) {
       const sceneBlock = readerView.contentEl.querySelector<HTMLElement>(
         `.theatre-reader-scene[data-scene-path="${node.filePath}"]`
