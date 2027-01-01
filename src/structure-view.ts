@@ -176,11 +176,20 @@ export class StructureView extends VueView {
   private attachReaderScroll(leaf: WorkspaceLeaf): void {
     const view = leaf.view;
     if (!(view instanceof PlayReaderView)) return;
-    const contentEl = view.contentEl;
-    // Écouter le scroll sur le contenu de la relecture.
     const handler = () => this.scrollSoon();
-    contentEl.addEventListener('scroll', handler, { passive: true });
-    this.register(() => contentEl.removeEventListener('scroll', handler));
+    // Écouter le scroll sur le contentEl et ses ancêtres jusqu'au workspace.
+    let el: HTMLElement | null = view.contentEl;
+    const listeners: { el: HTMLElement; handler: () => void }[] = [];
+    while (el && el !== document.body) {
+      el.addEventListener('scroll', handler, { passive: true });
+      listeners.push({ el, handler });
+      el = el.parentElement;
+    }
+    this.register(() => {
+      for (const { el, handler } of listeners) {
+        el.removeEventListener('scroll', handler);
+      }
+    });
   }
 
   /** Suit la scène visible dans la relecture au scroll. */
@@ -190,16 +199,33 @@ export class StructureView extends VueView {
     const file = readerView.playFile();
     if (!file) return;
 
-    // Trouver la scène visible en haut de la relecture.
+    // Trouver la scène visible en haut du viewport.
+    // On prend le premier bloc dont le haut est >= -50 (presque visible)
+    // et <= 200 (zone de repère en haut de l'écran).
     const sceneBlocks = readerView.contentEl.querySelectorAll<HTMLElement>('.theatre-reader-scene');
-    const containerRect = readerView.contentEl.getBoundingClientRect();
     let activePath: string | null = null;
     for (const block of sceneBlocks) {
       const rect = block.getBoundingClientRect();
-      if (rect.top <= containerRect.top + 50) {
+      // Le bloc est "actif" s'il est visible en haut de l'écran :
+      // son haut est entre -50 (légèrement au-dessus) et 200 (zone de repère).
+      if (rect.top >= -50 && rect.top <= 200) {
         activePath = block.dataset.scenePath ?? null;
-      } else {
-        break;
+        break; // Premier bloc visible = scène active.
+      }
+      // Si le bloc est complètement au-dessus de l'écran, on continue.
+      if (rect.top + rect.height < -50) continue;
+      // Si le bloc est en dessous de la zone de repère, on s'arrête.
+      if (rect.top > 200) break;
+    }
+    // Fallback : si aucun bloc dans la zone, prendre le dernier dont le haut <= 200.
+    if (!activePath) {
+      for (const block of sceneBlocks) {
+        const rect = block.getBoundingClientRect();
+        if (rect.top <= 200) {
+          activePath = block.dataset.scenePath ?? null;
+        } else {
+          break;
+        }
       }
     }
     if (activePath) {
