@@ -65,6 +65,7 @@ export class PlayReaderView extends PlayFileView {
       currentAct = act;
 
       const box  = el.createDiv({ cls: 'theatre-reader-scene' });
+      box.setAttr('data-scene-path', scene.path);
       const edit = box.createEl('button', { cls: 'theatre-reader-edit', text: 'Modifier' });
       edit.setAttr('aria-label', scene.path);
       edit.addEventListener('click', () => void openAt(this.app, scene));
